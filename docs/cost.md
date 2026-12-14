@@ -1,6 +1,6 @@
 # What it costs
 
-One table costs about **$22,000 to $41,000**, and $28,000 to $33,000 at the middle of every
+One table costs about **$22,000 to $43,000**, and $28,000 to $35,000 at the middle of every
 estimate. That is an estimate from retail prices seen on 2026-12-14 and an assumed joinery
 rate, not a quote. Paying a furniture maker is a little over half of it. The screens and
 computers are about a fifth, and the walnut itself is under a tenth.
@@ -18,16 +18,16 @@ marked *est.* Parts and links are in [hardware.md](hardware.md).
 | Leaf | Fold | $23,200 | $29,400 | $35,600 | 187 |
 | Leaf | Rise | $22,200 | $28,400 | $34,600 | 175 |
 | Leaf | Slide | $23,000 | $30,200 | $37,400 | 199 |
-| Turn | Fold | $25,100 | $32,300 | $39,500 | 207 |
-| Turn | Rise | $24,100 | $31,300 | $38,400 | 195 |
-| Turn | Slide | $25,000 | $33,100 | $41,200 | 219 |
+| Turn | Fold | $26,300 | $33,800 | $41,300 | 221 |
+| Turn | Rise | $25,300 | $32,800 | $40,300 | 209 |
+| Turn | Slide | $26,200 | $34,600 | $43,100 | 233 |
 
 ## What moves the total most
 
 | Choice | Swing | Why |
 | --- | --- | --- |
-| Joinery rate and hours | **$12,000 to $22,000** | 175 to 219 hours at $68 to $102 an hour. Doing the steelwork, finishing or seat modules in the home shop cuts this directly. |
-| Turn instead of Leaf | +$1,900 to +$3,900 | The slab's cassette, trunnions, damper, latches and 20 more hours of fitting |
+| Joinery rate and hours | **$12,000 to $24,000** | 175 to 233 hours at $68 to $102 an hour. Doing the steelwork, finishing or seat modules in the home shop cuts this directly. |
+| Turn instead of Leaf | +$3,100 to +$5,700 | The slab's cassette, trunnions, damper, latches, the coopered walnut guard with its bronze bands, and 34 more hours of joinery |
 | Touch foil | $150 or about $1,500 | Generic foil or Visual Planet (*est.*, quote only) |
 | Seat variant | Rise is cheapest. Fold costs about $1,000 more, Slide $900 to $2,800 more. | The six hinge pairs cost about as much as six lifts. The difference is joinery: lids and drawers take longer than slots. Slide's high case uses tablets, so the slate can be lifted out without a cable. |
 | OLED model year | $760 | Last year's C5 against this year's C6 |
@@ -72,7 +72,7 @@ The walnut itself, about 150 board feet, is only $2,100 to $2,900.
 
 | Variant, against Leaf + Fold | Lines added or swapped | Low | High | Joinery hours |
 | --- | --- | --- | --- | --- |
-| Turn center (replaces leaves, core, display tray) | Honeycomb core for the slab face (*est.*); igubal EFOM-25 bearings ×2 ($21.51 each); rotary damper(s) (*est.*); 4 index plungers (GN 617 at $14, or Kipp at $137); machined trunnion shafts (*est.*); aluminum cassette and steel guard pan (*est.*); two bronze latch levers (*est.*) | +$1,940 | +$3,860 | +20 |
+| Turn center (replaces leaves, core, display tray) | Honeycomb core for the slab face (*est.*); igubal EFOM-25 bearings ×2 ($21.51 each); rotary damper(s) (*est.*); 4 index plungers (GN 617 at $14, or Kipp at $137); machined trunnion shafts (*est.*); aluminum cassette (*est.*); coopered walnut guard, 4 bd ft more walnut and three bronze bands (*est.* $150 to $300); two bronze latch levers (*est.*) | +$3,140 | +$5,690 | +34 |
 | Rise seats (replace Fold hinges) | 6 × Actuonix L16-140 ($63 to $88) with guides, tilt link and driver (*est.* $60 to $110 each) | −$1,010 | −$1,070 | −12 |
 | Slide seats (replace bars and hinges) | 6 × 13-in slate (Waveshare $173, or a $390 tablet); 6 pairs of 9-in runners ($26 to $55; the over-travel model the spec now asks for is not priced) and cradle (*est.*) | −$140 | +$1,710 | +12 |
 
@@ -84,7 +84,7 @@ The walnut itself, about 150 board feet, is only $2,100 to $2,900.
   The low and high columns take it at ±20 %.
 - **Hours (*est.*):** 110 for the table itself, meaning the top frame with its one-line
   fixing and slotted screws, four legs carrying the aprons' wedged through-tenons, and finishing. Add 35 for
-  the Leaf (veneered leaves and the caddy) or 55 for the Turn (the slab face, arc-cut edges,
+  the Leaf (veneered leaves and the caddy) or 69 for the Turn (the slab face, arc-cut edges, the coopered guard,
   fitting). Add 5 to 9 per seat for the lids, slots or drawers.
 - **For scale:** plain custom walnut dining tables of this size sell for about $2,000 to
   $6,200 ([Wescover](https://www.wescover.com/p/walnut-dining-table-by-good-w--PBkcc_BHao),

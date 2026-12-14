@@ -2,7 +2,7 @@
 
 No. The steel inside the table holds each leg so firmly that a firm shove moves the top
 about a twentieth of what it moves a good ordinary dining table. The table weighs about
-240 to 260 kg, so it cannot rock on a real floor and no one sitting on it can tip it.
+240 to 250 kg, so it cannot rock on a real floor and no one sitting on it can tip it.
 
 ![How far the top moves when shoved](figures/structure-sway.svg)
 
@@ -14,12 +14,12 @@ two. Each comparison below is wider than that.
 
 | Question | Answer | How sure |
 | --- | --- | --- |
-| How heavy? | **238 to 261 kg**, depending on the version. A good solid walnut dining table weighs about 50 kg. | Good to about 5 %. Wood density varies from board to board. |
+| How heavy? | **238 to 253 kg**, depending on the version. A good solid walnut dining table weighs about 50 kg. | Good to about 5 %. Wood density varies from board to board. |
 | How far does the top move under a firm 100 N shove? | **About 0.06 mm.** A good ordinary table moves 1.2 mm in the same model. | A factor of two either way. Slip at the feet and the give of a floating plank floor are not counted, and they could double it. At twice the figure, it is still ten times stiffer than the ordinary table. |
-| Does it shake when bumped? | Its first sway frequency is **about 14 Hz** (13.7 Hz for the heaviest version), against 7 Hz for the ordinary table. Footsteps can only drive a structure that sways below about 9 Hz ([Allen and Murray, AISC](https://ej.aisc.org/index.php/engj/article/download/1151/1150)). | Frequency goes as the square root of stiffness, so a factor of two in stiffness moves it to about 9.7 Hz. That is still above 9. |
+| Does it shake when bumped? | Its first sway frequency is **about 14 Hz** (14.0 Hz for the heaviest version), against 7 Hz for the ordinary table. Footsteps can only drive a structure that sways below about 9 Hz ([Allen and Murray, AISC](https://ej.aisc.org/index.php/engj/article/download/1151/1150)). | Frequency goes as the square root of stiffness, so a factor of two in stiffness moves it to about 9.9 Hz. That is still above 9. |
 | How far does the edge sink when someone sits on it? | **Up to 1.7 mm** for a 100 kg person on the middle of a long side (1.9 mm on the Slide version), against 3.2 mm for the ordinary table | Simply supported beams, so this is the most it can be. The real figure is less. |
 | Can it rock? | **No.** Its own weight keeps all four feet down on a floor up to 14 mm out of level. A typical plank floor is out by up to 3.5 mm across these feet. | Floor flatness is assumed from a common floating-floor tolerance of 3/16 in over 10 ft. |
-| Can it tip? | **No.** A sideways push slides it at about 700 to 740 N, long before the 1,900 to 2,000 N that would tip it. Sitting on an edge or a corner would need a person of about 2,400 kg to lift the far feet. | That figure only means "impossible". The margin is a hundredfold, far wider than any error in the model. |
+| Can it tip? | **No.** A sideways push slides it at about 700 to 720 N, long before the 1,900 to 1,960 N that would tip it. Sitting on an edge or a corner would need a person of about 2,400 kg to lift the far feet. | That figure only means "impossible". The margin is a hundredfold, far wider than any error in the model. |
 
 ## How each leg is held
 
@@ -48,15 +48,15 @@ Real tables wobble at the joint between leg and top. Here that joint is steel.
 | | Leaf | Turn |
 | --- | --- | --- |
 | Walnut: stiles, end rails, legs, aprons | 85 kg | 85 kg |
-| Walnut: veneered leaves, or the slab's face on honeycomb | 13 kg | 7 kg |
+| Walnut: veneered leaves, or the slab's face on honeycomb and the coopered guard under its swing | 13 kg | 18 kg |
 | Steel: ring, braces, leg cores, flanges, levelers | 66 kg | 66 kg |
-| Steel: display tray, or the slab's cassette and the guard pan under its swing | 14 kg | 30 kg |
+| Steel: display tray, or the slab's cassette | 14 kg | 8 kg |
 | Glass, 1236 × 706 × 8 mm | 18 kg | 18 kg |
 | 55-in OLED ([14.1 kg without stand](https://www.displayspecifications.com/en/model/1fde401f)) | 14 kg | 14 kg |
-| Bronze, mechanisms, seat screens, computers, inverter | 18 kg | 22 kg |
+| Bronze, mechanisms, seat screens, computers, inverter | 18 kg | 24 kg |
 | Battery, 1.15 kWh | 10 kg | 10 kg |
-| **Total, Fold seats** | **238 kg** | **252 kg** |
-| Rise / Slide seats | 244 / 247 kg | 258 / 261 kg |
+| **Total, Fold seats** | **238 kg** | **244 kg** |
+| Rise / Slide seats | 244 / 247 kg | 250 / 253 kg |
 
 - Walnut is 610 kg/m³ at 12 % moisture ([Wood Database](https://www.wood-database.com/black-walnut/)).
 - **Assumed:**
@@ -66,7 +66,7 @@ Real tables wobble at the joint between leg and top. Here that joint is steel.
     Rise screens).
 
   The leaf case stands apart from the table and is not counted.
-- Each foot carries **580 to 640 N**. On a 50 mm leveler pad that is 0.33 MPa at most, less than the
+- Each foot carries **580 to 620 N**. On a 50 mm leveler pad that is 0.32 MPa at most, less than the
   0.54 MPa a chair glide puts on the floor under a 100 kg sitter.
 
 ## The top, the leaves and the glass
@@ -97,10 +97,11 @@ Real tables wobble at the joint between leg and top. Here that joint is steel.
   carry in shear. Each trunnion carries 717 N.
 - **The cable.** The display cable's plug passes through the west trunnion's hollow 30 mm axle,
   which has a 22 mm bore. An HDMI plug is about 21 × 11 mm.
-- **The guard pan.** A 2 mm dark steel half cylinder, about 361 mm in radius, hangs from the
-  ring under the swing. It sits 3.8 mm outside the turning edge and 361 mm above the floor at
-  its lowest. No hand can reach the edge from below. It weighs about 22 kg, the heaviest of the
-  Turn's extras. In 1.5 mm sheet it would weigh about 16 kg. Finger-entrapment guidance for furniture is
+- **The guard.** A coopered half barrel of seventeen walnut staves, 12 mm thick, held by three
+  bronze bands, with a thin walnut head at each end, hangs from the ring under the swing on
+  bronze lugs. It sits 3.8 mm outside the turning edge and 351 mm above the floor at its
+  lowest. No hand can reach the edge from below. It weighs about 14 kg: 12 kg of walnut and
+  3 kg of bronze. Finger-entrapment guidance for furniture is
   [CEN/TR 17202](https://standards.iteh.ai/catalog/standards/cen/802c9c29-5a82-4ee0-b06b-d9c0fcf7d001/cen-tr-17202-2018).
 
 ## Room for the seasons

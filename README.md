@@ -15,7 +15,7 @@ six seats. Set for dinner it shows no glass at all. One camera, the same table t
 ![The table in daylight](web/renders/03-portrait.jpg)
 
 1930 × 1372 mm (76 × 54 in), 762 mm high, with a top 57 mm (2¼ in) thick. About 240 to
-260 kg (530 to 575 lb). Drawn for the dining room in the [shuffler's site brief](https://github.com/derekbreden/shuffler/blob/main/docs/mark1-dining-room.md).
+250 kg (525 to 560 lb). Drawn for the dining room in the [shuffler's site brief](https://github.com/derekbreden/shuffler/blob/main/docs/mark1-dining-room.md).
 [`docs/design.md`](docs/design.md) gives every part and the reason for it.
 
 ![The dining room on game night](web/renders/04-room-night.jpg)
@@ -127,7 +127,7 @@ also their hand on the far side of the board. The three "-like" games are origin
 | :---: | :---: |
 | ![A leg: the apron's wedged tenons and the bronze foot](web/renders/15-leg.jpg) | ![The bronze foot that hides the leveling screw](web/renders/16-bronze-foot.jpg) |
 
-- **About 240 to 260 kg**, roughly five times a good solid walnut dining table.
+- **About 240 to 250 kg**, roughly five times a good solid walnut dining table.
 - **A firm shove moves the top about 0.06 mm** by hand calculation, against about 1.2 mm for
   a good ordinary table.
 - **It cannot rock**: its weight keeps all four feet down on a floor up to 14 mm out of level.
@@ -145,7 +145,7 @@ table's own glass, and the panel beneath is an ordinary 55-inch OLED that slides
 below, so the table outlives its electronics. A 1.15 kWh battery under the top runs about
 four hours of play, by estimate, with no cord across the floor. [`docs/hardware.md`](docs/hardware.md)
 names real parts for each piece. [`docs/cost.md`](docs/cost.md) puts one table at about
-$22,000 to $41,000 (estimates from December 2026 prices, not quotes), a little over half of it
+$22,000 to $43,000 (estimates from December 2026 prices, not quotes), a little over half of it
 joinery.
 
 ## What's where

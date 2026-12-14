@@ -31,14 +31,14 @@
 <text x="20.0" y="877.1" font-size="28.0" text-anchor="start" fill="#1f2328">Slide drawer, out</text>
 <text x="470.0" y="877.1" font-size="28.0" text-anchor="middle" fill="#b35900" font-weight="600">+10 mm</text>
 <text x="680.0" y="877.1" font-size="28.0" text-anchor="middle" fill="#1a7f37" font-weight="600">+108 mm</text>
-<text x="20.0" y="917.1" font-size="28.0" text-anchor="start" fill="#1f2328">Turn guard pan</text>
+<text x="20.0" y="917.1" font-size="28.0" text-anchor="start" fill="#1f2328">Turn guard</text>
 <text x="575.0" y="917.1" font-size="28.0" text-anchor="middle" fill="#1a7f37" font-weight="600">+199 mm</text>
 <rect x="20.0" y="971.3" width="30.0" height="19.8" rx="0.0" fill="#1f2328" stroke="#1f2328" stroke-width="0.60"/>
 <text x="60.0" y="991.0" font-size="28.0" text-anchor="start" fill="#1f2328">95th-percentile man</text>
 <line x1="20.0" y1="1021.2" x2="50.0" y2="1021.2" fill="none" stroke="#b35900" stroke-width="3.00" stroke-dasharray="7 4" stroke-linecap="round"/>
 <text x="60.0" y="1031.0" font-size="28.0" text-anchor="start" fill="#1f2328">Rise well</text>
 <line x1="20.0" y1="1061.2" x2="50.0" y2="1061.2" fill="none" stroke="#8250df" stroke-width="3.00" stroke-dasharray="7 4" stroke-linecap="round"/>
-<text x="60.0" y="1071.0" font-size="28.0" text-anchor="start" fill="#1f2328">Turn guard pan</text>
+<text x="60.0" y="1071.0" font-size="28.0" text-anchor="start" fill="#1f2328">Turn guard</text>
 <rect x="420.0" y="971.3" width="30.0" height="19.8" rx="0.0" fill="#0969da" stroke="#1f2328" stroke-width="0.60"/>
 <text x="460.0" y="991.0" font-size="28.0" text-anchor="start" fill="#1f2328">median woman</text>
 <rect x="420.0" y="1011.3" width="30.0" height="19.8" rx="0.0" fill="#cf222e" stroke="#1f2328" stroke-width="0.60"/>

@@ -8,7 +8,7 @@ if the two disagree.
 ## What it is
 
 A six-seat dining table in solid black walnut with dark bronze details, 1930 × 1372 mm
-(76 × 54 in), 762 mm (30 in) high, with a top 57 mm (2¼ in) thick. It weighs about 240 to 260 kg.
+(76 × 54 in), 762 mm (30 in) high, with a top 57 mm (2¼ in) thick. It weighs about 240 to 250 kg.
 Set for dinner it shows no glass and no electronics. For a game, the center uncovers a
 55-inch screen that everyone shares, and a private screen appears at each seat.
 
