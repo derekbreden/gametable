@@ -102,8 +102,8 @@ def walnut_tree(t: Tree, figured: bool = False, palette=None, stain: float = 1.0
     # Tone: each board its own (about +-15 percent), drifting slowly along it.
     drift = t.noise(t.vmath("MULTIPLY", log, (0.3, 3.0, 3.0)), scale=1.0, detail=2.0, roughness=0.5)
     band = t.noise(t.vmath("MULTIPLY", log, (0.6, 16.0, 16.0)), scale=1.0, detail=3.0, roughness=0.55)
-    tone = t.mad(t.sub(drift, 0.5), 2.1, 0.45)
-    tone = t.mad(t.sub(band, 0.5), 1.6, tone)
+    tone = t.mad(t.sub(drift, 0.5), 1.0, 0.45)
+    tone = t.mad(t.sub(band, 0.5), 1.4, tone)
     tone = t.mad(fibres, 0.25, tone)
     tone = t.math("MINIMUM", t.math("MAXIMUM", tone, 0.0), 1.0)
     base = t.ramp(tone, [(0.0, dark), (0.42, mid), (0.75, warm), (1.0, light)])
@@ -136,8 +136,7 @@ def walnut_tree(t: Tree, figured: bool = False, palette=None, stain: float = 1.0
 
     # The sheen carries the figure: dense latewood burnishes, porous earlywood stays duller.
     rough = t.mad(t.sub(streak2, 0.5), 0.1, 0.44)
-    rough = t.mad(early, 0.12, rough)
-    rough = t.mad(ringline, -0.06, rough)
+    rough = t.mad(early, 0.05, rough)
     rough = t.mad(pores, 0.3, rough)
     rough = t.mad(endgrain, 0.2, rough)
     # An oiled surface is open-pored and slightly uneven: at grazing angles its reflection
@@ -179,7 +178,7 @@ def build_ebony(m):
     t.output(bsdf.outputs[0])
 
 
-def _wear(t: Tree, radius=0.0015, gain=30.0):
+def _wear(t: Tree, radius=0.002, gain=40.0):
     """1 on worn convex edges, 0 on flat faces."""
     bevel = t.node("ShaderNodeBevel", {"Radius": radius}, samples=8)
     geo = t.nodes.new("ShaderNodeNewGeometry")
@@ -195,7 +194,7 @@ def build_bronze(m, worn: bool = True, darker: float = 1.0):
     mottle = t.noise(p, scale=90.0, detail=4.0, roughness=0.6)
     patina = t.ramp(mottle, [(0.3, (0.030 * darker, 0.019 * darker, 0.012 * darker)),
                              (0.7, (0.062 * darker, 0.038 * darker, 0.022 * darker))])
-    metal = (0.42, 0.24, 0.11)
+    metal = (0.55, 0.33, 0.15)
     rub = _wear(t) if worn else t.value(0.0)
     color = t.mix_rgb(rub, patina, metal)
     hair = t.noise(t.vmath("MULTIPLY", p, (30.0, 30.0, 3000.0)), scale=1.0, detail=2.0)
@@ -220,9 +219,10 @@ def build_leather(m):
     cells = t.voronoi(p, scale=900.0, feature="DISTANCE_TO_EDGE")
     crease = t.sub(1.0, t.smooth(0.0, 0.08, cells))
     tone = t.noise(p, scale=12.0, detail=3.0)
-    base = t.ramp(tone, [(0.3, (0.085, 0.032, 0.012)), (0.75, (0.17, 0.068, 0.026))])
-    base = t.mix_rgb(t.mul(crease, 0.4), base, (0.03, 0.012, 0.006))
-    bsdf = t.principled(Base_Color=base, Roughness=t.mad(crease, 0.2, 0.45),
+    base = t.ramp(tone, [(0.3, (0.030, 0.014, 0.008)), (0.75, (0.055, 0.026, 0.013))])
+    base = t.mix_rgb(t.mul(crease, 0.4), base, (0.012, 0.006, 0.004))
+    bsdf = t.principled(Base_Color=base, Roughness=t.mad(crease, 0.15, 0.38), Coat_Weight=0.25,
+                        Coat_Roughness=0.3,
                         Normal=t.bump(t.sub(0.0, crease), strength=0.3, distance=0.0003),
                         Sheen_Weight=0.2, Sheen_Roughness=0.4)
     t.output(bsdf.outputs[0])
@@ -430,7 +430,6 @@ def build_screen(m, game, privacy: bool):
         front = t.vmath("DOT_PRODUCT", incoming, geo.outputs["Normal"])
         angle = t.math("ABSOLUTE", t.math("ARCTAN2", side, t.math("MAXIMUM", front, 1e-4)))
         louvre = t.sub(1.0, t.smooth(math.radians(22), math.radians(33), angle))
-        louvre = t.mad(louvre, 0.995, 0.005)
         strength = t.mul(gain, louvre)
     em = t.node("ShaderNodeEmission")
     t.set(em.inputs["Color"], tex.outputs["Color"])

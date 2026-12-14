@@ -17,15 +17,9 @@ import bpy
 from gametable import geometry, mat, runtime
 
 
-def _web_materials(center, seat):
-    """Image-textured web materials when the look package provides them; placeholders otherwise."""
-    try:
-        from gametable.look import web
-    except ImportError:
-        web = None
-    if web is not None and hasattr(web, "build"):
-        web.build(center=center, seat=seat)
-        return "look.web"
+def _web_materials():
+    """The web models carry placeholder colours and material names only; the explorer draws its own
+    surfaces by name. Cover glass goes translucent so the screens under it can be seen."""
     glass = mat.get("glass_cover")
     p = glass.node_tree.nodes.get("Principled BSDF")
     if p is not None:
@@ -58,7 +52,7 @@ def main(combos: str = "all"):
                 continue
             geometry.build(spec, center, seat)
             geometry.pose(0.0, 0.0)
-            source = _web_materials(center, seat)
+            source = _web_materials()
             bpy.ops.object.select_all(action="DESELECT")
             tris = 0
             for name in ("table", "hidden"):
@@ -75,6 +69,7 @@ def main(combos: str = "all"):
                 filepath=str(path), export_format="GLB", use_selection=True, export_yup=True,
                 export_apply=True, export_animations=True, export_animation_mode="NLA_TRACKS",
                 export_force_sampling=True, export_extras=True, export_cameras=False, export_lights=False,
+                export_image_format="NONE",
                 export_frame_range=False)
             doc, names, anims = _glb_summary(path)
             missing = [n for n in ("hidden", "screen_center") if n not in names]
@@ -84,5 +79,6 @@ def main(combos: str = "all"):
             assert not missing, f"{key}: missing nodes {missing}"
             odd = sorted(n for n in names if not n or not re.fullmatch(r"[a-z0-9_]+", n))
             assert not odd, f"{key}: badly named nodes {odd[:5]}"
+            assert not doc.get("images") and not doc.get("textures"), f"{key}: the web model must carry no images"
     shutil.copy(runtime.ROOT / "spec" / "table.json", out / "table.json")
     return report

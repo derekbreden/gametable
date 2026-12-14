@@ -265,17 +265,17 @@ def build(light: str = "evening", stage: str | None = "room") -> dict:
         if floor_lamp is not None and not has_floor_bulb:
             point("floor_lamp", floor_lamp, 40.0, k=2700.0, radius=0.06)
         # what the open-bottomed shades throw down onto the table
-        pool = area("chandelier_pool", (0.0, 0.0, 1.70), (0.0, 0.0, 0.0), 0.55, 50.0, k=2700.0,
+        pool = area("chandelier_pool", (0.0, 0.0, 1.70), (0.0, 0.0, 0.0), 0.55, 25.0, k=2700.0,
                     shape="DISK", spread=130.0)
         pool.visible_glossy = False
         area("kitchen_glow", (-3.2, -1.0, 2.1), (-1.5, 0.0, 0.5), 1.2, 45.0, k=3000.0)
-        area("room_bounce", (0.0, -1.0, 2.6), (0.0, 0.0, 0.0), 3.0, 25.0, k=2900.0)
+        area("room_bounce", (0.0, -1.0, 2.6), (0.0, 0.0, 0.0), 3.0, 45.0, k=3000.0)
         set_gain("bulb", 6.0)
         set_gain("sky", 0.004)
-        white_balance(3050.0)
-        vs.exposure = 0.95
-        set_gain("screen_center", 2.0)
-        set_gain("screen_seat", 1.9)
+        white_balance(3100.0)
+        vs.exposure = -0.05
+        set_gain("screen_center", 4.0)
+        set_gain("screen_seat", 3.8)
 
     else:
         raise ValueError(f"unknown light {light!r}")

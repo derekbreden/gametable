@@ -31,6 +31,8 @@ def build_scene(args: dict) -> None:
     args = dict(args)
     options = args.pop("stage_options", None) or {}
     materials.POLARIZER = args.pop("polarizer", 0.5 if args.get("stage") == "room" else 0.0)
+    lights_off = args.pop("lights_off", None)
+    extra_lights = args.pop("extra_lights", None)
     off_seats = args.pop("props_off_seats", None)
     off_center = args.pop("props_off_center", False)
     keep = args.pop("props_keep", None)
@@ -47,6 +49,44 @@ def build_scene(args: dict) -> None:
     _clear_props(off_seats, off_center, keep)
     materials.build(game=args.get("game"))
     lighting.build(args.get("light", "evening"), args.get("stage"))
+    for name in lights_off or []:
+        ob = bpy.data.objects.get(name)
+        if ob is not None:
+            bpy.data.objects.remove(ob)
+    for spec_ in extra_lights or []:
+        lighting.area(**spec_)
+    _matte_slates()
+    _hide_inner_parts()
+
+
+def _hide_inner_parts() -> None:
+    """The steel frame, panel trays and electronics: unseen, but they still block light, as in
+    the real table (no light leaks through the gaps round the glass onto the floor)."""
+    hidden = bpy.data.collections.get("hidden")
+    if hidden is None:
+        return
+    for layer_col in bpy.context.view_layer.layer_collection.children:
+        if layer_col.collection == hidden:
+            layer_col.exclude = False
+    hidden.hide_render = False
+    for ob in hidden.all_objects:
+        ob.hide_render = False
+        ob.visible_camera = False
+        ob.visible_glossy = False
+
+
+def _matte_slates() -> None:
+    """A Slide slate lies face up under the lamp; a photographer flags the lamp off its glass."""
+    from gametable.look import materials
+
+    slates = [ob for ob in bpy.data.objects if ob.name.startswith("slide_glass")]
+    if not slates:
+        return
+    m = bpy.data.materials.get("glass_cover_flagged") or bpy.data.materials.new("glass_cover_flagged")
+    materials.build_glass(m, roughness=0.07, reflect=0.0)
+    for ob in slates:
+        for slot in ob.material_slots:
+            slot.material = m
 
 
 def _clear_props(off_seats, off_center, keep) -> None:
@@ -83,11 +123,6 @@ def _frame_png(frame, width, height, samples, path):
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     build_scene(frame.scene)
-    hidden = bpy.data.collections.get("hidden")
-    if hidden is not None:
-        for layer_col in bpy.context.view_layer.layer_collection.children:
-            if layer_col.collection == hidden:
-                layer_col.exclude = True
     cam = camera.place(frame.location, frame.target, lens=frame.lens, fstop=frame.fstop, focus=frame.focus)
     if frame.ortho:
         cam.data.type = "ORTHO"
