@@ -300,10 +300,10 @@ def knees(data):
                     txt, col = "%.0f mm short" % gap, S.AMBER
             g.text((470 + 210 * j, yy), txt, F, fill=col, weight="600", anchor="middle")
     yy = y + LINE * (len(rows) + 1)
-    g.text((X0, yy), "Turn guard pan", F)
+    g.text((X0, yy), "Turn guard", F)
     g.text((575, yy), "%+.0f mm" % q6.turn_worst(), F, fill=S.GREEN, weight="600", anchor="middle")
     y = H - 3 * LINE + 4
-    legend(g, X0, y, [("box", S.INK, "95th-percentile man"), ("dash", S.AMBER, "Rise well"), ("dash", S.PURPLE, "Turn guard pan")])
+    legend(g, X0, y, [("box", S.INK, "95th-percentile man"), ("dash", S.AMBER, "Rise well"), ("dash", S.PURPLE, "Turn guard")])
     legend(g, 420, y, [("box", S.BLUE, "median woman"), ("box", S.RED, "Slide drawer, out")])
     g.save("knees-section.svg")
 

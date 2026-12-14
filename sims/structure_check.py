@@ -183,11 +183,17 @@ TURN_GUARD_T = GUARD["thickness"]
 TURN_GUARD_R = TV["long_edge"]["radius"] + GUARD["clearance"] + GUARD["thickness"] / 2
 
 
-def turn_guard_kg():
-    """Steel pan: an arc about the axle from just under the top on one side round to the other."""
+def turn_guard():
+    """Coopered walnut half barrel about the axle, from just under the top on one side round to the
+    other, with three bronze bands (ASSUMED 25 x 3 mm) and a thin walnut head at each end (ASSUMED
+    6 mm). Returns (walnut kg, bronze kg, arc length mm, stave count at the spec's width)."""
     a0 = math.asin((TV["axis_z"] - (underside - 2)) / TURN_GUARD_R)
     arc = TURN_GUARD_R * (math.pi - 2 * a0)
-    return arc * (SF["ring_inner"][0] - 4) * TURN_GUARD_T * STEEL_RHO + 6 * 0.1   # + six hangers
+    length = SF["ring_inner"][0] - 4
+    staves = arc * length * TURN_GUARD_T * WALNUT_RHO
+    heads = 2 * (math.pi * TURN_GUARD_R ** 2 / 2) * 6 * WALNUT_RHO
+    bands = 3 * 25 * 3 * (arc + 20) * BRONZE_RHO + 6 * 0.08      # + six bronze lugs
+    return staves + heads, bands, arc, arc / GUARD["stave_width"]
 
 
 def mass_parts(center, seat, fit):
@@ -221,7 +227,9 @@ def mass_parts(center, seat, fit):
         p.append(("wood", "slab face: veneer + honeycomb", parts[0][1] + parts[1][1]))
         p.append(("steel", "slab cassette", 8.0))
         p.append(("mechanism", "trunnions, bearings, latches, damper", 4.0))   # ASSUMED
-        p.append(("steel", "guard pan under the swing", turn_guard_kg()))
+        gw, gb, _, _ = turn_guard()
+        p.append(("wood", "guard: coopered walnut half barrel", gw))
+        p.append(("bronze", "guard: three bands and lugs", gb))
 
     # per seat: mechanism (Fold includes its sprung leather pad), screen, wood (Rise: cap and walnut back)
     per_seat = {"fold": (0.4, 0.6, 0.0), "rise": (1.2, 0.6, 0.2), "slide": (0.7, 1.0, 1.3)}[seat]   # ASSUMED
@@ -405,8 +413,9 @@ def main(figs):
     out("\n## Battery: box %.0f x %.0f x %.0f mm holds %d cells, %.0f Wh; %.1f h at %d W (90 %% conversion); spec says %g kWh"
         % (*b["dims"], b["cells"], b["wh"], b["hours"], SPEC["power"]["load_w"], SPEC["power"]["battery"]["capacity_kwh"]))
     R["battery"] = b
-    out("Turn guard pan: %.1f kg (%.1f mm steel, mean radius %.0f); slab edge to pan %.1f mm; pan bottom %.0f mm above the floor"
-        % (turn_guard_kg(), TURN_GUARD_T, TURN_GUARD_R, GUARD["clearance"], TV["axis_z"] - TURN_GUARD_R - TURN_GUARD_T / 2))
+    gw, gb, arc, n = turn_guard()
+    out("Turn guard: walnut %.1f kg + bronze %.1f kg; arc %.0f mm = %.1f staves of %d mm; slab edge to guard %.1f mm; lowest point %.0f mm above the floor"
+        % (gw, gb, arc, n, GUARD["stave_width"], GUARD["clearance"], TV["axis_z"] - TURN_GUARD_R - TURN_GUARD_T / 2))
 
     # ---- clearances below the top
     out("\n## Below the top")

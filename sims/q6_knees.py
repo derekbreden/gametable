@@ -147,7 +147,7 @@ def run():
                     st, note = "ACCEPTED", "the drawer is a dock: the slate lifts out and is held"
                 R.add("over the thigh: %s (underside z %.0f)" % (name, zb), variant if name != "apron" else "all", vals, st, note)
     worst = min(turn_clearances(body(p), long) for p in PEOPLE for long in (True, False))
-    R.add("Turn guard pan (r %.0f) vs knees and toes, every seat" % sweep_radius(), "turn", "%.0f mm at the nearest knee or toe" % worst, gt.status(worst, lambda c: c >= 50))
+    R.add("Turn guard (r %.0f) vs knees and toes, every seat" % sweep_radius(), "turn", "%.0f mm at the nearest knee or toe" % worst, gt.status(worst, lambda c: c >= 50))
     c = slab_vs_opening()
     R.add("Turn slab's long edge vs the opening's face, whole turn", "turn",
           "%.1f mm (arcs of %.1f and %.1f about the axle)" % (c, slab_radius(), gt.TURN["opening_face"]["radius"]),

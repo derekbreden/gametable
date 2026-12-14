@@ -34,10 +34,10 @@ are for; standing, each player reaches 35 to 40 % and together they cover all of
 The Rise screen stows in a closed well under the top, 125 to 179 mm in from the table's edge, whose
 bottom is 627 mm above the floor (14 mm below the apron's 641): a 95th-percentile man in the table's
 chairs has the top of his knee at the same 627 mm and its front 124 mm in, 1 mm short of the well,
-and a median man's knee stops 53 mm short and 49 mm lower. The guard pan that hangs just outside the Turn
-slab's swing clears every knee and toe by 209 mm.
+and a median man's knee stops 53 mm short and 49 mm lower. The walnut guard that hangs just outside the Turn
+slab's swing clears every knee and toe by 199 mm.
 
-![Section through a long-side seat with a tall man and a median woman under the apron, the Rise well, the Slide drawer and the Turn guard pan](figures/knees-section.svg)
+![Section through a long-side seat with a tall man and a median woman under the apron, the Rise well, the Slide drawer and the Turn guard](figures/knees-section.svg)
 
 **The chandelier never shows in the picture; the north door does by day.** Its lowest point
 reflects onto the wood, 122 mm clear of the picture for the worst-placed eye. From the two south
@@ -120,7 +120,7 @@ Clearances in the room follow the
 | Slide drawer closed, over the knee | – | – | **MARG** +13 mm | – | – | **MARG** |
 | Slide drawer out, over the thigh | – | – | **ACCEPTED** +10 mm | – | – | **ACCEPTED** |
 | Slide slate clears the table's edge before it tilts | – | – | **PASS** 8 mm | – | – | **PASS** |
-| Turn guard pan vs knees and toes | – | – | – | **PASS** 209 mm | **PASS** | **PASS** |
+| Turn guard vs knees and toes | – | – | – | **PASS** 199 mm | **PASS** | **PASS** |
 | Turn slab's edge vs the opening, whole turn (≥ 3 mm) | – | – | – | **PASS** 3.0 mm | **PASS** | **PASS** |
 | Turn slab's swing vs the steel ring (≥ 10 mm) | – | – | – | **PASS** 11.8 mm | **PASS** | **PASS** |
 | Chandelier, 640 wide at 1700, out of the picture | **PASS** 5 mm spare | **PASS** | **PASS** | **PASS** 22 mm spare | **PASS** | **PASS** |

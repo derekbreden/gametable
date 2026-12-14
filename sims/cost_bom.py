@@ -46,6 +46,7 @@ def wood_lines(center, seat):
     else:
         cx, cy, _ = C["variants"]["turn"]["cassette"]
         v8 += cx * cy * 8                                              # 3 mm sawn veneer + edges, resawn
+        v5 += 1109 * 1250 * 12 + 2 * 3.1416 * 365 ** 2 / 2 * 6           # guard staves and heads (structure_check)
     if seat == "fold":
         v5 += 6 * 372 * 124 * 20
     elif seat == "rise":
@@ -99,10 +100,11 @@ def lines(center, seat):
             ("Mechanisms", "Turn: rotary damper(s)", 50, 180),                              # ACE FDT, ASSUMED USD
             ("Mechanisms", "Turn: 4 index plungers (GN 617 low, Kipp high)", 4 * 13.99, 4 * 137.0),
             ("Mechanisms", "Turn: trunnion shafts, machined", 100, 300),                    # ASSUMED
-            ("Steel", "Turn: aluminum cassette and steel guard pan", 250, 500),                # ASSUMED
+            ("Steel", "Turn: aluminum cassette", 200, 400),                                    # ASSUMED
+            ("Bronze", "Turn: guard's three bands and six lugs", 150, 300),                    # ASSUMED
             ("Bronze", "Turn: two latch levers", 150, 300),                                 # ASSUMED
         ]
-        hours = 55
+        hours = 55 + 14                # + coopering the guard: 17 staves, heads, bands (ASSUMED)
     if seat == "fold":
         r += [
             ("Displays", "Seat: DFRobot 14-in 3840x1100 touch bar x 6", 6 * 236.99, 6 * 249.0),
