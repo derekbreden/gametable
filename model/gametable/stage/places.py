@@ -120,7 +120,7 @@ def dinner(spec: dict, seat_variant: str | None = None, center_covered: bool = T
         for kind, u, v, r, extra in (("wine_glass", 176.0, vp + 152, 45.0, dict(liquid="wine_red", level=0.38)),
                                      ("water_glass", 62.0, vp + 206, 41.0, dict(liquid="water", level=0.72))):
             v = _off_seam(v, r, vb)
-            items.append(_step_aside(_side_seams(_item(kind, s, u, v, **extra), s, r, hl, hw), s, zones))
+            items.append(_step_aside(_side_seams(_item(kind, s, u, v, **extra), s, r, hl, hw), s, zones, items))
     if center_covered:
         items.append(dict(kind="centerpiece", seat=None, x=0.0, y=0.0, turn=12.0))
     return items
@@ -133,17 +133,23 @@ def _off_seam(v, r, vb, gap=6.0):
     return vb + r + gap
 
 
-def _step_aside(item, seat, zones):
-    """If a glass stands on a joint or a pull, step it along its seat's edge until it is clear."""
+def _step_aside(item, seat, zones, placed=()):
+    """If a glass stands on a joint or a pull, step it along its seat's edge until it is clear
+    of those and of everything already placed."""
+    others = [pg for pg in (polygon(o) for o in placed) if pg]
+
     def clear():
         pg = polygon(item)
-        return not any(_overlap(pg, z) for z in zones)
+        return not any(_overlap(pg, z) for z in zones) and not any(_overlap(pg, o) for o in others)
 
     if clear():
         return item
     x0, y0 = item["x"], item["y"]
-    for du in (22, -22, 44, -44, 66, -66):
-        item["x"], item["y"] = x0 + seat.rx * du, y0 + seat.ry * du
+    steps = sorted(((du, dv) for du in range(-88, 89, 22) for dv in (0, 30, -30, 60)),
+                   key=lambda s: abs(s[0]) + abs(s[1]))
+    for du, dv in steps:
+        item["x"] = x0 + seat.rx * du + seat.ix * dv
+        item["y"] = y0 + seat.ry * du + seat.iy * dv
         if clear():
             return item
     item["x"], item["y"] = x0, y0
