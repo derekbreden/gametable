@@ -1,0 +1,306 @@
+"""The three seat screens, six of each: `fold` (a hinged lid of the top), `rise` (a bar that comes up out
+of a slot), `slide` (a slate in a drawer in the apron). Built in each seat's (u, v, w) frame."""
+from __future__ import annotations
+
+import math
+
+from mathutils import Euler, Vector
+
+from gametable import mat
+from gametable.geometry import kit, motion
+from gametable.geometry.center import screen_stack
+from gametable.geometry.frames import Ctx, Seat
+from gametable.geometry.kit import (MM, cyl_x, finish, frame_matrix, plane, prism, prof_cut, prof_round, rbox,
+                                    solid)
+from gametable.geometry.structure import apron_frames, apron_profile, apron_seed_name
+
+
+def _uv_prism(poly_vw, u0, u1):
+    """Extrude a (v, w) polygon along u; returns a mesh in seat (u, v, w)."""
+    verts, faces = prism(poly_vw, u0, u1)
+    return [(c, a, b) for a, b, c in verts], faces
+
+
+def _screen(ctx, seat, kind, xform, prefix):
+    disp = ctx.spec["seats"]["displays"][kind]
+    gu, gv = disp["glass"]
+    n = seat.id
+    parts, corners = screen_stack(ctx, {"glass": f"{prefix}_glass_{n}", "frit": f"{prefix}_frit_{n}"},
+                                  gu / 2, gv / 2, disp["active"], 0.0, 1.5, xform=xform, seat=n)
+    scr = plane(f"screen_seat_{n}", corners, ctx.table, f"screen_seat_{n}")
+    kit.tag(scr, seat=n)
+    parts["screen"] = scr
+    return parts, gu / 2, gv / 2
+
+
+def _board_width(ctx, seat):
+    return ctx.d.stile_board if seat.side in ("south", "north") else ctx.d.rail_board
+
+
+# ---------------------------------------------------------------- fold
+
+def build_fold(ctx: Ctx, seat: Seat):
+    d = ctx.d
+    f = ctx.spec["seats"]["variants"]["fold"]
+    n = seat.id
+    lu, lv, lt = f["lid"]
+    v0 = f["near_edge_v"]
+    v1 = v0 + lv
+    vc = (v0 + v1) / 2
+    rh = f["hinge"]["diameter"] / 2
+    gap = 0.5
+    va, wa = v1 + rh + gap, -rh                   # hinge axis: knuckle tangent to the top surface
+    reveal = 1.5
+    pd = f["pocket_depth"]
+    pv0, pv1 = v0 - reveal, va + rh + gap
+    board = ctx.boards[seat.board()]
+    assert pv1 < _board_width(ctx, seat) - 3, "the fold pocket must sit inside one board"
+
+    pocket = rbox(lu / 2 + reveal, (pv1 - pv0) / 2, 3.0, prof_cut(-pd, 0, 0.8, floor_r=1.0), seg=4, cy=(pv0 + pv1) / 2)
+    ctx.cut(board.name, solid("_pocket", seat.map(pocket), ctx.table))
+    pad = rbox(lu / 2 + reveal - 1.0, (pv1 - pv0) / 2 - 1.0, 2.0, prof_round(-pd, -pd + 0.8, 0, 0.3, 2), 3,
+               cy=(pv0 + pv1) / 2)
+    finish(solid(f"fold_pad_{n}", seat.map(pad), ctx.table), "leather", seat=n)
+
+    # the lid: cut from the board around it, so it keeps that board's frame and seed
+    lid = solid(f"fold_lid_{n}", seat.map(rbox(lu / 2, lv / 2, 1.5, prof_round(-lt, 0, 0.8, 1.0, 3), 4, cy=vc)),
+                ctx.table)
+    bar = ctx.spec["seats"]["displays"]["bar"]
+    gu, gv = bar["glass"]
+    recess = rbox(gu / 2 + 1.5, gv / 2 + 1.5, 1.0, [(0, -lt - 1), (0, -lt + 9.5)], 3, cy=vc)
+    c_s = 5.3                                     # the bronze stop's face: rests on the top at 135 degrees
+    c_w = c_s + 2 * math.sqrt(2)
+    wedge = _uv_prism([(v1 - c_w - 1, 1), (v1 + 1, 1), (v1 + 1, -c_w - 1)], -lu / 2 - 5, lu / 2 + 5)
+    kit.boolean(lid, [solid("_recess", seat.map(recess), ctx.table), solid("_wedge", seat.map(wedge), ctx.table)])
+    kit.bevel(lid, 0.6, 2, 40)
+    finish(lid, "walnut", frame=board.frame, seed=board.seed, seat=n)
+
+    stop = solid(f"fold_stop_{n}", seat.map(_uv_prism([(v1 - c_s, 0), (v1, -c_s), (v1, -c_w), (v1 - c_w, 0)],
+                                                       -lu / 2 + 1.5, lu / 2 - 1.5)), ctx.table)
+    kit.bevel(stop, 0.25, 2, 40)
+    finish(stop, "bronze", seat=n)
+
+    hinge = kit.empty(f"fold_hinge_{n}", ctx.table, seat.matrix(0, va, wa))
+    moving = [lid, stop]
+    span = lu - 12
+    count, kgap = 5, 0.6
+    klen = (span - (count - 1) * kgap) / count
+    for k in range(count):
+        x0 = -span / 2 + k * (klen + kgap)
+        verts, faces = cyl_x(rh, x0, x0 + klen, 0.5, 24)
+        kn = solid(f"fold_knuckle_{n}_{k + 1}", seat.map(([(x, va + y, wa + z) for x, y, z in verts], faces)),
+                   ctx.table)
+        finish(kn, "bronze", seat=n, part="fold_knuckle", uv=False)
+        if k % 2 == 0:
+            moving.append(kn)
+
+    # the bar screen on the lid's inner face: image right along +u, image up toward the outboard edge
+    w0 = -lt + 0.5
+
+    def xform(p):
+        return seat.pt(p[0], vc - p[1], w0 - p[2])
+    parts, ghx, ghy = _screen(ctx, seat, "bar", xform, "fold")
+    hv, hf = rbox(ghx + 1, ghy + 1, 1.0, prof_round(-8.8, -0.05, 0, 0.4, 2), 3)
+    housing = solid(f"fold_housing_{n}", ([xform(p) for p in hv], hf), ctx.table)
+    cv, cf = rbox(ghx + 0.2, ghy + 0.2, 1.0, [(0, -1.95), (0, 1.0)], 3)
+    kit.boolean(housing, [solid("_cav", ([xform(p) for p in cv], cf), ctx.table)])
+    finish(housing, "housing_black", seat=n, uv=False)
+    moving += [housing, parts["glass"], parts["frit"], parts["screen"]]
+    for ob in moving:
+        kit.parent(ob, hinge)
+
+    angle = math.radians(f["open_angle_deg"])
+
+    def fn(t):
+        return {"rotation_euler": Euler((-angle * motion.ease(t), 0, seat.yaw))}
+    motion.animate(hinge, "seat", fn)
+    ctx.cable_ends.append((f"seat_{n}", seat.pt(0, 90, -d.T - 4)))
+
+
+# ---------------------------------------------------------------- rise
+
+def build_rise(ctx: Ctx, seat: Seat):
+    d = ctx.d
+    r = ctx.spec["seats"]["variants"]["rise"]
+    n = seat.id
+    su, sv = r["slot"]
+    vc = r["slot_center_v"]
+    cap_t = r["cap_thickness"]
+    depth = r["depth_below_top_surface"]
+    sv0 = vc - sv / 2
+    board = ctx.boards[seat.board()]
+    assert vc + sv / 2 < _board_width(ctx, seat) - 3, "the rise slot must sit inside one board"
+
+    slot = rbox(su / 2, sv / 2, 2.0, prof_cut(-d.T - 5, 0, 0.8), 3, cy=vc)
+    ctx.cut(board.name, solid("_slot", seat.map(slot), ctx.table))
+    cap = solid(f"rise_cap_{n}", seat.map(rbox(su / 2 - 1, sv / 2 - 1, 1.0, prof_round(-cap_t, 0, 0.6, 1.0, 3), 3,
+                                               cy=vc)), ctx.table)
+    finish(cap, "walnut", frame=board.frame, seed=board.seed, seat=n)
+
+    v_glass = sv0 + 3                              # the glass's front face, toward the sitter
+    hv0, hv1 = v_glass + 1.85, vc + 3
+    housing = solid(f"rise_housing_{n}", seat.map(rbox(su / 2 - 3, (hv1 - hv0) / 2, 1.5,
+                                                       prof_round(-depth, -cap_t - 0.2, 1.0, 0.5, 2), 3,
+                                                       cy=(hv0 + hv1) / 2)), ctx.table)
+    finish(housing, "housing_black", seat=n)
+    bar = ctx.spec["seats"]["displays"]["bar"]
+    w_center = -cap_t - 3 - bar["glass"][1] / 2
+
+    def xform(p):
+        return seat.pt(p[0], v_glass - p[2], w_center + p[1])
+    parts, ghx, ghy = _screen(ctx, seat, "bar", xform, "rise")
+
+    lift = kit.empty(f"rise_lift_{n}", ctx.table, seat.matrix(0, v_glass, -depth))
+    tilt = kit.empty(f"rise_tilt_{n}", ctx.table, seat.matrix(0, v_glass, -depth))
+    kit.parent(tilt, lift)
+    for ob in (cap, housing, parts["glass"], parts["frit"], parts["screen"]):
+        kit.parent(ob, tilt)
+    rest = Vector(seat.pt(0, v_glass, -depth)) * MM
+    travel, recline = r["travel"], math.radians(r["recline_deg"])
+
+    def up(t):
+        return {"location": rest + Vector((0, 0, travel * MM * motion.ease(motion.span(t, 0, 0.65))))}
+
+    def lean(t):
+        return {"rotation_euler": Euler((-recline * motion.ease(motion.span(t, 0.65, 1.0)), 0, seat.yaw))}
+    motion.animate(lift, "seat", up)
+    motion.animate(tilt, "seat", lean)
+
+    # the lift cassette under the top
+    z_low = -depth - 22
+    for k, s in enumerate((-1, 1)):
+        plate = rbox(3, 28, 1, [(0, z_low), (0, -d.T - 0.5)], 2, cx=s * (su / 2 + 6), cy=vc + 2)
+        finish(solid(f"rise_cassette_{n}_{k + 1}", seat.map(plate), ctx.hidden), "steel", uv=False, seat=n,
+               part="rise_cassette")
+    base = rbox(su / 2 + 9, 28, 2, [(0, z_low - 6), (0, z_low)], 2, cy=vc + 2)
+    finish(solid(f"rise_cassette_base_{n}", seat.map(base), ctx.hidden), "steel", uv=False, seat=n,
+           part="rise_cassette")
+    motor = kit.cyl_z(14, z_low - 50, z_low - 6, 1, 1, 24)
+    finish(solid(f"rise_motor_{n}", seat.map(motor), ctx.hidden), "housing_black", uv=False, seat=n)
+    ctx.cable_ends.append((f"seat_{n}", seat.pt(0, vc, z_low - 50)))
+
+
+# ---------------------------------------------------------------- slide
+
+def build_slide(ctx: Ctx, seat: Seat):
+    d = ctx.d
+    sl = ctx.spec["seats"]["variants"]["slide"]
+    n = seat.id
+    fw, fh, ft = sl["front"]
+    bw, bd, bh = sl["box"]
+    reveal = 2.0
+    origin, ax, ay, half = apron_frames(ctx)[seat.side]
+    s_c = (Vector(seat.at) - Vector(origin)).dot(Vector(ax))
+    ctx.apron_gaps.setdefault(seat.side, []).append((s_c - fw / 2 - reveal, s_c + fw / 2 + reveal))
+    z0, z1 = d.z_under - d.apron_h, d.z_under
+    fz0, fz1 = z1 - reveal - fh, z1 - reveal
+    apron_frame = frame_matrix((origin[0], origin[1], (z0 + z1) / 2), ax, ay, (0, 0, 1))
+    fm = rbox(fw / 2, ft / 2, 1.0, apron_profile(ctx, fz0, fz1), 3, cx=s_c, cy=-d.apron_t / 2 + ft / 2)
+    front = solid(f"slide_front_{n}", (kit.place(fm[0], origin, ax, ay), fm[1]), ctx.table)
+    finish(front, "walnut", frame=apron_frame, seed=mat.seed(apron_seed_name(seat.side)), seat=n)
+
+    vf0 = d.apron_out                              # the front's outer face
+    vf1 = vf0 + ft
+    wf0, wf1 = fz0 - d.z_top, fz1 - d.z_top
+    wb0, wb1 = fz1 - d.z_top - bh, fz1 - d.z_top    # the box hangs from the top of the front
+    vb1 = vf0 + bd
+    floor = 6.0
+    wall = 10.0
+    box_o = rbox(bw / 2, (vb1 - vf1 - 0.05) / 2, 1.5, prof_round(wb0, wb1, 1.0, 0.8, 2), 3, cy=(vf1 + 0.05 + vb1) / 2)
+    box_i = rbox(bw / 2 - wall, (vb1 - wall - vf1 + 10) / 2, 1.0, [(0, wb0 + floor), (0, wb1 + 5)], 3,
+                 cy=(vb1 - wall + vf1 - 10) / 2)
+    box = solid(f"slide_box_{n}", seat.map(box_o), ctx.table)
+    kit.boolean(box, [solid("_cav", seat.map(box_i), ctx.table)])
+    kit.bevel(box, 0.6, 2, 40)
+    finish(box, "walnut", frame=seat.matrix(0, (vf1 + vb1) / 2, (wb0 + wb1) / 2), seat=n)
+
+    fi = 0.3
+    felt_o = rbox(bw / 2 - wall - fi, (vb1 - wall - fi - vf1 - 0.3) / 2, 0.8, [(0, wb0 + floor), (0, wb1 - 14)], 3,
+                  cy=(vb1 - wall - fi + vf1 + 0.3) / 2)
+    felt_i = rbox(bw / 2 - wall - fi - 1.5, (vb1 - wall - fi - 1.5 - vf1 + 10) / 2, 0.5,
+                  [(0, wb0 + floor + 1.5), (0, wb1 + 5)], 3, cy=(vb1 - wall - fi - 1.5 + vf1 - 10) / 2)
+    felt = solid(f"slide_felt_{n}", seat.map(felt_o), ctx.table)
+    kit.boolean(felt, [solid("_fcav", seat.map(felt_i), ctx.table)])
+    kit.bevel(felt, 0.3, 2, 40)
+    finish(felt, "felt", seat=n)
+
+    pw = sl["pull"]["width"]
+    pull_poly = [(vf1 + 0.05, wf0 + 19), (vf1 + 1.6, wf0 + 19), (vf1 + 1.6, wf0 - 8), (vf0 + 6, wf0 - 8),
+                 (vf0 + 6, wf0 - 6.5), (vf1 + 0.05, wf0 - 6.5)]
+    pull = solid(f"slide_pull_{n}", seat.map(_uv_prism(pull_poly, -pw / 2, pw / 2)), ctx.table)
+    kit.bevel(pull, 0.4, 2, 40)
+    finish(pull, "bronze", seat=n, uv=False)
+
+    # the slate lies on the felt, its near edge 3 mm behind the front
+    slate = ctx.spec["seats"]["displays"]["slate"]
+    gu, gv = slate["glass"]
+    thick = slate["thickness"]
+    w_bed = wb0 + floor + 1.5 + 0.1
+    v_near = vf1 + 3
+    v_mid = v_near + gv / 2
+    w_glass = w_bed + thick
+
+    def xform(p):
+        return seat.pt(p[0], v_mid + p[1], w_glass + p[2])
+    parts, ghx, ghy = _screen(ctx, seat, "slate", xform, "slide")
+    body = solid(f"slide_slate_{n}", seat.map(rbox(gu / 2, gv / 2, 4.0, prof_round(w_bed, w_glass - 1.5 - 0.3, 0.8, 0.4, 2),
+                                                   4, cy=v_mid)), ctx.table)
+    finish(body, "housing_black", seat=n)
+
+    # full-extension runners on hanging walnut cleats
+    rw0, rw1 = wb0 + 8, wb0 + 43
+    runners = {"inner": (bw / 2 + 0.05, bw / 2 + 2.5, vf1 + 2, vb1 - 14),
+               "middle": (bw / 2 + 2.8, bw / 2 + 5.8, vf1 + 6, vb1 - 10),
+               "fixed": (bw / 2 + 6.1, bw / 2 + 9.0, vf1 + 16, vb1)}
+    made = {}
+    for key, (a, b, c, e) in runners.items():
+        made[key] = []
+        for k, s in enumerate((-1, 1)):
+            u0, u1 = sorted((s * a, s * b))
+            ob = solid(f"slide_runner_{key}_{n}_{k + 1}", seat.map(rbox((u1 - u0) / 2, (e - c) / 2, 0.3,
+                                                                     prof_round(rw0, rw1, 0.4, 0.4, 2), 2,
+                                                                     cx=(u0 + u1) / 2, cy=(c + e) / 2)), ctx.table)
+            finish(ob, "steel", seat=n, part=f"slide_runner_{key}", uv=False)
+            made[key].append(ob)
+        for k, s in enumerate((-1, 1)):
+            if key != "fixed":
+                continue
+            u0, u1 = sorted((s * (bw / 2 + 9.05), s * (bw / 2 + 29)))
+            cleat = solid(f"slide_cleat_{n}_{k + 1}", seat.map(rbox((u1 - u0) / 2, (vb1 + 6 - (d.apron_out + d.apron_t + 0.5)) / 2,
+                                                                  1.0, prof_round(wb0, -d.T, 1.0, 0, 2), 3, cx=(u0 + u1) / 2,
+                                                                  cy=(vb1 + 6 + d.apron_out + d.apron_t + 0.5) / 2)),
+                          ctx.table)
+            finish(cleat, "walnut", frame=frame_matrix(seat.pt((u0 + u1) / 2, 0, wb0), tuple(seat.IN), tuple(-seat.U), (0, 0, 1)),
+                   seat=n, part="slide_cleat")
+
+    slide = kit.empty(f"slide_motion_{n}", ctx.table, seat.matrix(0, vf0, wb0))
+    mid = kit.empty(f"slide_middle_{n}", ctx.table, seat.matrix(0, vf0, wb0))
+    tilt = kit.empty(f"slide_tilt_{n}", ctx.table, seat.matrix(0, v_near, w_bed))
+    kit.parent(tilt, slide)
+    for ob in [front, box, felt, pull] + made["inner"]:
+        kit.parent(ob, slide)
+    for ob in made["middle"]:
+        kit.parent(ob, mid)
+    for ob in (body, parts["glass"], parts["frit"], parts["screen"]):
+        kit.parent(ob, tilt)
+
+    travel = sl["travel"] * MM
+    tilt_a = math.radians(sl["tilt_deg"])
+    rest = Vector(seat.pt(0, vf0, wb0)) * MM
+    out_dir = -seat.IN
+
+    def go(t):
+        return {"location": rest + out_dir * travel * motion.ease(motion.span(t, 0, 0.7))}
+
+    def go_half(t):
+        return {"location": rest + out_dir * travel * 0.5 * motion.ease(motion.span(t, 0, 0.7))}
+
+    def lean(t):
+        return {"rotation_euler": Euler((tilt_a * motion.ease(motion.span(t, 0.7, 1.0)), 0, seat.yaw))}
+    motion.animate(slide, "seat", go)
+    motion.animate(mid, "seat", go_half)
+    motion.animate(tilt, "seat", lean)
+    ctx.cable_ends.append((f"seat_{n}", seat.pt(bw / 2 + 20, vb1, -d.T - 10)))
+
+
+BUILDERS = {"fold": build_fold, "rise": build_rise, "slide": build_slide}

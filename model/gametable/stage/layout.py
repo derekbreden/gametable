@@ -9,7 +9,8 @@ import math
 
 MM = 0.001
 
-RING_R = 380.0          # chandelier ring radius, mm
+SHADE_R = 60.0          # chandelier drum shade, bottom radius, mm
+SHADE_TOP_R = 44.0
 RING_ABOVE_BOTTOM = 75.0
 SLEEVE = 100.0          # candle sleeve height above the ring
 BULB_ABOVE_SLEEVE = 23.0
@@ -18,16 +19,22 @@ WEST_WALL_X = -5200.0
 LIVING_DEPTH = 5400.0
 
 
+def ring_r(spec: dict) -> float:
+    """The lamp ring's radius: shades and all, the fixture stays inside the spec's max diameter."""
+    return spec["room"]["chandelier"].get("max_diameter", 640) / 2 - SHADE_R - 6.0
+
+
 def lamps(spec: dict) -> list[tuple[float, float, float]]:
     """Each chandelier bulb's center, metres."""
     ch = spec["room"]["chandelier"]
     cx, cy = ch["at"]
     ring_z = ch["bottom_z"] + RING_ABOVE_BOTTOM
     z = ring_z + SLEEVE + BULB_ABOVE_SLEEVE
+    rr = ring_r(spec)
     out = []
     for k in range(ARMS):
         a = 2 * math.pi * (k + 0.5) / ARMS
-        out.append((round((cx + RING_R * math.cos(a)) * MM, 4), round((cy + RING_R * math.sin(a)) * MM, 4),
+        out.append((round((cx + rr * math.cos(a)) * MM, 4), round((cy + rr * math.sin(a)) * MM, 4),
                     round(z * MM, 4)))
     return out
 
@@ -71,7 +78,8 @@ def layout(spec: dict) -> dict:
             "center": [m(r["chandelier"]["at"][0]), m(r["chandelier"]["at"][1])],
             "bottom_z": m(r["chandelier"]["bottom_z"]),
             "lamps": [list(p) for p in lamps(spec)],
-            "lamp_note": "each lamp is a small `bulb` object (shadows off) inside a 156 mm linen drum "
+            "diameter": m(2 * (ring_r(spec) + SHADE_R)),
+            "lamp_note": "each lamp is a small `bulb` object (shadows off) inside a 120 mm linen drum "
                          "shade (`lamp_shade`, open top and bottom) on a candle sleeve",
             "ceiling_z": m(h + (north - r["chandelier"]["at"][1]) * tan),
         },
@@ -98,6 +106,10 @@ def layout(spec: dict) -> dict:
             "rug": {"x": [-3.0, 0.4], "y": [m(south + 1300), m(south + 4100)]},
             "coffee_table": {"center": [-1.75, m(south + 2000)], "z_top": 0.42},
         },
+        "windows": [{"wall": "east", "x": m(east), "y": [-5.7, -4.1], "z": [0.85, 2.25],
+                     "outward_normal": [1.0, 0.0, 0.0], "note": "living room, double-hung, sky and lawn beyond"}],
+        "floor_lamp": {"at": [round(-0.5 + 0.26, 3), m(south + 40 + 330)], "shade_z": [1.38, 1.7],
+                       "note": "no bulb object; light it if a picture wants it"},
         "east_wall": {
             "art": [{"y": -0.43, "z": 1.52, "size": [0.6, 0.8]}, {"y": 0.43, "z": 1.52, "size": [0.6, 0.8]}],
             "outlet": {"y": -0.76, "z": 0.33},

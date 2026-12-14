@@ -1,0 +1,94 @@
+# What it costs
+
+One table costs about **$22,000 to $41,000**, depending on the combination and on which real
+parts are chosen. At the middle of every estimate, it is **$28,500 to $33,100**. Commissioned
+joinery is about 60 % of that. The screens and computers are about a fifth.
+
+These are **estimates**, with prices seen on **2026-12-14**. Each line has a low price (the
+cheaper real part that still does the job) and a high one (the recommended part). Where no
+price could be found, the figure is an estimate and is marked *est.* below. Parts and links are
+in [hardware.md](hardware.md). The numbers come from [`sims/cost_bom.py`](../sims/cost_bom.py).
+
+![Cost by category for the six combinations](figures/cost-totals.svg)
+
+## Totals
+
+| Center | Seats | Low | Mid | High | Joinery hours |
+| --- | --- | --- | --- | --- | --- |
+| Leaf | Fold | $23,200 | $29,600 | $35,900 | 187 |
+| Leaf | Rise | $22,200 | $28,500 | $34,800 | 175 |
+| Leaf | Slide | $23,100 | $30,400 | $37,600 | 199 |
+| Turn | Fold | $25,100 | $32,300 | $39,500 | 207 |
+| Turn | Rise | $24,100 | $31,300 | $38,400 | 195 |
+| Turn | Slide | $25,000 | $33,100 | $41,200 | 219 |
+
+## What moves the total most
+
+| Choice | Swing | Why |
+| --- | --- | --- |
+| Joinery rate and hours | **$12,000 to $22,000** | 175 to 219 hours at $68 to $102 an hour. Doing the steelwork, finishing or seat modules in the home shop cuts this directly. |
+| Turn instead of Leaf | +$1,800 to +$3,600 | The slab's cassette, trunnions, damper, latches and 20 more hours of fitting |
+| Touch foil | $150 or about $1,500 | Generic foil or Visual Planet (*est.*, quote only) |
+| Seat variant | Rise is cheapest. Fold costs about $1,000 more, Slide $900 to $2,800 more. | The six hinge pairs cost about as much as six lifts. The difference is joinery: lids and drawers take longer than slots. Slide's high case uses tablets, so the slate can be lifted out without a cable. |
+| OLED model year | $760 | Last year's C5 against this year's C6 |
+| Battery instead of a cord | $430 to $800 | |
+
+The walnut itself, about 150 board feet, is only $2,100 to $2,900.
+
+## Bill of materials: Leaf center, Fold seats
+
+| Category | Line | Qty | Low | High |
+| --- | --- | --- | --- | --- |
+| Wood | Black walnut 12/4: stiles, end rails, legs ([$15.74 to $20.99/bd ft](https://woodworkerssource.com/walnut/premium-black-walnut-124-lumber.html)) | 116 bd ft | $1,834 | $2,445 |
+| Wood | Black walnut 8/4: aprons (*est.* $12 to $18/bd ft) | 12 bd ft | $147 | $221 |
+| Wood | Black walnut 5/4: lids, sawn veneer for the leaves (*est.* $10 to $14/bd ft) | 14 bd ft | $143 | $201 |
+| Wood | Cross-banded core for 3 leaves (*est.*) | 1 | $80 | $150 |
+| Steel | 40 × 80 × 3 tube, ring and braced corners ([about $11 to $12/ft](https://www.speedymetals.com/p-4695-3-x-1500-x-1203264-wall-rectangular-steel-tubing.aspx)) | 22 ft | $242 | $264 |
+| Steel | 60 × 60 × 5 leg cores (*est.*) | 4 × 0.6 m | $100 | $160 |
+| Steel | Laser-cut flanges and gussets, SendCutSend (*est.*) | 1 lot | $150 | $300 |
+| Steel | Fasteners, threaded inserts (*est.*) | 1 lot | $80 | $120 |
+| Steel | Paint or powder coat (*est.*) | 1 lot | $60 | $200 |
+| Steel | Leveling feet ([JW Winco $15](https://www.globalindustrial.com/p/leveling-foot-threaded-2700-lbs-capacity-40mm-base-dia-41-40-m10-100-d1-sk), [80/20 $24.25](https://www.globalindustrial.com/p/2190-deluxe-leveling-foot)) | 4 | $60 | $97 |
+| Steel | Glass seat angle and display tray (*est.*) | 1 | $100 | $200 |
+| Bronze | Trim line, 4 sabots, pulls, commissioned (*est.*) | 1 lot | $600 | $1,200 |
+| Bronze | Leaf ledge (*est.*) | 1 | $100 | $250 |
+| Glass | Display-grade AG low-iron tempered, 1242 × 712 × 8 mm (*est.*, quote only) | 1 | $400 | $900 |
+| Displays | LG 55-in OLED, C5 or C6 | 1 | $1,037 | $1,800 |
+| Displays | 55-in PCAP touch foil, generic or Visual Planet (*est.*) | 1 | $150 | $1,500 |
+| Displays | DFRobot 14-in 3840 × 1100 touch bar | 6 | $1,422 | $1,494 |
+| Displays | 3M ALCF privacy film, 10-sheet kit | 1 | $1,007 | $1,007 |
+| Mechanisms | Southco E6 torque hinges, 2 per lid, plus stop | 6 | $890 | $980 |
+| Electronics | Center computer: mini PC (*est.*) or Minisforum AI X1 Pro | 1 | $350 | $743 |
+| Electronics | Raspberry Pi 5 4 GB with power, card and cooler | 6 | $570 | $810 |
+| Electronics | Switch, USB-C PD boards, cables, connectors (*est.*) | 1 lot | $250 | $450 |
+| Electronics | Amplifier, 4 exciters, bass shaker | 1 set | $176 | $217 |
+| Power | Anker SOLIX C1000 Gen 2, 1 kWh | 1 | $429 | $799 |
+| Finish | Oil and varnish, abrasives (*est.*) | 1 lot | $150 | $300 |
+| Labour | Commissioned joinery and finishing, at $85/h ± 20 % | 187 h | $14,756 | $22,134 |
+| | **Total** | | **$23,200** | **$35,900** |
+
+## What changes for the other combinations
+
+| Variant, against Leaf + Fold | Lines added or swapped | Low | High | Joinery hours |
+| --- | --- | --- | --- | --- |
+| Turn center (replaces leaves, core, ledge, display tray) | Honeycomb core for the slab face (*est.*); igubal EFOM-25 bearings ×2 ($21.51 each); rotary damper(s) (*est.*); 4 index plungers (GN 617 at $14, or Kipp at $137); machined trunnion shafts (*est.*); aluminium cassette and guard trough (*est.*); two bronze latch levers (*est.*) | +$1,840 | +$3,620 | +20 |
+| Rise seats (replace Fold hinges) | 6 × Actuonix L16-140 ($63 to $88) with guides, tilt link and driver (*est.* $60 to $110 each) | −$1,000 | −$1,070 | −12 |
+| Slide seats (replace bars and hinges) | 6 × 13-in slate (Waveshare $173, or a $390 tablet); 6 × Blum Tandem 9-in ($26 to $55) and cradle (*est.*) | −$130 | +$1,730 | +12 |
+
+## Assumptions behind the labour line
+
+- **Rate: $85 an hour.** This sits inside the $40 to $120 range for custom furniture makers
+  ([Angi](https://www.angi.com/articles/custom-furniture-cost.htm)), and close to a worked
+  example of a loaded shop rate of $92 ([Woodworking Network](https://www.woodworkingnetwork.com/fdmc-magazine/pricing-survey/pricing-workshop-establish-loaded-hourly-shop-rate)).
+  The low and high columns take it at ±20 %.
+- **Hours (*est.*):** 110 for the table itself, meaning the top frame with its one-line
+  fixing and slotted screws, four legs with through-tenons, aprons and finishing. Add 35 for
+  the Leaf (veneered leaves and the caddy) or 55 for the Turn (the slab face, arc-cut edges,
+  fitting). Add 5 to 9 per seat for the lids, slots or drawers.
+- **For scale:** plain custom walnut dining tables of this size sell for about $2,000 to
+  $6,200 ([Wescover](https://www.wescover.com/p/walnut-dining-table-by-good-w--PBkcc_BHao),
+  [1stdibs](https://www.1stdibs.com/furniture/tables/dining-room-tables/custom-order-dining-table-handmade-solid-wood-table-kitchen-walnut-table/id-f_40456622)),
+  which is roughly 30 to 60 hours of work. This table's top is a frame with an opening and a
+  steel skeleton, and it has six mechanisms, so the hours are three to four times as many.
+- **Not counted:** the steelwork's welding and the electronics assembly, assumed done in the
+  home shop; software; shipping; sales tax.

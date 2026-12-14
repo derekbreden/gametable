@@ -59,7 +59,7 @@ const RACKS = {
   4: ['H', 'Y', 'N', 'E', 'L', 'R', 'T'],
 };
 // Ada's word in progress: ZERO across row 12, through the E already on the board.
-const DRAFT = { word: 'ZERO', col: 13, row: 12, dir: 'a', from: [0, 1, 2] };
+export const DRAFT = { word: 'ZERO', col: 13, row: 12, dir: 'a', from: [0, 1, 2] };
 
 export const GRID = {};
 for (const [w, c, r, d, seat] of PLAYED) {

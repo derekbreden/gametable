@@ -125,7 +125,9 @@ def walnut_tree(t: Tree, figured: bool = False, palette=None, stain: float = 1.0
     n = t.coords("Normal")
     nx, _, _ = t.xyz(n)
     endgrain = t.smooth(0.6, 0.9, t.math("ABSOLUTE", nx))
-    endf = t.sub(1.0, t.mul(endgrain, 0.55))
+    endf = t.sub(1.0, t.mul(endgrain, 0.45))
+    endf = t.mul(endf, t.sub(1.0, t.mul(t.mul(endgrain, ringline), 0.5)))
+    endf = t.mul(endf, t.sub(1.0, t.mul(t.mul(endgrain, pores), 0.5)))
     base = t.mix_rgb(1.0, base, t.vec(endf, endf, endf), blend="MULTIPLY")
     if stain != 1.0:
         base = t.mix_rgb(1.0, base, (stain, stain, stain), blend="MULTIPLY")

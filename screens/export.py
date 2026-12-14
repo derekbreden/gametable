@@ -4,6 +4,7 @@
     python3 screens/export.py                 # all four games and the idle screens
     python3 screens/export.py pitch words     # only these
     python3 screens/export.py --sheets DIR    # also write a contact sheet per game into DIR
+    python3 screens/export.py --sheets DIR --t 5   # draw at t = 5 s into DIR only, for review
 
 Serves the repository on 127.0.0.1, opens screens/export.html in one headless Chrome, which
 draws each screen at t = 0 and posts the PNGs back here, then closes Chrome.
@@ -24,6 +25,11 @@ CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 
 args = sys.argv[1:]
 sheets_dir = None
+at_t = None
+if '--t' in args:
+    i = args.index('--t')
+    at_t = args[i + 1]
+    del args[i:i + 2]
 if '--sheets' in args:
     i = args.index('--sheets')
     sheets_dir = os.path.abspath(args[i + 1])
@@ -86,6 +92,10 @@ def main():
         query.append('games=' + ','.join(games))
     if sheets_dir:
         query.append('sheets=1')
+    if at_t is not None:
+        if not sheets_dir:
+            sys.exit('--t needs --sheets DIR: frames at other times are for review, not screens/png/')
+        query.append('t=' + at_t)
     url = f'http://127.0.0.1:{port}/screens/export.html' + ('?' + '&'.join(query) if query else '')
     profile = tempfile.mkdtemp(prefix='gametable-chrome-')
     proc = subprocess.Popen(

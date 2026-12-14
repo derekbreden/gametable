@@ -8,6 +8,8 @@
 const q = new URLSearchParams(location.search);
 const only = q.get('games') ? q.get('games').split(',') : null;
 const sheets = q.get('sheets') === '1';
+const T = +(q.get('t') || 0);
+const pre = T ? `../sheets/t${T}/` : '';
 const log = (s) => { document.getElementById('log').textContent += s + '\n'; };
 
 async function save(path, canvas) {
@@ -32,14 +34,14 @@ try {
     const gameId = id === 'idle' ? null : id;
     const outs = [];
     const c = canvas(...SIZES.center);
-    drawCenter(c.getContext('2d'), c.width, c.height, gameId, 0);
-    await save(`${id}/center.png`, c);
+    drawCenter(c.getContext('2d'), c.width, c.height, gameId, T);
+    await save(`${pre}${id}/center.png`, c);
     outs.push(['center', c]);
     for (const kind of ['bar', 'slate']) {
       for (let seat = 0; seat < 6; seat++) {
         const s = canvas(...SIZES[kind]);
-        drawSeat(s.getContext('2d'), s.width, s.height, gameId, seat, kind, 0);
-        await save(`${id}/${kind}-${seat}.png`, s);
+        drawSeat(s.getContext('2d'), s.width, s.height, gameId, seat, kind, T);
+        await save(`${pre}${id}/${kind}-${seat}.png`, s);
         outs.push([`${kind}-${seat}`, s]);
       }
     }
@@ -52,7 +54,7 @@ try {
       x.drawImage(outs[0][1], 0, 0, 1920, 1080);
       outs.slice(1, 7).forEach(([, b], i) => x.drawImage(b, (i % 2) * 960, 1090 + Math.floor(i / 2) * 280, 955, 275));
       outs.slice(7).forEach(([, b], i) => x.drawImage(b, (i % 3) * 640, 1090 + 3 * 280 + Math.floor(i / 3) * 365, 635, 357));
-      await save(`../sheets/${id}.png`, sc);
+      await save(`../sheets/${T ? `t${T}-` : ''}${id}.png`, sc);
     }
   }
   await fetch('/done', { method: 'POST' });

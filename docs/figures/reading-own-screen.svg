@@ -5,10 +5,10 @@
 <text x="30.0" y="100.0" font-size="18.0" text-anchor="start" fill="#1f2328" font-weight="600">Fold</text>
 <polygon points="293.0,308.4 431.6,308.4 431.6,332.3 293.0,332.3" fill="#d9c3a5" stroke="#8a6a4a" stroke-width="1.00"/>
 <polygon points="303.1,332.3 316.5,332.3 316.5,364.3 303.1,364.3" fill="#d9c3a5" stroke="#8a6a4a" stroke-width="1.00"/>
-<polygon points="351.7,302.5 357.7,308.4 394.5,271.6 388.6,265.6" fill="#8c959f" stroke="#1f2328" stroke-width="0.80"/>
-<line x1="355.5" y1="298.4" x2="384.5" y2="269.4" fill="none" stroke="#0969da" stroke-width="4.00" stroke-linecap="round"/>
-<line x1="209.0" y1="128.6" x2="370.0" y2="283.9" fill="none" stroke="#1f2328" stroke-width="1.60" stroke-linecap="round"/>
-<line x1="370.0" y1="283.9" x2="322.5" y2="236.4" fill="none" stroke="#1a7f37" stroke-width="1.60" stroke-dasharray="6 4" stroke-linecap="round"/>
+<polygon points="350.1,302.5 356.0,308.4 392.8,271.6 386.9,265.6" fill="#8c959f" stroke="#1f2328" stroke-width="0.80"/>
+<line x1="353.8" y1="298.4" x2="382.9" y2="269.4" fill="none" stroke="#0969da" stroke-width="4.00" stroke-linecap="round"/>
+<line x1="209.0" y1="128.6" x2="368.3" y2="283.9" fill="none" stroke="#1f2328" stroke-width="1.60" stroke-linecap="round"/>
+<line x1="368.3" y1="283.9" x2="320.8" y2="236.4" fill="none" stroke="#1a7f37" stroke-width="1.60" stroke-dasharray="6 4" stroke-linecap="round"/>
 <circle cx="209.0" cy="128.6" r="6.0" fill="#1f2328" stroke="#1f2328" stroke-width="1.00"/>
 <line x1="209.0" y1="128.6" x2="257.7" y2="141.7" fill="none" stroke="#8c959f" stroke-width="1.00" stroke-linecap="round"/>
 <line x1="209.0" y1="128.6" x2="256.4" y2="145.9" fill="none" stroke="#8c959f" stroke-width="1.00" stroke-linecap="round"/>
@@ -16,13 +16,13 @@
 <text x="34.0" y="422.8" font-size="13.5" text-anchor="start" fill="#1f2328">gaze below horizontal</text>
 <text x="320.0" y="422.8" font-size="13.5" text-anchor="start" fill="#1f2328" font-weight="600">44°</text>
 <text x="34.0" y="444.8" font-size="13.5" text-anchor="start" fill="#1f2328">head inclination needed</text>
-<text x="320.0" y="444.8" font-size="13.5" text-anchor="start" fill="#b35900" font-weight="600">26°</text>
+<text x="320.0" y="444.8" font-size="13.5" text-anchor="start" fill="#b35900" font-weight="600">27°</text>
 <text x="390.0" y="444.8" font-size="12.5" text-anchor="start" fill="#b35900">marginal</text>
 <text x="34.0" y="466.8" font-size="13.5" text-anchor="start" fill="#1f2328">angle off the screen's normal</text>
 <text x="320.0" y="466.8" font-size="13.5" text-anchor="start" fill="#1a7f37" font-weight="600">1°</text>
 <text x="390.0" y="466.8" font-size="12.5" text-anchor="start" fill="#1a7f37">pass</text>
 <text x="34.0" y="488.8" font-size="13.5" text-anchor="start" fill="#1f2328">eye to screen centre</text>
-<text x="320.0" y="488.8" font-size="13.5" text-anchor="start" fill="#1a7f37" font-weight="600">533 mm</text>
+<text x="320.0" y="488.8" font-size="13.5" text-anchor="start" fill="#1a7f37" font-weight="600">530 mm</text>
 <text x="390.0" y="488.8" font-size="12.5" text-anchor="start" fill="#1a7f37">pass</text>
 <line x1="40.0" y1="371.4" x2="124.0" y2="371.4" fill="none" stroke="#1f2328" stroke-width="2.00" stroke-linecap="round"/>
 <line x1="40.0" y1="366.4" x2="40.0" y2="376.4" fill="none" stroke="#1f2328" stroke-width="1.50" stroke-linecap="round"/>

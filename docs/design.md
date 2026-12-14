@@ -8,21 +8,24 @@ if the two disagree.
 ## What it is
 
 A six-seat dining table in solid black walnut with dark bronze details, 1930 × 1372 mm
-(76 × 54 in), 762 mm (30 in) high, with a top 57 mm (2¼ in) thick. Set for dinner it shows no
-glass and no electronics. For a game, the center uncovers a 55-inch screen that everyone
-shares, and a private screen appears at each seat.
+(76 × 54 in), 762 mm (30 in) high, with a top 57 mm (2¼ in) thick. It weighs about 230 kg.
+Set for dinner it shows no glass and no electronics. For a game, the center uncovers a
+55-inch screen that everyone shares, and a private screen appears at each seat.
 
 - **Top:** a frame of four wide walnut members around a central opening of 1242 × 712 mm. Two
-  stiles run the full length, 330 mm wide, grain lengthwise. Two end rails, 344 mm long, sit
-  between them with their grain across the table. A 5 mm bronze line trims the opening.
+  stiles run the full length, 330 mm wide, grain lengthwise. Two end rails sit between them
+  with their grain across the table, their outer faces 3 mm inside the stiles' ends. A 5 mm
+  bronze line trims the opening.
 - **Legs:** four, 130 mm square at the top, tapering on their two inner faces to 98 mm at the
   floor, almost flush with the top's edge (14 mm in). Each ends in a bronze sabot that hides a
-  leveling foot. Each leg's tenon comes through the top and shows as a 60 mm square of end
-  grain with two ebony wedges.
-- **Aprons:** 76 mm deep, 10 mm behind the leg faces, leaving 629 mm of knee room.
-- **Steel inside:** a welded ring of 40 × 80 mm tube under the top around the opening, tied to
-  a steel core in each leg. It keeps the glass flat, carries the mechanisms and makes the leg
-  joints rigid. It never shows.
+  leveling foot. The aprons' tenons pass through the legs and show on their outer faces as
+  small rectangles of end grain with ebony wedges.
+- **Aprons:** 64 mm deep, 10 mm behind the leg faces, leaving 641 mm of knee room.
+- **Steel inside:** a welded ring of 40 × 64 mm tube under the top around the opening, braced
+  to a steel core in each leg. It keeps the glass flat, carries the mechanisms and makes the
+  leg joints rigid: a firm shove moves the top about a twentieth of a millimetre. It never
+  shows. The wood is screwed tight to it along the opening only and floats everywhere else,
+  so the seasons move the top's outer edge by a couple of millimetres and never the opening.
 
 ## Why this size and shape
 
@@ -37,20 +40,20 @@ shares, and a private screen appears at each seat.
   rocking when someone pushes up from the edge, and they leave 1640 mm of clear knee room on a
   long side and 1080 mm at an end.
 - **The seated eye sets every height above the top.** A seated adult's eye is about 200 mm
-  outside the edge and 428 mm above the top. Anything standing in a seat's zone must stay under
-  the line from that eye to the near edge of the center screen, or it hides the screen from its
-  own player. At a distance `v` in from the edge the allowed height is `(346 − v) × 0.78` mm.
-  Both upright seat screens are placed and angled to respect it.
+  outside the edge and 428 mm above the top. Anything standing in a seat's zone hides part of
+  the center screen from its own player, so both upright seat screens are kept low and close
+  to the edge. A child's lower eye loses more and wants a booster.
 - **Nobody can touch the whole center screen.** Its middle is 686 mm from a long edge and 965 mm
-  from an end, past a comfortable seated reach of about 600 mm. Each player can touch roughly
-  the nearest two fifths. So a seat screen is also that player's hand on the far side of the
-  board: choose there, and it happens in the center.
-- **Viewing angle decides the panel.** Seated players see the center screen 40° to 70° off
+  from an end. Leaning forward, a player can touch about the nearest quarter. So a seat screen
+  is also that player's hand on the far side of the board: choose there, and it happens in the
+  center.
+- **Viewing angle decides the panel.** Seated players see the center screen 52° to 77° off
   straight-on. OLED keeps its color and contrast at those angles and is black when off; the
-  usual LCD does not.
-- **Glare.** A lamp hung over the center reflects toward a seated eye at a point outside the
-  lit area for any lamp more than about 250 mm above the glass, so the chandelier does not
-  mirror in the picture. The cover glass is etched low-iron, to soften what else it reflects.
+  usual LCD does not. Text everyone must read is drawn 16 mm tall or more.
+- **Glare.** A lamp over the center stays out of the picture for every seat when it hangs more
+  than 600 mm above the glass and is no wider than 640 mm. The cover glass is display-grade
+  anti-glare glass, to soften what else it reflects. Daylight from the north door does mirror
+  in the picture for the two south seats.
 
 ## The center screen: two ways to cover it
 
@@ -63,22 +66,23 @@ shares, and a private screen appears at each seat.
 | Moving parts | None | Two trunnions, two latches, a damper |
 | Loose parts | Three leaves and a caddy to keep them in | None |
 | During dinner the screen is | Under the leaves, face up | Face down, away from anything spilled |
-| Needs under the table | Nothing | A clear cylinder 357 mm in radius around the axle, which the corner legs and the shallow frame leave free |
+| Fit | The well's lip hides the nearest 15 mm of the picture from each player | The slab's long edges and the stiles' faces are arcs about the axle, so the gap stays 3 mm through the whole turn |
+| Needs under the table | Nothing | A clear cylinder 359 mm in radius around the axle, which the corner legs and the shallow frame leave free |
 
 ## The seat screens: three ways to stow them
 
 Every seat screen carries a privacy film that goes dark beyond about 30° to either side, so
-the neighbor on the same side sees nothing. Geometry hides it from everyone else.
+the neighbor on the same side sees nothing. Geometry hides it from everyone else seated.
 
 | | **Fold** | **Rise** | **Slide** |
 | --- | --- | --- | --- |
 | In one line | A strip of the top is a hinged lid with the screen inside it | The screen comes up out of a slot | A drawer in the apron |
 | Screen | 14-inch bar, 342 × 98 mm | 14-inch bar, 342 × 98 mm | 13.3-inch slate, 294 × 166 mm |
-| Motion | By hand: the lid folds back 135° and rests at a 45° reading angle | Motor: up 126 mm, then back 18° | By hand: out 224 mm, the slate tilting up 16° |
+| Motion | By hand: the lid folds back 150° and rests 30° above the table | Motor: up 115 mm, then back 32° | By hand: out 232 mm, the slate tilting up 16° |
 | Stowed | Lid flush with the top, grain matched | A walnut cap closes the slot flush | Drawer front flush in the apron; the top is never cut |
 | Hidden from across the table by | The lid's own back | The screen's back | The table's edge: the slate sits below it |
-| Cost | The reading angle puts the lid's top 100 mm up, which hides the nearest 15 to 50 mm of the center screen from its own player | A motor and a lift at every seat | The player sits back 200 mm and looks down into their lap |
-| Strength | No motor, shallow pocket, nothing under the top | Nothing to do by hand; closest to the eye line | Largest screen; lifts out to be held like a hand of cards |
+| Cost | Its own player loses the nearest strip of the center screen behind the lid | A motor and a lift at every seat | The player sits back 200 mm and looks down into their lap |
+| Strength | No motor, shallow pocket, nothing under the top | Nothing to do by hand | Largest screen; lifts out to be held like a hand of cards |
 
 ## What makes it an heirloom
 
@@ -103,4 +107,13 @@ the neighbor on the same side sees nothing. Geometry hides it from everyone else
 The center screen is read from every side, so nothing on it has one right way up: each
 player's public plate faces that player's seat, board text faces outward toward the nearest
 edge, and anything that must be read by one person (a word, a card) turns to face whoever's
-turn it is.
+turn it is. [`games.md`](games.md) shows each game's screens and how a turn works.
+
+## The studies behind it
+
+| Study | Asks |
+| --- | --- |
+| [`ergonomics.md`](ergonomics.md) | What each player sees, reaches and reads; who can see whose screen; knees, glare and seating |
+| [`structure.md`](structure.md) | Will it wobble: mass, sway, deflection, tipping, wood movement, the turning slab |
+| [`hardware.md`](hardware.md) | The real screens, glass, hinges, lifts, runners, computers and battery it would be built from |
+| [`cost.md`](cost.md) | What one table costs to build, for each of the six combinations |

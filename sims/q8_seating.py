@@ -52,7 +52,7 @@ def run():
         a = s.w(-A.PLACE_WIDTH / 2, 0, 0)
         b = s.w(A.PLACE_WIDTH / 2, 0, 0)
         for p in (a, b):
-            corner_gaps.append(min(gt.L2 - abs(p[0]), gt.W2 - abs(p[1])))
+            corner_gaps.append(gt.L2 - abs(p[0]) if s.long else gt.W2 - abs(p[1]))
     R.add("each 610 mm place stays clear of the corners", "all", "nearest place ends %.0f mm from a corner" % min(corner_gaps),
           gt.status(min(corner_gaps), lambda v: v >= 100, lambda v: v >= 0))
     knee_long = gt.T["length"] - 2 * LEG_IN_TOP
@@ -95,13 +95,14 @@ def run():
 
 
 def figure(sides, caddy_face):
-    W, H = 1300, 1060
+    W, H = 1130, 1180
     g = S.SVG(W, H)
     g.title("Seating: six chairs, the legs, and the room around them",
             "Plan of the dining zone, to scale. Solid chairs: seated position. Dashed: tucked in. Bars along the edge: a 610 mm place (NKBA).")
     room = gt.ROOM
-    sc = 0.29
+    sc = 0.24
     view = S.View(-2150, 2060, sc, 40, 90)
+    g.text(view(0, -1900), "open to the living room", 12.5, anchor="middle", fill=S.MUTED)
     zx, zy = room["east_wall_x"], room["north_wall_y"]
     g.line(view(-2150, zy), view(zx, zy), stroke=S.INK, sw=3)
     g.line(view(zx, zy), view(zx, -zy), stroke=S.INK, sw=3)
@@ -143,9 +144,8 @@ def figure(sides, caddy_face):
     dim((gt.L2, 600), (caddy_face, 600), "%.0f" % (caddy_face - gt.L2), stat(caddy_face - gt.L2), (0, -8))
     dim((-gt.L2, -600), (-2038, -600), "%.0f" % sides["west island"], stat(sides["west island"]), (0, -8))
     dim((-460, -gt.W2 - 60), (460, -gt.W2 - 60), "920 between places", S.INK, (0, 18))
-    g.legend(40, H - 60, [("line", S.GREEN, "610 mm place at the edge (NKBA)"), ("box", "#5b3a26", "leg, 130 mm square at the top")])
-    g.legend(520, H - 60, [("line", S.GREEN, "clear: room to walk behind a seated diner (44 in)"), ("line", S.AMBER, "only room to edge past (36 in)")])
-    g.legend(1000, H - 60, [("line", S.RED, "less than 36 in")])
+    g.legend(40, H - 70, [("line", S.GREEN, "610 mm place at the edge (NKBA)"), ("box", "#5b3a26", "leg, 130 mm square at the top")])
+    g.legend(420, H - 70, [("line", S.GREEN, "edge to wall: room to walk behind a seated diner (44 in)"), ("line", S.AMBER, "only room to edge past a seated diner (36 in)"), ("line", S.RED, "less than 36 in")])
     g.save("seating-plan.svg")
 
 

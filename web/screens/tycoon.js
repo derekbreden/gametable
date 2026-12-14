@@ -7,6 +7,7 @@ import {
   seatSpace, seatGround, button, inkOn, die, disc,
 } from './style.js';
 import { plate } from './plate.js';
+import { street, scene, corner } from './tycoon-art.js';
 
 const GROUPS = {
   A: { name: 'Lanes', colour: '#8a5a3c' },
@@ -203,11 +204,12 @@ function drawSpace(ctx, sp, t) {
     ctx.beginPath(); ctx.rect(-d / 2, -d / 2, d, d);
     ctx.fillStyle = '#100e0b'; ctx.fill();
     ctx.restore();
-    ctx.rotate(p.rot);
-    icon(ctx, sp.g, 36);
-    text(ctx, sp.name.toUpperCase(), 0, 34, { size: 8.5, family: SANS, weight: 700, align: 'center', color: INK.parchment, spacing: 0.1, maxWidth: 110 });
-    const sub = { gate: `collect $200 passing`, customs: 'held · or visiting', market: 'rest a while', patrol: 'sail to customs' }[sp.g];
-    text(ctx, sub, 0, -30, { size: 8, italic: true, align: 'center', color: INK.parchmentDim, maxWidth: 110 });
+    // a corner faces the long side it sits on
+    ctx.rotate(p.y > 0 ? 0 : Math.PI);
+    corner(ctx, sp.g, 50);
+    text(ctx, sp.name.toUpperCase(), 0, 30, { size: 9, family: SANS, weight: 700, align: 'center', color: INK.parchment, spacing: 0.08, maxWidth: d - 10 });
+    const sub = { gate: 'collect $200 passing', customs: 'held, or visiting', market: 'rest a while', patrol: 'sail to Customs' }[sp.g];
+    text(ctx, sub, 0, 41, { size: 8.5, italic: true, align: 'center', color: INK.parchmentDim, maxWidth: d - 10 });
     ctx.restore();
     return;
   }
@@ -226,17 +228,23 @@ function drawSpace(ctx, sp, t) {
     sh.addColorStop(0, 'rgba(255,255,255,0.15)'); sh.addColorStop(1, 'rgba(0,0,0,0.2)');
     ctx.fillStyle = sh; ctx.fillRect(-w / 2 + 1.5, -d / 2 + 1.5, w - 3, bh);
     for (let k = 0; k < (sp.houses || 0); k++) house(ctx, (k - (sp.houses - 1) / 2) * 15, -d / 2 + 11, 11);
-    const lines = wrapLines(ctx, sp.name, w - 10, 10);
-    lines.forEach((ln, k) => text(ctx, ln, 0, -d / 2 + bh + 17 + k * 12, { size: 10, weight: 600, align: 'center', color: INK.parchment, maxWidth: w - 6 }));
+    const lines = wrapLines(ctx, sp.name, w - 10, 9.5);
+    lines.forEach((ln, k) => text(ctx, ln, 0, -d / 2 + bh + 13 + k * 11, { size: 9.5, weight: 600, align: 'center', color: INK.parchment, maxWidth: w - 6 }));
+    const v = SPACES.filter((o) => o.g === sp.g && o.i < sp.i).length;
+    const art = lines.length > 1 ? 26 : 34;
+    ctx.save(); ctx.translate(0, lines.length > 1 ? 12 : 8);
+    street(ctx, sp.g, sp.name, g.colour, art, v);
+    ctx.restore();
   } else {
-    icon(ctx, sp.kind === 'works' ? sp.g : sp.kind, 30);
-    ctx.save(); ctx.translate(0, -12); ctx.restore();
-    const lines = wrapLines(ctx, sp.name, w - 10, 10);
-    lines.forEach((ln, k) => text(ctx, ln, 0, -d / 2 + 15 + k * 12, { size: 10, weight: 600, align: 'center', color: INK.parchment, maxWidth: w - 6 }));
+    const lines = wrapLines(ctx, sp.name, w - 10, 9.5);
+    lines.forEach((ln, k) => text(ctx, ln, 0, -d / 2 + 13 + k * 11, { size: 9.5, weight: 600, align: 'center', color: INK.parchment, maxWidth: w - 6 }));
+    ctx.save(); ctx.translate(0, lines.length > 1 ? 6 : 2);
+    scene(ctx, sp.kind, sp.name, lines.length > 1 ? 34 : 38);
+    ctx.restore();
   }
   if (sp.price) {
     const s = sp.kind === 'tax' ? `pay ${money(sp.price)}` : sp.kind === 'bonus' ? `+${money(sp.price)}` : money(sp.price);
-    text(ctx, s, 0, d / 2 - 12, { size: 10, family: SANS, weight: 600, align: 'center', color: owner !== undefined ? INK.parchmentDim : INK.brassHi });
+    text(ctx, s, 0, d / 2 - 10, { size: 9.5, family: SANS, weight: 600, align: 'center', color: owner !== undefined ? INK.parchmentDim : INK.brassHi });
   }
   if (owner !== undefined) {
     ctx.fillStyle = PLAYERS[owner].colour;

@@ -163,6 +163,8 @@ def main(shot="mid", width=960, samples=128, light="studio", game="pitch", name=
     built = time.monotonic()
     bpy.ops.render.render(write_still=True)
     rendered = time.monotonic()
+    import shutil
+    shutil.copy(path, path[:-4] + "-raw.png")
     camera.finish(path, None)
     return {"backend": backend, "build": round(built - started, 1), "render": round(rendered - built, 1),
             "post": round(time.monotonic() - rendered, 1)}

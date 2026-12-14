@@ -53,7 +53,8 @@ class Surface:
             hit, *_ = self.tree.ray_cast(Vector((px * MM, py * MM, 1.25)), Vector((0, 0, -1)), 2.0)
             if hit is not None:
                 best = hit.z if best is None else max(best, hit.z)
-        return self.fallback if best is None else best / MM
+        # 0.1 mm of air, so a resting face never coincides with the table's
+        return (self.fallback if best is None else best / MM) + 0.1
 
 
 # ---- shapes (mm, origin at the base center, local +Y pointing in from the seat's edge) ---------
@@ -172,13 +173,13 @@ def wine_glass():
 def wine_liquid(level_frac: float):
     top = 97.5 + (205 - 97.5) * level_frac
     inner = [(10, 98), (21, 101), (32.6, 111), (40.7, 125), (42.7, 142), (40.7, 165), (36.7, 188)]
-    prof = [(0, 97.4)]
+    prof = [(0, 97.2)]
     for (r0, z0), (r1, z1) in zip([(0, 97.3)] + inner, inner):
         if z1 >= top:
             r = r0 + (r1 - r0) * (top - z0) / (z1 - z0)
-            prof.append((r - 0.08, top))
+            prof.append((r + 0.1, top))
             break
-        prof.append((r1 - 0.08, z1 + 0.05))
+        prof.append((r1 + 0.1, z1 + 0.05))
     prof.append((0, top))
     return lathe(prof, segs=72)
 
@@ -196,7 +197,7 @@ def tumbler_liquid(level_frac: float):
     def r_in(z):
         return 36.0 + (39.1 - 36.0) * (z - 10.5) / (107.3 - 10.5)
 
-    return lathe([(0, 8.05), (30, 8.25), (34.4, 9.05), (r_in(10.5) - 0.08, 10.55), (r_in(top) - 0.08, top),
+    return lathe([(0, 7.95), (30, 8.15), (34.6, 8.95), (r_in(10.5) + 0.1, 10.5), (r_in(top) + 0.1, top),
                   (0, top)], segs=72)
 
 
@@ -308,8 +309,8 @@ def score_pad():
 def pencil():
     """A yellow hex pencil lying on a flat, sharpened toward +Y."""
     r = 7.0 / math.sqrt(3)  # 7 mm across flats
-    hexring = [(r * math.cos(math.radians(30 + 60 * k)), r * math.sin(math.radians(30 + 60 * k))) for k in range(6)]
-    zc = 3.5
+    hexring = [(r * math.cos(math.radians(60 * k)), r * math.sin(math.radians(60 * k))) for k in range(6)]
+    zc = r * math.sin(math.radians(60))  # a flat face down
 
     def ring(y, scale=1.0):
         return [(x * scale, y, zc + z * scale) for x, z in hexring]
@@ -317,8 +318,8 @@ def pencil():
     body = loft([ring(-70), ring(68)])
     wood = loft([ring(68), ring(74, 0.85), ring(84, 0.3)])
     lead = loft([ring(84, 0.3), ring(87, 0.05)])
-    ferrule = mesh.tube([(0, -70.5, zc), (0, -82, zc)], 3.7, sides=20, closed=False)
-    eraser = mesh.tube([(0, -81.5, zc), (0, -88, zc)], 3.4, sides=20, closed=False)
+    ferrule = mesh.tube([(0, -70.5, zc), (0, -82, zc)], 3.45, sides=20, closed=False)
+    eraser = mesh.tube([(0, -81.5, zc), (0, -88, zc)], 3.25, sides=20, closed=False)
     return body, wood, lead, ferrule, eraser
 
 

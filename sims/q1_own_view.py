@@ -109,7 +109,7 @@ def figure_section(data):
     seat = gt.ALL_SEATS[0]
     sc = 0.40
     pw = 500
-    W, H = 3 * pw + 40, 640
+    W, H = 3 * pw + 40, 560
     g = S.SVG(W, H)
     g.title("Own view: what each seat screen hides of the center screen",
             "Section through a long-side seat's centreline, to scale. Red: the lit strip the spec adult cannot see.")

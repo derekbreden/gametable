@@ -67,11 +67,16 @@ def shell(rm: Room, ceiling: bool = True):
     north.add(box(rm.door_x - half, rm.door_x + half, rm.north, y1, rm.door_h, top))
     make("wall_north", north, "wall_paint", bevel=0, smooth=False)
 
-    gable = [(y0, 0), (y1, 0), (y1, rm.ceiling_z(y1) + 300), (rm.ridge, rm.ridge_z + 300),
-             (y0, rm.ceiling_z(y0) + 300)]
-    for name, x in (("wall_east", rm.east), ("wall_west", rm.west - T)):
-        make(name, mesh.extrude(gable, 0, T), "wall_paint", bevel=0, smooth=False,
-             frame_mm=frame((x, 0, 0), (0, 1, 0), (0, 0, 1)), local=True)
+    wy0, wy1, wz0, wz1 = WINDOW
+    east = Shape()
+    east.add(mesh.extrude(_gable(rm, wy1, y1, 0), 0, T))
+    east.add(mesh.extrude(_gable(rm, y0, wy0, 0), 0, T))
+    east.add(mesh.extrude([(wy0, 0), (wy1, 0), (wy1, wz0), (wy0, wz0)], 0, T))
+    east.add(mesh.extrude(_gable(rm, wy0, wy1, wz1), 0, T))
+    make("wall_east", east, "wall_paint", bevel=0, smooth=False,
+         frame_mm=frame((rm.east, 0, 0), (0, 1, 0), (0, 0, 1)), local=True)
+    make("wall_west", mesh.extrude(_gable(rm, y0, y1, 0), 0, T), "wall_paint", bevel=0, smooth=False,
+         frame_mm=frame((rm.west - T, 0, 0), (0, 1, 0), (0, 0, 1)), local=True)
     make("wall_south", box(x0, x1, y0, rm.south, 0, rm.h_north + 400), "wall_paint", bevel=0, smooth=False)
 
     if ceiling:
@@ -82,6 +87,47 @@ def shell(rm: Room, ceiling: bool = True):
             rings = [[(x, ya, za), (x, yb, zb), (x, yb, zb + thick), (x, ya, za + thick)] for x in (x0, x1)]
             shape.add(mesh.loft(rings))
         make("ceiling", shape, "ceiling_paint", bevel=0, smooth=False)
+
+
+WINDOW = (-5700.0, -4100.0, 850.0, 2250.0)  # the living room's east window: y0, y1, z0, z1
+
+
+def _gable(rm: Room, ya, yb, z0):
+    """A wall outline in (y, z) from ya to yb, from z0 up past the ceiling."""
+    pts = [(ya, z0), (yb, z0), (yb, rm.ceiling_z(yb) + 300)]
+    if ya < rm.ridge < yb:
+        pts.append((rm.ridge, rm.ridge_z + 300))
+    pts.append((ya, rm.ceiling_z(ya) + 300))
+    return pts
+
+
+def window(rm: Room):
+    """A double-hung window in the living room's east wall."""
+    y0, y1, z0, z1 = WINDOW
+    x = rm.east
+    fr = Shape()
+    jamb = 40.0
+    fr.add(box(x - 2, x + T - 30, y0, y0 + jamb, z0, z1))
+    fr.add(box(x - 2, x + T - 30, y1 - jamb, y1, z0, z1))
+    fr.add(box(x - 2, x + T - 30, y0, y1, z1 - jamb, z1))
+    fr.add(box(x - 2, x + T - 30, y0, y1, z0, z0 + jamb))
+    # sashes: two frames, the upper one a little further out
+    for (za, zb, xa) in ((z0 + jamb, (z0 + z1) / 2 + 18, x + 50), ((z0 + z1) / 2 - 18, z1 - jamb, x + 86)):
+        for b in ((y0 + jamb, y0 + jamb + 55, za, zb), (y1 - jamb - 55, y1 - jamb, za, zb),
+                  (y0 + jamb, y1 - jamb, za, za + 55), (y0 + jamb, y1 - jamb, zb - 55, zb)):
+            fr.add(box(xa, xa + 34, b[0], b[1], b[2], b[3]))
+    make("window_frame", fr, "trim_paint", bevel=1.5)
+    glass = Shape()
+    for (za, zb, xa) in ((z0 + jamb, (z0 + z1) / 2 + 18, x + 50), ((z0 + z1) / 2 - 18, z1 - jamb, x + 86)):
+        glass.add(box(xa + 15, xa + 19, y0 + jamb + 45, y1 - jamb - 45, za + 45, zb - 45))
+    make("window_glass", glass, "window_glass", bevel=0.5, segments=1)
+    cas = Shape()
+    cas.add(box(x - CASING_T, x + 2, y0 - CASING_W, y0, z0 - 10, z1 + CASING_W))
+    cas.add(box(x - CASING_T, x + 2, y1, y1 + CASING_W, z0 - 10, z1 + CASING_W))
+    cas.add(box(x - CASING_T, x + 2, y0, y1, z1, z1 + CASING_W))
+    cas.add(box(x - 40, x + 2, y0 - CASING_W - 20, y1 + CASING_W + 20, z0 - 22, z0))   # stool
+    cas.add(box(x - CASING_T, x + 2, y0 - CASING_W, y1 + CASING_W, z0 - 90, z0 - 22))  # apron
+    make("window_casing", cas, "trim_paint", bevel=2.0)
 
 
 def trim(rm: Room):
@@ -227,7 +273,8 @@ def exterior(rm: Room, detail: float = 1.0):
             patio.add(box(xs[i] + 4, xs[i + 1] - 4, ys[j] + 4, ys[j + 1] - 4, -200, -32))
     make("patio", patio, "exterior_concrete", bevel=6.0, segments=2)
 
-    lawn = Shape([(-60000, n, -60), (60000, n, -60), (60000, 90000, -60), (-60000, 90000, -60)], [(0, 1, 2, 3)])
+    lawn = Shape([(-90000, -90000, -60), (90000, -90000, -60), (90000, 90000, -60), (-90000, 90000, -60)],
+                 [(0, 1, 2, 3)])
     make("lawn", lawn, "exterior_grass", bevel=0, smooth=False, recalc=False)
 
     # a cedar privacy fence across the back and down both sides
@@ -239,7 +286,7 @@ def exterior(rm: Room, detail: float = 1.0):
         fence.add(box(x, x + w - 6, fy, fy + 19, -60, 1830 + rng.uniform(-6, 6)))
         x += w
     for sx in (-1, 1):
-        y = n + 4600.0
+        y = n + 4600.0 if sx < 0 else -16000.0
         while y < fy:
             xx = sx * 7600.0
             fence.add(box(xx, xx + 19, y, y + 134, -60, 1830 + rng.uniform(-6, 6)))
@@ -266,7 +313,8 @@ def exterior(rm: Room, detail: float = 1.0):
     make("shrubs", shrubs, "exterior_foliage", bevel=0)
     trunks, crowns = Shape(), Shape()
     for tx, ty, h in ((-5200, fy + 4200, 9500), (2600, fy + 6500, 12000), (8200, fy + 3000, 8000),
-                      (-11000, fy + 7000, 11000), (13000, fy + 9000, 10000), (-1500, fy + 14000, 13000)):
+                      (-11000, fy + 7000, 11000), (13000, fy + 9000, 10000), (-1500, fy + 14000, 13000),
+                      (11000, -3000, 10500), (14000, -9000, 12500), (10500, -14000, 9000)):
         trunks.add(mesh.lathe([(0, -60), (260, -60), (170, h * 0.5), (110, h * 0.75), (0, h * 0.75)], segs=12),
                    matrix=_tr(tx, ty))
         for b in range(int(9 * detail)):
@@ -276,16 +324,16 @@ def exterior(rm: Room, detail: float = 1.0):
     make("tree_trunks", trunks, "exterior_bark", bevel=0)
     make("tree_crowns", crowns, "exterior_foliage", bevel=0)
 
-    # a far sky backdrop, a half cylinder north of the house, facing in
-    radius, height, segs = 180000.0, 400000.0, 48
+    # a far sky backdrop all round the house, facing in
+    radius, height, segs = 180000.0, 400000.0, 64
     sky = Shape()
     verts, faces = [], []
-    for k in range(segs + 1):
-        a = math.radians(-10 + 200 * k / segs)
+    for k in range(segs):
+        a = 2 * math.pi * k / segs
         verts += [(radius * math.cos(a), radius * math.sin(a), -2000), (radius * math.cos(a), radius * math.sin(a), height)]
     for k in range(segs):
-        i = 2 * k
-        faces.append((i, i + 1, i + 3, i + 2))
+        i, j = 2 * k, 2 * ((k + 1) % segs)
+        faces.append((i, i + 1, j + 1, j))
     sky.add(verts, faces)
     ob = make("sky", sky, "sky", bevel=0, smooth=True, recalc=False)
     ob.visible_shadow = False
@@ -376,6 +424,14 @@ def _ccw(poly):
 
 # ---- the kitchen to the west ------------------------------------------------------------------
 
+def _upright(shape: Shape, fr):
+    """Turn a front built with local X along the wall so its grain (local +X) runs up instead."""
+    from mathutils import Matrix
+
+    turn = Matrix.Rotation(math.radians(90), 4, "Z")  # new local X = old local Y (up)
+    return Shape().add(shape, matrix=turn.inverted()), fr @ turn
+
+
 def _shaker(shape: Shape, u0, u1, v0, v1, w0, depth=20.0, rail=62.0, recess=7.0):
     """A shaker door or panel in a plane: u, v across it, w out of it (built in a local frame)."""
     shape.add(box(u0, u0 + rail, v0, v1, w0, w0 + depth))
@@ -405,7 +461,8 @@ def island(rm: Room):
         ya = y0 + 30 + span * b / bays
         yb = y0 + 30 + span * (b + 1) / bays
         _shaker(panels, ya + 2, yb - 2, 100, top_z - 32, 0.0)
-    make("island_back_panels", panels, "cabinet_espresso", frame_mm=back, local=True, bevel=1.2, wood=True)
+    up_shape, up_frame = _upright(panels, back)
+    make("island_back_panels", up_shape, "cabinet_espresso", frame_mm=up_frame, local=True, bevel=1.2, wood=True)
 
     # kitchen side: drawers over doors, bar pulls
     front = frame((x0 + 40, 0, 0), (0, -1, 0), (0, 0, 1))  # local X along -Y, Z toward the kitchen
@@ -419,7 +476,8 @@ def island(rm: Room):
         um = -(ya + yb) / 2
         pulls.add(box(um - 80, um + 80, top_z - 120 - 6, top_z - 120 + 6, 20, 32))
         pulls.add(box(-ya - 52, -ya - 40, top_z - 400, top_z - 260, 20, 32))
-    make("island_fronts", doors, "cabinet_espresso", frame_mm=front, local=True, bevel=1.2, wood=True)
+    up_shape, up_frame = _upright(doors, front)
+    make("island_fronts", up_shape, "cabinet_espresso", frame_mm=up_frame, local=True, bevel=1.2, wood=True)
     make("island_pulls", pulls, "metal_dark", frame_mm=front, local=True, bevel=2.5, segments=3)
     for name, y in (("island_end_south", y0 + 30), ("island_end_north", y1 - 50)):
         make(name, box(x0 + 30, body_x1 + 2, y, y + 20, 0, top_z - 30), "cabinet_espresso",
@@ -442,7 +500,8 @@ def kitchen(rm: Room):
         yb = min(y + 600.0, 1240.0)
         _shaker(fronts, y + 2, yb - 2, 102, top_z - 33, 0.0, rail=52)
         y = yb
-    make("kitchen_fronts", fronts, "cabinet_espresso", frame_mm=face, local=True, bevel=1.2, wood=True)
+    up_shape, up_frame = _upright(fronts, face)
+    make("kitchen_fronts", up_shape, "cabinet_espresso", frame_mm=up_frame, local=True, bevel=1.2, wood=True)
     uppers = Shape()
     uppers.add(box(w, w + 330, -1500, 1240, 1450, 2250))
     make("kitchen_uppers", uppers, "cabinet_espresso", bevel=1.5, wood=True)
@@ -453,7 +512,8 @@ def kitchen(rm: Room):
         yb = min(y + 457.0, 1240.0)
         _shaker(up_fronts, y + 2, yb - 2, 1452, 2248, 0.0, rail=52)
         y = yb
-    make("kitchen_upper_fronts", up_fronts, "cabinet_espresso", frame_mm=face_u, local=True, bevel=1.2, wood=True)
+    up_shape, up_frame = _upright(up_fronts, face_u)
+    make("kitchen_upper_fronts", up_shape, "cabinet_espresso", frame_mm=up_frame, local=True, bevel=1.2, wood=True)
     make("kitchen_backsplash", box(w, w + 12, -1500, 1240, top_z, 1450), "counter_stone", bevel=1.0)
 
     # fridge enclosure: two tall panels, a cabinet over the fridge
@@ -471,7 +531,8 @@ def kitchen(rm: Room):
     mid = (fx0 + fx1) / 2
     _shaker(ov, fx0 + 24, mid - 2, 1844, 2376, 0.0, rail=52)
     _shaker(ov, mid + 2, fx1 - 24, 1844, 2376, 0.0, rail=52)
-    make("fridge_cabinet_fronts", ov, "cabinet_espresso", frame_mm=over, local=True, bevel=1.2, wood=True)
+    up_shape, up_frame = _upright(ov, over)
+    make("fridge_cabinet_fronts", up_shape, "cabinet_espresso", frame_mm=up_frame, local=True, bevel=1.2, wood=True)
     fridge = Shape()
     fx0i, fx1i = fx0 + 30, fx1 - 30
     fridge.add(box(fx0i, fx1i, fy0 + 40, fy1 - 30, 20, 1800))
@@ -521,6 +582,15 @@ def living(rm: Room):
             feet.add(mesh.lathe([(0, 0), (22, 0), (26, 120), (0, 120)], segs=16), matrix=_tr(fx, fy))
     make("sofa_feet", feet, "metal_dark", bevel=1.5)
 
+    # a floor lamp at the sofa's east end (no bulb object: the look places any light it wants)
+    lx, ly = sx1 + 260.0, by + 330.0
+    lamp = Shape()
+    lamp.add(lathe([(0, 0), (150, 0), (152, 6), (146, 16), (40, 24), (12, 30), (0, 30)], segs=48), matrix=_tr(lx, ly))
+    lamp.add(lathe([(0, 28), (11, 28), (11, 1480), (0, 1480)], segs=20), matrix=_tr(lx, ly))
+    make("floor_lamp", lamp, "metal_dark", bevel=0.8, angle=40)
+    shade = lathe([(210, 1380), (175, 1700), (172.5, 1700), (207.5, 1380)], segs=64, closed=True)
+    make("floor_lamp_shade", Shape().add(shade, matrix=_tr(lx, ly)), "lamp_shade", bevel=0.5, angle=40)
+
     # a low walnut-dark coffee table on the rug, to give the far room a center
     ct = Shape()
     cx, cy = -1750.0, rm.south + 2000.0
@@ -533,12 +603,20 @@ def living(rm: Room):
 
 # ---- chandelier -------------------------------------------------------------------------------
 
-def chandelier(rm: Room, arms: int = 6) -> list[tuple[float, float, float]]:
-    """A dark bronze ring with six shaded candle lamps; returns the bulb centers in mm."""
+def chandelier(rm: Room, spec: dict, arms: int = 6) -> list[tuple[float, float, float]]:
+    """A compact dark bronze ring with six shaded candle lamps, no wider than the spec allows.
+
+    Returns the bulb centers in mm.
+    """
     cx, cy = rm.chandelier_at
     bottom = rm.chandelier_bottom
     ceiling = rm.ceiling_z(cy)
-    ring_r, ring_z = 380.0, bottom + 75.0
+    import importlib
+
+    lay = importlib.import_module("gametable.stage.layout")  # the module, not the package's function
+
+    ring_r = lay.ring_r(spec)
+    ring_z = bottom + lay.RING_ABOVE_BOTTOM
     root = mesh.empty("chandelier", mesh.place(cx, cy, 0.0), gt_part="chandelier")
     metal = "chandelier_bronze"
 
@@ -556,7 +634,7 @@ def chandelier(rm: Room, arms: int = 6) -> list[tuple[float, float, float]]:
     ring = mesh.tube([(ring_r * math.cos(2 * math.pi * k / 96), ring_r * math.sin(2 * math.pi * k / 96), ring_z)
                       for k in range(96)], 9.0, sides=14)
     make("chandelier_ring", ring, metal, parent=root, bevel=0)
-    inner = mesh.tube([(150 * math.cos(2 * math.pi * k / 64), 150 * math.sin(2 * math.pi * k / 64), ring_z + 10)
+    inner = mesh.tube([(105 * math.cos(2 * math.pi * k / 64), 105 * math.sin(2 * math.pi * k / 64), ring_z + 10)
                        for k in range(64)], 5.0, sides=10)
     make("chandelier_ring_inner", inner, metal, parent=root, bevel=0)
 
@@ -576,9 +654,9 @@ def chandelier(rm: Room, arms: int = 6) -> list[tuple[float, float, float]]:
             pts.append((r * ca, r * sa, z))
         arm_shape.add(mesh.tube(pts, lambda i: 7.0 - 1.5 * i / 16, sides=12, closed=False))
         px, py = ring_r * ca, ring_r * sa
-        cups.add(lathe([(0, ring_z + 4), (16, ring_z + 4), (24, ring_z + 12), (36, ring_z + 18), (38, ring_z + 21),
-                        (30, ring_z + 21), (16, ring_z + 16), (0, ring_z + 16)], segs=40), matrix=_tr(px, py))
-        sleeve_top = ring_z + 100
+        cups.add(lathe([(0, ring_z + 4), (16, ring_z + 4), (22, ring_z + 12), (31, ring_z + 18), (33, ring_z + 21),
+                        (26, ring_z + 21), (16, ring_z + 16), (0, ring_z + 16)], segs=40), matrix=_tr(px, py))
+        sleeve_top = ring_z + lay.SLEEVE
         sleeves.add(lathe([(0, ring_z + 16), (12.5, ring_z + 16), (12.5, sleeve_top), (11, sleeve_top + 2),
                            (0, sleeve_top + 2)], segs=28), matrix=_tr(px, py))
         bz = sleeve_top + 22
@@ -587,14 +665,15 @@ def chandelier(rm: Room, arms: int = 6) -> list[tuple[float, float, float]]:
         ob = make(f"chandelier_bulb_{k}", Shape().add(bulb, matrix=_tr(px, py)), "bulb", parent=root, bevel=0,
                   part="chandelier_bulb")
         ob.visible_shadow = False
-        shade_bot, shade_top = sleeve_top - 32, sleeve_top + 82
-        shades.add(lathe([(78, shade_bot), (56, shade_top), (54.8, shade_top), (76.8, shade_bot)],
+        shade_bot, shade_top = sleeve_top - 28, sleeve_top + 74
+        sr, st = lay.SHADE_R, lay.SHADE_TOP_R
+        shades.add(lathe([(sr, shade_bot), (st, shade_top), (st - 1.2, shade_top), (sr - 1.2, shade_bot)],
                          segs=56, closed=True), matrix=_tr(px, py))
         # the shade's wire carrier: a small ring on three spokes, resting on the sleeve
         for s in range(3):
             b = 2 * math.pi * s / 3
             arm_shape.add(mesh.tube([(px + 13 * math.cos(b), py + 13 * math.sin(b), sleeve_top - 6),
-                                     (px + 54 * math.cos(b), py + 54 * math.sin(b), shade_top - 3)],
+                                     (px + (st - 2) * math.cos(b), py + (st - 2) * math.sin(b), shade_top - 3)],
                                     1.2, sides=6, closed=False))
         bulbs_mm.append((cx + px, cy + py, bz))
     make("chandelier_arms", arm_shape, metal, parent=root, bevel=0)
@@ -632,5 +711,6 @@ def build(spec: dict, ceiling: bool = True, exterior_detail: float = 1.0) -> dic
     island(rm)
     kitchen(rm)
     living(rm)
-    bulbs = chandelier(rm)
+    window(rm)
+    bulbs = chandelier(rm, spec)
     return {"room": rm, "bulbs": bulbs}

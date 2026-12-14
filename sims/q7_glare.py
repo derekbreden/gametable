@@ -108,6 +108,10 @@ def run():
         R.add("chandelier's lowest point mirrors outside the lit area", center,
               "outside by %.0f mm at the nearest seat; enters the picture below z %.0f (%.0f above the glass)" % (worst_margin, worst_crit, worst_crit - gz),
               gt.status(worst_margin, lambda v: v >= 50, lambda v: v >= 0))
+        spec_crit = data[(center, 0, "adult")]["crit"] - gz
+        R.add("design claim: any lamp over 250 mm above the glass stays out of the picture", center,
+              "true for the spec adult at a long seat (%.0f mm); not for an end seat or a tall adult (up to %.0f mm)" % (spec_crit, worst_crit - gz),
+              "PASS" if worst_crit - gz <= 250 else "FAIL", "the spec's lamp at 1700 still passes; the sentence in design.md does not")
         R.add("how wide the chandelier may be at z %d" % LAMP[2], center,
               "parts at that height within %.0f mm of the centre stay out of the picture (a %.0f mm wide fixture)" % (worst_rad, 2 * worst_rad),
               "INFO", "the spec gives no diameter for the chandelier")
