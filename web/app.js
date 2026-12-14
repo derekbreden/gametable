@@ -636,8 +636,41 @@ function seatEye(i) {
 function screenCenter(i) {
   const s = screens.find((k) => k.seat === i);
   if (s) return new THREE.Box3().setFromObject(s.mesh).getCenter(new THREE.Vector3());
-  const p = spec.seats.positions[i];
+  const p = spec?.seats?.positions?.[i];
+  if (!p) return new THREE.Vector3(0, topY(), 0);
   return new THREE.Vector3((p.at[0] + p.in[0] * 90) / 1000, topY() + 0.05, -(p.at[1] + p.in[1] * 90) / 1000);
+}
+
+// Looking straight ahead from a seat: the player's own screen wholly in view, low in the frame,
+// with the center screen above it. The lens is the narrowest that holds the own screen's corners
+// and the near part of the center screen inside the free part of the screen.
+function seatFrame(i, eye) {
+  const p = spec.seats.positions[i];
+  const ahead = new THREE.Vector3(p.in[0], 0, -p.in[1]).normalize();
+  const own = screens.find((k) => k.seat === i);
+  const ownBox = own ? new THREE.Box3().setFromObject(own.mesh) : new THREE.Box3().setFromCenterAndSize(screenCenter(i), new THREE.Vector3(0.34, 0.1, 0.34));
+  const corners = [];
+  for (const x of [ownBox.min.x, ownBox.max.x]) for (const y of [ownBox.min.y, ownBox.max.y]) for (const z of [ownBox.min.z, ownBox.max.z]) corners.push(new THREE.Vector3(x, y, z));
+  const middle = new THREE.Vector3(0, topY(), 0);
+  const down = (v) => Math.atan2(eye.y - v.y, new THREE.Vector3(v.x - eye.x, 0, v.z - eye.z).dot(ahead));
+  const lowest = Math.max(...corners.map(down));
+  const pitch = (lowest + down(middle)) / 2 + 0.02;
+  const dir = ahead.clone().multiplyScalar(Math.cos(pitch)).setY(-Math.sin(pitch)).normalize();
+  probe.aspect = free.w / free.h;
+  probe.near = 0.01; probe.far = 50;
+  probe.position.copy(eye);
+  probe.up.set(0, 1, 0);
+  probe.lookAt(eye.clone().add(dir));
+  probe.updateMatrixWorld();
+  let fov = 40;
+  for (; fov < 110; fov += 2) {
+    probe.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(fov) / 2) * free.h / innerHeight));
+    probe.updateProjectionMatrix();
+    const ok = corners.every((c) => { const q = c.clone().project(probe); return Math.abs(q.x) < 0.94 && Math.abs(q.y) < 0.94; })
+      && Math.abs(middle.clone().project(probe).y) < 0.9;
+    if (ok) break;
+  }
+  return { dir, fov };
 }
 
 function pose(view) {
@@ -651,6 +684,7 @@ function pose(view) {
     return { pos: target.clone().addScaledVector(dir, d), look: target, target, fov };
   }
   let m = /^(seat|glance)-(\d)$/.exec(view);
+  if (m && !spec) m = null; // seats come from table.json; until it is here, the corner view
   if (m) {
     const i = +m[2];
     const eye = seatEye(i);
@@ -659,12 +693,7 @@ function pose(view) {
       dir = screenCenter((i + 1) % 6).sub(eye).normalize();
       fov = portrait ? 62 : 46;
     } else {
-      const toC = new THREE.Vector3(0, topY(), 0).sub(eye).normalize();
-      const toS = screenCenter(i).sub(eye).normalize();
-      const lap = SEATS[state.seat].kind === 'slate' ? 1.6 : 1;
-      dir = toC.clone().add(toS.clone().multiplyScalar((portrait ? 1.15 : 0.85) * lap)).normalize();
-      const spread = THREE.MathUtils.radToDeg(toC.angleTo(toS));
-      fov = THREE.MathUtils.clamp(spread + 30, 56, portrait ? 86 : 74);
+      ({ dir, fov } = seatFrame(i, eye));
     }
     return { pos: eye, look: eye.clone().add(dir), target: eye.clone().add(dir.multiplyScalar(0.05)), fov };
   }

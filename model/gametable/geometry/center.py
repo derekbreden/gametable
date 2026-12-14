@@ -372,32 +372,75 @@ def build_turn(ctx: Ctx):
 
 
 def build_guard(ctx: Ctx, v, z_axis, slab_r):
-    """A dark steel pan under the slab: half a cylinder about the axle, a few millimetres outside the slab's
-    swing, hung from the ring's sides. Looking down through the open center you see it, not the floor."""
+    """The guard under the slab: a coopered half barrel of walnut staves a few millimetres outside the slab's
+    swing, held by bronze bands and hung from the ring's sides. Looking down through the open center you see
+    it, not the floor, and from below it reads as the underside of a made piece."""
     d = ctx.d
     g = v.get("guard", {})
     r_in = slab_r + g.get("clearance", 3.8)
-    r_out = r_in + g.get("thickness", 2.0)
-    half_len = d.steel["ring_inner"][0] / 2 - 2
-    z_edge = d.z_under - 2                         # its rims stop just under the top
-    a0 = math.asin((z_axis - z_edge) / r_in)
-    arc = [math.pi + a0 + (math.pi - 2 * a0) * i / 96 for i in range(97)]
-    poly = [(r_out * math.cos(a), r_out * math.sin(a)) for a in arc] + \
-           [(r_in * math.cos(a), r_in * math.sin(a)) for a in reversed(arc)]
-    verts, faces = prism(poly, -half_len, half_len)
-    pan = solid("turn_guard", ([(c, a, b + z_axis) for a, b, c in verts], faces), ctx.table)
-    kit.bevel(pan, 0.5, 2, 40)
-    finish(pan, "metal_dark", uv=False)
-    pan["gt_label"] = "Guard pan under the turning slab"
+    r_out = r_in + g.get("thickness", 12.0)
+    stave_w = g.get("stave_width", 60.0)
     ring_in = d.steel["ring_inner"][1] / 2
-    y_rim = math.sqrt(r_out ** 2 - (z_axis - z_edge) ** 2)
-    for k, x in enumerate((-450.0, 0.0, 450.0)):
-        for s in (-1, 1):
-            y0, y1 = sorted((s * (y_rim + 0.2), s * (ring_in - 0.1)))
-            tab = solid(f"turn_guard_hanger_{k + 1}_{'sn'[s > 0]}", box(x - 12, x + 12, y0, y1, z_edge - 8, z_edge), ctx.table)
-            kit.bevel(tab, 0.4, 2, 40)
-            finish(tab, "metal_dark", uv=False, part="turn_guard_hanger")
-            tab["gt_label"] = "Guard pan hanger, bolted to the ring"
+    half_len = d.steel["ring_inner"][0] / 2 - 2
+    # the rims stop where the outside of the barrel is just inside the ring's inner face
+    y_rim = ring_in - 1.5
+    a_top = math.acos(y_rim / r_out)               # below horizontal, on each side
+    a0, a1 = math.pi + a_top, 2 * math.pi - a_top
+    r_mid = (r_in + r_out) / 2
+    n = max(3, round(r_mid * (a1 - a0) / stave_w))
+    joint = 0.4 / r_mid                             # a hairline between staves
+    for k in range(n):
+        s0 = a0 + (a1 - a0) * k / n + (joint / 2 if k else 0)
+        s1 = a0 + (a1 - a0) * (k + 1) / n - (joint / 2 if k < n - 1 else 0)
+        arc = [s0 + (s1 - s0) * i / 6 for i in range(7)]
+        poly = [(r_out * math.cos(a), r_out * math.sin(a)) for a in arc] + \
+               [(r_in * math.cos(a), r_in * math.sin(a)) for a in reversed(arc)]
+        verts, faces = prism(poly, -half_len, half_len)
+        stave = solid(f"turn_guard_stave_{k + 1}", ([(c, a, b + z_axis) for a, b, c in verts], faces), ctx.table)
+        kit.bevel(stave, 0.8, 2, 40)
+        am = (s0 + s1) / 2
+        mid = (0.0, r_mid * math.cos(am), z_axis + r_mid * math.sin(am))
+        frame = frame_matrix(mid, (1, 0, 0), (0, -math.sin(am), math.cos(am)), (0, -math.cos(am), -math.sin(am)))
+        finish(stave, "walnut", frame=frame, part="turn_guard_stave")
+        stave["gt_label"] = "Guard under the turning slab: a coopered walnut stave"
+    # a head closes each end of the barrel, outside the slab's ends and below the trunnion
+    slab_hx = v["cassette"][0] / 2
+    head_r = r_in + 3.0
+    hz = r_in * math.sin(a0)                       # the barrel's rim height, relative to the axle
+    hy = math.sqrt(head_r ** 2 - hz ** 2)
+    h_s, h_e = math.atan2(hz, -hy), math.atan2(hz, hy)     # round the bottom, from one rim to the other
+    harc = [h_s + (h_e - h_s) * i / 64 for i in range(65)]
+    head_poly = [(head_r * math.cos(a), head_r * math.sin(a)) for a in harc]
+    for side in (-1, 1):
+        x0, x1 = sorted((side * (slab_hx + 1.2), side * half_len))
+        verts, faces = prism(head_poly, x0, x1)
+        head = solid(f"turn_guard_head_{'west' if side < 0 else 'east'}",
+                     ([(c, a, b + z_axis) for a, b, c in verts], faces), ctx.table)
+        kit.bevel(head, 0.6, 2, 40)
+        finish(head, "walnut", frame=frame_matrix(((x0 + x1) / 2, 0, z_axis + hz - 60), (0, 1, 0), (-1, 0, 0), (0, 0, 1)),
+               part="turn_guard_head")
+        head["gt_label"] = "Guard head closing the barrel's end"
+    # bronze bands round the barrel
+    b0, b1 = a0 + 0.012, a1 - 0.012                # the bands stop just short of the ring's face
+    arc = [b0 + (b1 - b0) * i / 96 for i in range(97)]
+    band_r0, band_r1 = r_out + 0.05, r_out + 2.0
+    poly = [(band_r1 * math.cos(a), band_r1 * math.sin(a)) for a in arc] + \
+           [(band_r0 * math.cos(a), band_r0 * math.sin(a)) for a in reversed(arc)]
+    for k, x in enumerate((-half_len + 90, 0.0, half_len - 90)):
+        verts, faces = prism(poly, x - 16, x + 16)
+        band = solid(f"turn_guard_band_{k + 1}", ([(c, a, b + z_axis) for a, b, c in verts], faces), ctx.table)
+        kit.bevel(band, 0.4, 2, 40)
+        finish(band, "bronze", uv=False, part="turn_guard_band")
+        band["gt_label"] = "Bronze band round the guard"
+        # each band ends in a bronze hanger lug bolted to the ring's inner face
+        z_rim = z_axis + band_r1 * math.sin(b0)
+        for side in (-1, 1):
+            y0, y1 = sorted((side * (math.sqrt(band_r1 ** 2 - (z_rim - z_axis) ** 2) - 3), side * (ring_in - 0.1)))
+            lug = solid(f"turn_guard_hanger_{k + 1}_{'sn'[side > 0]}", box(x - 16, x + 16, y0, y1, z_rim - 4, z_rim + 14),
+                        ctx.table)
+            kit.bevel(lug, 0.5, 2, 40)
+            finish(lug, "bronze", uv=False, part="turn_guard_hanger")
+            lug["gt_label"] = "Guard hanger, bolted to the ring"
 
 
 def build_latches(ctx: Ctx, v):

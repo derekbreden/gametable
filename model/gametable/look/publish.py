@@ -96,6 +96,28 @@ def main(masters: str) -> None:
             print("removed", f.name)
 
 
+def _dissolves(d: Path, hold: int = 7, fade: int = 5) -> None:
+    """Held states with soft dissolves between, there and back: 0, 1, ... n-1, ... 1, 0."""
+    import numpy as np
+    from PIL import Image
+
+    for f in d.glob("[0-9]*.png"):
+        f.unlink()
+    states = [np.asarray(Image.open(p).convert("RGB"), np.float32)
+              for p in sorted(d.glob("state_*.png"), key=lambda p: int(p.stem.split("_")[1]))]
+    order = list(range(len(states))) + list(range(len(states) - 2, 0, -1))
+    frames = []
+    for k, i in enumerate(order):
+        j = order[(k + 1) % len(order)]
+        frames += [states[i]] * hold
+        for f in range(1, fade + 1):
+            a = f / (fade + 1)
+            a = a * a * (3 - 2 * a)
+            frames.append(states[i] * (1 - a) + states[j] * a)
+    for n, fr in enumerate(frames):
+        Image.fromarray(np.clip(fr, 0, 255).astype(np.uint8)).save(d / f"{n:04d}.png")
+
+
 def encode_loops(loops: str, width: int = 800, fps: int = 16, limit_mb: float = 4.0) -> None:
     """Each loop folder of numbered PNGs becomes a looping GIF with its own palette."""
     import subprocess
@@ -104,6 +126,8 @@ def encode_loops(loops: str, width: int = 800, fps: int = 16, limit_mb: float = 
     for d in sorted(Path(loops).iterdir()):
         if not d.is_dir():
             continue
+        if (d / "state_0.png").exists():
+            _dissolves(d)
         out = dest / f"{d.name}.gif"
         w = width
         while True:

@@ -222,10 +222,11 @@
           "note": "Hollow, so the display cable's plug passes through the west trunnion."
         },
         "guard": {
-          "kind": "dark steel pan, half a cylinder about the axle under the slab's swing, hung from the ring's sides",
+          "kind": "a coopered half barrel of walnut staves about the axle under the slab's swing, held by three bronze bands and hung from the ring's sides on bronze lugs",
           "clearance": 3.8,
-          "thickness": 2.0,
-          "note": "Looking down through the open center you see the pan, not the floor, and no hand or knee can meet the turning edge from below. Its lowest point is 361 above the floor, at the middle of the table."
+          "thickness": 12.0,
+          "stave_width": 60,
+          "note": "Each stave runs the length of the opening with its grain, edges eased so the joints read. Looking down through the open center you see the guard, not the floor, and no hand or knee can meet the turning edge from below. Its rims stop just inside the ring's inner faces; its lowest point is about 351 above the floor, at the middle of the table."
         }
       }
     }

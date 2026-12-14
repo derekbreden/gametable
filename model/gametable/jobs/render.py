@@ -218,12 +218,13 @@ def main(shot: str = "hero-evening", width: int | None = None, samples: int | No
             "seconds": round(time.monotonic() - started, 1)}
 
 
-def loop(shot: str, frames: int = 40, hold: int = 5, width: int = 960, samples: int = 64,
+def loop(shot: str, frames: int = 36, hold: int = 6, width: int = 960, samples: int = 160,
          name: str | None = None):
     """A short there-and-back loop of a variation's motion, from its still's camera.
 
-    Writes out/loops/<name>/0000.png ... ; encode on the Mac with ffmpeg (see look/publish.py).
-    The shot's `motion` says which track moves ("center" or "seat").
+    Writes out/loops/<name>/0000.png ... (or, for a shot with `motion_states`, one picture per
+    held state, state_0.png ..., which publish.py dissolves between). Encode on the Mac with
+    look/publish.py. Sampling is fixed (no adaptive stopping) so frames do not flicker.
     """
     import math
 
@@ -241,16 +242,32 @@ def loop(shot: str, frames: int = 40, hold: int = 5, width: int = 960, samples: 
     build_scene(args)
     camera.place(frame.location, frame.target, lens=frame.lens, fstop=frame.fstop, focus=frame.focus)
     camera.settings(width=width, height=round(width * 9 / 16), samples=samples)
-    move = (frames - 2 * hold) // 2
-    ts = [0.0] * hold
-    ts += [0.5 - 0.5 * math.cos(math.pi * (i + 1) / move) for i in range(move)]
-    ts += [1.0] * hold
-    ts += [0.5 + 0.5 * math.cos(math.pi * (i + 1) / move) for i in range(move)]
+    c = bpy.context.scene.cycles
+    c.use_adaptive_sampling = False
+    c.seed = 7
+    c.use_animated_seed = False
     stem = name or s.motion_name or shot
-    for i, t in enumerate(ts):
+
+    def pose(t):
         ct = t if key == "center_t" else args["center_t"]
         st = t if key == "seat_t" else args["seat_t"]
         geometry.pose(ct, st)
-        bpy.context.scene.render.filepath = runtime.out(f"loops/{stem}/{i:04d}.png")
-        bpy.ops.render.render(write_still=True)
-    return {"shot": shot, "frames": len(ts), "seconds": round(time.monotonic() - started, 1)}
+
+    if s.motion_states:
+        for i, t in enumerate(s.motion_states):
+            pose(t)
+            bpy.context.scene.render.filepath = runtime.out(f"loops/{stem}/state_{i}.png")
+            bpy.ops.render.render(write_still=True)
+        n = len(s.motion_states)
+    else:
+        move = (frames - 2 * hold) // 2
+        ts = [0.0] * hold
+        ts += [0.5 - 0.5 * math.cos(math.pi * (i + 1) / move) for i in range(move)]
+        ts += [1.0] * hold
+        ts += [0.5 + 0.5 * math.cos(math.pi * (i + 1) / move) for i in range(move)]
+        for i, t in enumerate(ts):
+            pose(t)
+            bpy.context.scene.render.filepath = runtime.out(f"loops/{stem}/{i:04d}.png")
+            bpy.ops.render.render(write_still=True)
+        n = len(ts)
+    return {"shot": shot, "frames": n, "seconds": round(time.monotonic() - started, 1)}

@@ -219,11 +219,11 @@ def build_leather(m):
     cells = t.voronoi(p, scale=900.0, feature="DISTANCE_TO_EDGE")
     crease = t.sub(1.0, t.smooth(0.0, 0.08, cells))
     tone = t.noise(p, scale=12.0, detail=3.0)
-    # saddle brown, sRGB about (120, 75, 45)
-    base = t.ramp(tone, [(0.3, (0.095, 0.042, 0.018)), (0.75, (0.145, 0.066, 0.027))])
-    base = t.mix_rgb(t.mul(crease, 0.45), base, (0.05, 0.022, 0.010))
-    bsdf = t.principled(Base_Color=base, Roughness=t.mad(crease, 0.15, 0.55), Coat_Weight=0.05,
-                        Coat_Roughness=0.4,
+    # deep espresso desk leather, darker than the walnut round it
+    base = t.ramp(tone, [(0.3, (0.020, 0.010, 0.0065)), (0.75, (0.034, 0.018, 0.011))])
+    base = t.mix_rgb(t.mul(crease, 0.45), base, (0.010, 0.005, 0.0035))
+    bsdf = t.principled(Base_Color=base, Roughness=t.mad(crease, 0.15, 0.42), Coat_Weight=0.15,
+                        Coat_Roughness=0.35,
                         Normal=t.bump(t.sub(0.0, crease), strength=0.45, distance=0.0003),
                         Specular_IOR_Level=0.15)
     t.output(bsdf.outputs[0])
@@ -563,7 +563,9 @@ BUILDERS = {
     "steel": build_steel,
     "leather": build_leather,
     "felt": build_felt,
-    "glass_cover": lambda m: build_glass(m, roughness=0.13, reflect=0.6),   # etched AR glass: ~2.5 %
+    "glass_cover": lambda m: build_glass(m, roughness=0.13, reflect=0.9),   # etched AR glass: ~3.5 %
+    "leather_tooling": lambda m: build_plain(m, (0.42, 0.30, 0.12), roughness=0.5, metallic=1.0, bump=0.1,
+                                             bump_scale=1500.0),
     "frit_black": lambda m: build_plain(m, (0.006, 0.006, 0.006), roughness=0.35, coat=0.0),
     "housing_black": lambda m: build_plain(m, (0.012, 0.012, 0.013), roughness=0.5, bump=0.05),
     "chair_wood": build_chair_wood,
@@ -605,7 +607,7 @@ BUILDERS = {
     "studio_backdrop": lambda m: build_plain(m, (0.055, 0.053, 0.051), roughness=0.9),
     "ceramic_white": lambda m: build_plain(m, srgb(mat.NAMES["ceramic_white"]), roughness=0.15, coat=0.6),
     "ceramic_glaze": lambda m: build_speckle(m, mat.NAMES["ceramic_glaze"], roughness=0.2, coat=0.8, scale=600.0, amount=0.25),
-    "cutlery_steel": lambda m: build_plain(m, (0.62, 0.62, 0.61), roughness=0.12, metallic=1.0),
+    "cutlery_steel": lambda m: build_plain(m, (0.80, 0.80, 0.79), roughness=0.05, metallic=1.0),
     "glass_clear": lambda m: build_clear(m),
     "wine_red": lambda m: build_clear(m, color=(0.30, 0.012, 0.03), ior=1.34),
     "water": lambda m: build_clear(m, ior=1.33),

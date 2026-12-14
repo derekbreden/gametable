@@ -67,7 +67,7 @@ Set for dinner it shows no glass and no electronics. For a game, the center unco
 | Loose parts | Three leaves and a low walnut case to keep them in | None |
 | During dinner the screen is | Under the leaves, face up | Face down, away from anything spilled |
 | Fit | The well's sides slope at 45°, like a picture frame's rebate, so its lip hides none of the picture, and the leaves seat on the slopes | The slab's long edges and the stiles' faces are arcs about the axle, so the gap stays 3 mm through the whole turn |
-| Needs under the table | Nothing | A dark steel guard pan under the slab's swing, a half cylinder that comes down to 361 mm above the floor between the corner legs, so no hand or knee can meet the turning edge |
+| Needs under the table | Nothing | A coopered walnut guard under the slab's swing, a half barrel that comes down to about 360 mm above the floor between the corner legs, so no hand or knee can meet the turning edge |
 
 ## The seat screens: three ways to stow them
 

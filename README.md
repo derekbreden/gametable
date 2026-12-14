@@ -2,11 +2,13 @@
 
 > **Start here:** [`BRIEF.md`](BRIEF.md), Derek's words. **Then turn it over in your hands:** the [3D explorer](https://derekbreden.github.io/gametable/).
 
-![Game night: Conquest on the center screen, the seat screens out](web/renders/01-game-night.jpg)
+![Game night: Conquest on the center screen](web/renders/11-conquest.jpg)
 
 An heirloom dining table in solid black walnut and dark bronze that is also a gaming table. A
 55-inch screen under the center is shared by everyone, and a private screen waits at each of
-six seats. Set for dinner it shows no glass at all. This is the same table from the same camera:
+six seats. Set for dinner it shows no glass at all. One camera, the same table twice:
+
+![Game night: the center uncovered, the seat screens out](web/renders/01-game-night.jpg)
 
 ![Dinner for four, everything covered and stowed](web/renders/02-dinner.jpg)
 
@@ -49,7 +51,7 @@ other. Half a turn changes the table.
 | --- | --- | --- |
 | Moving parts | None | Two trunnions, two latches, a damper |
 | Loose parts | Three leaves and their case | None |
-| Under the table | Nothing | A guard pan under the slab's swing |
+| Under the table | Nothing | A coopered walnut guard under the slab's swing |
 | During dinner the screen is | Under the leaves, face up | Face down, away from anything spilled |
 | The screen sits | In a well 25 mm deep with sloped sides | Flush with the top |
 
@@ -86,7 +88,7 @@ be held like a hand of cards. The tabletop is never cut.
 | --- | --- | --- | --- |
 | Screen | 14-inch bar, 342 × 98 mm | 14-inch bar, 342 × 98 mm | 13.3-inch slate, 294 × 166 mm |
 | Motion | By hand | Motor | By hand |
-| Costs | Its own player loses the nearest 40 mm of the center screen behind the lid | A motor and a lift at every seat | The player sits back and looks down into their lap |
+| Costs | Its own player loses the nearest strip of the center screen behind the lid: 40 mm with Leaf, 8 mm with Turn | A motor and a lift at every seat | The player sits back and looks down into their lap |
 | Gives | No motor, nothing under the top | Nothing to do by hand | The largest screen, and it lifts out |
 
 ## Semi-private
@@ -104,9 +106,7 @@ sightlines, with what each player can see, reach and read.
 
 ![13-point pitch from a player's chair](web/renders/10-pitch.jpg)
 
-**Conquest** (Risk-like), here with Slide seats: the map in the center, your orders in your drawer.
-
-![Conquest](web/renders/11-conquest.jpg)
+**Conquest** (Risk-like) is the picture at the top of this page, with Slide seats: the map in the center, your orders in your drawer.
 
 **Tycoon** (Monopoly-like), here with Fold seats: the board in the center, your deeds and cash in front of you.
 
@@ -128,9 +128,8 @@ also their hand on the far side of the board. The three "-like" games are origin
 | ![A leg: the apron's wedged tenons and the bronze foot](web/renders/15-leg.jpg) | ![The bronze foot that hides the leveling screw](web/renders/16-bronze-foot.jpg) |
 
 - **About 240 to 260 kg**, roughly five times a good solid walnut dining table.
-- **A firm shove moves the top about 0.06 mm**, against about 1.2 mm for a good ordinary
-  table. That is a hand calculation, good to a factor of two; at twice that it is still ten
-  times stiffer.
+- **A firm shove moves the top about 0.06 mm** by hand calculation, against about 1.2 mm for
+  a good ordinary table.
 - **It cannot rock**: its weight keeps all four feet down on a floor up to 14 mm out of level.
   Nobody sitting on an edge or a corner can tip it.
 - Inside the walnut, a welded steel ring under the top is braced to a steel core in each leg.

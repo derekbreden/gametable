@@ -133,10 +133,16 @@ def steel(ctx: Ctx):
         # the leveler's threaded stud and lock nut inside the sabot
         fx = sx * (d.hx - d.leg_inset - d.leg_floor / 2)
         fy = sy * (d.hy - d.leg_inset - d.leg_floor / 2)
-        mesh_part(ctx, f"leveler_stud_{name}", cyl_z(5, d.floor_gap - 0.4, 70, 0.5, 0.5, 20, fx, fy), "steel",
+        # the leveler: a stud from the floor pad up through the sabot into a steel plate let into the leg's foot
+        plate_z = d.floor_gap + d.sabot_h + 6
+        block(ctx, f"leveler_plate_{name}", fx - 38, fx + 38, fy - 38, fy + 38, plate_z, plate_z + 8, "steel",
+              "Leg foot plate: the leveler's threaded stud runs up into it", part="leveler_plate", r=1.0)
+        mesh_part(ctx, f"leveler_insert_{name}", cyl_z(10, d.floor_gap + 4, plate_z + 0.1, 1, 0, 24, fx, fy), "steel",
+                  "Threaded insert", part="leveler_insert")
+        mesh_part(ctx, f"leveler_stud_{name}", cyl_z(5, 1.0, plate_z + 14, 0.5, 0.5, 20, fx, fy), "steel",
                   "Leveling foot, M10 stud", part="leveler_stud")
-        mesh_part(ctx, f"leveler_nut_{name}", hex_head(fx, fy, 14, 22), "steel", "Leveling foot lock nut",
-                  part="leveler_nut")
+        mesh_part(ctx, f"leveler_nut_{name}", hex_head(fx, fy, d.floor_gap - 0.2 - 0.01 + 0.6, d.floor_gap + 3.5),
+                  "steel", "Leveling foot lock nut", part="leveler_nut")
 
 
 # ---------------------------------------------------------------- electronics

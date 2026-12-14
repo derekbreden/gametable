@@ -38,19 +38,24 @@ function walnut(source, mesh, figured) {
       .replace('#include <map_fragment>', `
         vec3 gp = vGtObj;
         gp.x += gtSeed * 7.0;
-        vec2 core = vec2(0.12 + gtSeed * 0.3, -0.15 - fract(gtSeed * 7.31) * 0.25);
-        float warp = gtFbm(vec3(gp.x * 1.3, gp.y * 5.0, gp.z * 5.0)) * 0.03 + gtFbm(vec3(gp.x * 7.0, gp.yz * 25.0)) * 0.003;
+        // Object space after glTF's axis swap: x along the grain, y through the board's thickness,
+        // z across its width. The pith lies below the board (plain-sawn) and drifts along the
+        // length as a real log tapers and wanders, so the rings cross the face in long arches.
+        vec2 core = vec2(-(0.05 + 0.18 * gtSeed), (fract(gtSeed * 3.7) - 0.5) * 0.16);
+        core.x += 0.03 * gp.x + 0.012 * sin(gp.x * 1.7 + gtSeed * 10.0);
+        core.y += 0.025 * sin(gp.x * 0.9 + gtSeed * 4.0);
+        float warp = (gtFbm(vec3(gp.x * 1.1, gp.y * 4.0, gp.z * 4.0)) - 0.5) * 0.02 + gtFbm(vec3(gp.x * 6.0, gp.yz * 22.0)) * 0.0025;
         float r = length(gp.yz - core) + warp;
         float rr = r * 180.0 + 3.0 * gtFbm(vec3(r * 14.0, gtSeed * 9.0, 0.5));
         float ring = fract(rr);
-        float late = smoothstep(0.74, 0.9, ring) * (1.0 - smoothstep(0.9, 1.0, ring));
-        late = mix(late, 0.12, smoothstep(0.2, 0.7, fwidth(rr)));
+        float late = smoothstep(0.7, 0.88, ring) * (1.0 - smoothstep(0.88, 1.0, ring));
+        late = mix(late, 0.15, smoothstep(0.15, 0.55, fwidth(rr)));
         vec3 pq = vec3(gp.x * 40.0, gp.y * 1100.0, gp.z * 1100.0);
         float pores = mix(gtNoise(pq), 0.5, smoothstep(0.3, 1.0, length(fwidth(pq.yz))));
         float streak = gtFbm(vec3(gp.x * 1.1, gp.y * 13.0 + gtSeed * 5.0, gp.z * 13.0));
         float figure = gtFigure * (gtFbm(vec3(gp.x * 40.0, gp.yz * 6.0)) - 0.5) * 0.3;
         float board = 0.78 + 0.5 * fract(gtSeed * 13.7);
-        vec3 wood = gtBase * board * (1.0 - 0.3 * late) * (0.6 + 0.9 * streak + figure) * (1.0 - 0.1 * smoothstep(0.6, 0.9, pores));
+        vec3 wood = gtBase * board * (1.0 - 0.22 * late) * (0.6 + 0.9 * streak + figure) * (1.0 - 0.06 * smoothstep(0.6, 0.9, pores));
         wood *= mix(vec3(1.0), vec3(0.97, 0.96, 1.07), 0.6);
         wood *= mix(1.0, 0.75, smoothstep(0.6, 0.9, abs(normalize(vGtObjN).x)));
         diffuseColor.rgb *= wood;
@@ -103,6 +108,7 @@ export function upgrade(source, mesh) {
     case 'chair_wood': return new THREE.MeshPhysicalMaterial({ name, color: lin(0.03, 0.019, 0.013), roughness: 0.45, clearcoat: 0.15, clearcoatRoughness: 0.4 });
     case 'chair_fabric': return new THREE.MeshPhysicalMaterial({ name, color: lin(0.55, 0.47, 0.37), roughness: 0.95, sheen: 0.6, sheenRoughness: 0.7, sheenColor: lin(0.7, 0.64, 0.55) });
     case 'metal_dark': return new THREE.MeshPhysicalMaterial({ name, color: lin(0.035, 0.032, 0.03), metalness: 0.85, roughness: 0.55, clearcoat: 0.1, clearcoatRoughness: 0.6 });
+    case 'leather_tooling': return new THREE.MeshPhysicalMaterial({ name, color: lin(0.42, 0.3, 0.12), metalness: 0.75, roughness: 0.6 });
     case 'housing_black': return new THREE.MeshStandardMaterial({ name, color: lin(0.015, 0.015, 0.016), roughness: 0.45, metalness: 0.2 });
     default:
       if (source.isMeshStandardMaterial) { source.envMapIntensity = 1.0; return source; }

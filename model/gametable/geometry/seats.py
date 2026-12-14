@@ -127,22 +127,35 @@ def build_fold(ctx: Ctx, seat: Seat):
 
     # the leather pad: on the pocket floor under the shut lid, it follows the lid up on its springs and
     # lies flush with the top when the lid is open, so the player's wrists rest on leather, not in a hole
-    pad_t, leather_t = 4.5, 1.2
-    pu, pv_a, pv_b = lu / 2 + reveal - 0.7, pv0 + 0.7, v1 - 1.0
-    top_rest = -lt - 0.4
-    pad_mesh = rbox(pu, (pv_b - pv_a) / 2, 1.8, prof_round(top_rest - leather_t, top_rest, 0, 0.5, 2), 3,
-                    cy=(pv_a + pv_b) / 2)
-    pad = solid(f"fold_pad_{n}", seat.map(pad_mesh), ctx.table)
+    pad_t, leather_t = 4.5, 2.0
+    pu, pv_a, pv_b = lu / 2 + reveal - 0.7, pv0 + 0.7, v1       # a 0.7 mm reveal to the pocket
+    phy, pcy = (pv_b - pv_a) / 2, (pv_a + pv_b) / 2
+    top_rest = -lt - 0.4                          # the crown's peak, shut: 0.4 under the lid
+    # a leather desk inlay: rolled edge, a slight pillow (0.8 mm of crown), a tooled line 7 mm in
+    crown = [(0.0, -leather_t), (0.0, -1.6), (0.15, -1.25), (0.45, -1.0), (0.9, -0.86), (2.0, -0.76), (4.0, -0.66),
+             (7.0, -0.52), (11.0, -0.38), (18.0, -0.22), (28.0, -0.1), (40.0, -0.03), (min(55.0, phy - 2), 0.0)]
+    pad = solid(f"fold_pad_{n}", seat.map(rbox(pu, phy, 2.2, [(d_, top_rest + z_) for d_, z_ in crown], 4, cy=pcy)),
+                ctx.table)
+    tool_in, tool_w, tool_z = 7.0, 0.7, top_rest - 0.52
+    groove = frame_prism(pu - tool_in + tool_w / 2 + 0.05, phy - tool_in + tool_w / 2 + 0.05,
+                         pu - tool_in - tool_w / 2 - 0.05, phy - tool_in - tool_w / 2 - 0.05,
+                         tool_z - 0.3, tool_z + 2, 0, pcy, 2.2 - tool_in + 0.4, 0.3, 4)
+    kit.boolean(pad, [solid("_groove", seat.map(groove), ctx.table)])
     finish(pad, "leather", seat=n)
     pad["gt_label"] = "Leather wrist pad, on springs"
-    plat_mesh = rbox(pu - 0.3, (pv_b - pv_a) / 2 - 0.3, 1.5, prof_round(top_rest - pad_t, top_rest - leather_t - 0.02,
-                                                                       0.3, 0.3, 2), 3, cy=(pv_a + pv_b) / 2)
+    tooling = solid(f"fold_pad_tooling_{n}", seat.map(frame_prism(pu - tool_in + tool_w / 2, phy - tool_in + tool_w / 2,
+                                                                 pu - tool_in - tool_w / 2, phy - tool_in - tool_w / 2,
+                                                                 tool_z - 0.28, tool_z - 0.15, 0, pcy,
+                                                                 2.2 - tool_in + 0.35, 0.3, 4)), ctx.table)
+    finish(tooling, "leather_tooling", seat=n, part="fold_pad_tooling", uv=False, weighted=False)
+    plat_mesh = rbox(pu - 0.3, phy - 0.3, 1.9, prof_round(top_rest - pad_t, top_rest - leather_t - 0.02, 0.3, 0.3, 2), 3,
+                     cy=pcy)
     plat = solid(f"fold_pad_platform_{n}", seat.map(plat_mesh), ctx.table)
     finish(plat, "metal_dark", seat=n, uv=False)
     plat["gt_label"] = "Spring-lifted pad platform"
     lifter = kit.empty(f"fold_pad_lift_{n}", ctx.table, seat.matrix(0, (pv_a + pv_b) / 2, top_rest))
-    kit.parent(pad, lifter)
-    kit.parent(plat, lifter)
+    for ob in (pad, tooling, plat):
+        kit.parent(ob, lifter)
     # the lid's section, sampled every millimetre, rotated about the axis, gives the lowest lid point
     # over the pad at every frame; the pad stays 0.4 mm under it and never rises past flush
     outline = []
@@ -159,7 +172,8 @@ def build_fold(ctx: Ctx, seat: Seat):
             vv, ww = va + x * c + y * sn, wa - x * sn + y * c
             if pv_a - 2 <= vv <= pv_b + 2:
                 low = min(low, ww)
-        return max(top_rest, min(0.0, low - 0.4))
+        rise = top_rest * (1 - motion.ease(motion.span(t, 0.62, 1.0)))   # it comes up in the lid's last third
+        return max(top_rest, min(rise, low - 0.4))
     rest_loc = Vector(seat.pt(0, (pv_a + pv_b) / 2, top_rest)) * MM
 
     def lift(t):

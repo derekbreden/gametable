@@ -242,8 +242,8 @@ def build(light: str = "evening", stage: str | None = "room") -> dict:
              size_y=2.4, spread=160.0)
         area("living_room", (0.0, -6.0, 1.8), (0.0, 0.0, 0.9), 4.0, 110.0, k=5600.0, size_y=2.2)
         area("kitchen_bounce", (-3.5, -0.5, 2.0), target, 2.0, 60.0, k=5000.0)
-        vs.exposure = -2.0
-        white_balance(6300.0)
+        vs.exposure = -2.5
+        white_balance(7800.0)
         set_gain("screen_", 2.2)
         set_gain("bulb", 0.0)
         set_gain("sky", 28.0)
@@ -273,7 +273,7 @@ def build(light: str = "evening", stage: str | None = "room") -> dict:
         set_gain("bulb", 6.0)
         set_gain("sky", 0.004)
         white_balance(3200.0, tint=-30.0)
-        vs.exposure = -0.35
+        vs.exposure = -0.6
         set_gain("screen_center", 4.0)
         set_gain("screen_seat", 3.8)
 
