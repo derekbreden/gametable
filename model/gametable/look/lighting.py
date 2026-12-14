@@ -249,27 +249,33 @@ def build(light: str = "evening", stage: str | None = "room") -> dict:
         set_gain("sky", 28.0)
 
     elif light == "evening":
+        # Game night: a warm pool on the table from the chandelier, the room falling to soft shadow.
         world(color=(0.004, 0.006, 0.012), strength=1.0, background_visible=(0.004, 0.006, 0.012))
         has_floor_bulb = False
         for i, ob in enumerate(objects_with("bulb")):
             loc = ob.matrix_world @ Vector(ob.bound_box[0]).lerp(Vector(ob.bound_box[6]), 0.5)
             if ob.name.startswith("chandelier"):
-                point(f"bulb_{i}", loc, 32.0, k=2500.0, radius=0.015)
+                point(f"bulb_{i}", loc, 26.0, k=2700.0, radius=0.015)
             else:
                 has_floor_bulb = True
-                point(f"bulb_{i}", loc, 45.0, k=2700.0, radius=0.03)
+                point(f"bulb_{i}", loc, 40.0, k=2700.0, radius=0.03)
         if not objects_with("bulb"):
-            point("chandelier", (0.0, 0.0, 1.78), 120.0, k=2500.0, radius=0.12)
+            point("chandelier", (0.0, 0.0, 1.78), 120.0, k=2700.0, radius=0.12)
         floor_lamp = lamp_in("floor_lamp_shade")
         if floor_lamp is not None and not has_floor_bulb:
-            point("floor_lamp", floor_lamp, 45.0, k=2700.0, radius=0.06)
+            point("floor_lamp", floor_lamp, 40.0, k=2700.0, radius=0.06)
+        # what the open-bottomed shades throw down onto the table
+        pool = area("chandelier_pool", (0.0, 0.0, 1.70), (0.0, 0.0, 0.0), 0.55, 50.0, k=2700.0,
+                    shape="DISK", spread=130.0)
+        pool.visible_glossy = False
+        area("kitchen_glow", (-3.2, -1.0, 2.1), (-1.5, 0.0, 0.5), 1.2, 45.0, k=3000.0)
+        area("room_bounce", (0.0, -1.0, 2.6), (0.0, 0.0, 0.0), 3.0, 25.0, k=2900.0)
         set_gain("bulb", 6.0)
-        area("kitchen_glow", (-3.2, -1.0, 2.1), (-1.5, 0.0, 0.5), 1.2, 70.0, k=3000.0)
         set_gain("sky", 0.004)
-        white_balance(2800.0)
-        vs.exposure = 1.3
-        set_gain("screen_center", 1.7)
-        set_gain("screen_seat", 1.6)
+        white_balance(3050.0)
+        vs.exposure = 0.95
+        set_gain("screen_center", 2.0)
+        set_gain("screen_seat", 1.9)
 
     else:
         raise ValueError(f"unknown light {light!r}")

@@ -29,6 +29,7 @@
   <span class="light" role="group" aria-label="Light"><button type="button" data-light="evening">Evening</button><button type="button" data-light="day">Day</button></span>
   <button type="button" id="chairs" aria-pressed="false" hidden>Chairs</button>
   <button class="pictures" id="pictures-open" type="button" hidden>Pictures</button>
+  <a class="about" href="https://github.com/derekbreden/gametable" target="_blank" rel="noopener">About</a>
 </div>
 <p class="part-label" id="part-label" role="status" hidden></p>
 <div class="status" id="status" role="status" hidden></div>
@@ -73,7 +74,11 @@
 </nav>
 
 <section class="gallery" id="gallery" hidden aria-label="Pictures">
-  <button class="gallery-close" id="gallery-close" type="button" aria-label="Back to the table">Back to the table</button>
+  <div class="gallery-bar">
+    <button class="gallery-close" id="gallery-close" type="button">Back to the table</button>
+    <span class="gallery-count" id="gallery-count" aria-live="polite"></span>
+    <span class="gallery-steps"><button type="button" id="gallery-prev" aria-label="Previous picture">&#8592;</button><button type="button" id="gallery-next" aria-label="Next picture">&#8594;</button></span>
+  </div>
   <div class="gallery-strip" id="gallery-strip"></div>
 </section>
 

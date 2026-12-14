@@ -72,7 +72,13 @@ renderer.shadowMap.type = THREE.PCFShadowMap;
 
 const scene = new THREE.Scene();
 
-const room = buildRoom(scene, renderer, small, () => invalidate());
+// Screens are lit displays: their brightness holds whatever exposure the room's light needs.
+const screenGain = () => 1 / renderer.toneMappingExposure;
+const room = buildRoom(scene, renderer, small, () => {
+  if (screens.length) drawScreens(performance.now() / 1000);
+  if (current) $('#status').hidden = true;
+  invalidate();
+}, () => spec);
 room.set(state.light);
 
 // ---------- camera and controls ----------
@@ -138,7 +144,7 @@ function placeholder(ctx, w, h, title) {
 function drawScreens(time) {
   const game = GAMES.find((g) => g.id === state.game);
   for (const s of screens) {
-    s.material.emissiveIntensity = game ? (s.seat == null ? 1.15 : 1.0) : 0;
+    s.material.emissiveIntensity = game ? (s.seat == null ? 1.15 : 1.0) * screenGain() : 0;
     if (!game) continue;
     const { ctx, canvas: c } = s;
     ctx.save();
@@ -196,7 +202,7 @@ function tintGlow(on) {
     l.color.copy(s.glow);
     const lum = Math.max(0.15, s.glow.r * 0.3 + s.glow.g * 0.6 + s.glow.b * 0.1);
     const open = i === 0 ? smooth(state.c) : smooth(state.s);
-    l.intensity = (i === 0 ? 1.6 : 0.22) / Math.sqrt(lum) * (state.xray ? 0 : 1) * open;
+    l.intensity = (i === 0 ? 1.6 : 0.22) / Math.sqrt(lum) * (state.xray ? 0 : 1) * open * screenGain();
   }
 }
 
@@ -250,7 +256,12 @@ const status = $('#status');
 
 async function loadModel(key) {
   if (cache.has(key)) return cache.get(key);
-  const p = loader.loadAsync(`models/${key}.glb`);
+  const p = loader.loadAsync(`models/${key}.glb`, (e) => {
+    if (!current && e.lengthComputable && key === `${state.center}-${state.seat}`) {
+      status.textContent = `Setting the table · ${Math.round((100 * e.loaded) / e.total)}%`;
+      status.hidden = false;
+    }
+  });
   cache.set(key, p);
   p.catch(() => cache.delete(key));
   return p;
@@ -335,7 +346,8 @@ async function showVariation() {
     return;
   }
   if (token !== loadToken) return;
-  status.hidden = true;
+  performance.mark('gt-model');
+  if (scene.environment) status.hidden = true; else status.textContent = 'Lighting the room';
   const next = prepare(gltf);
   if (current && current.root !== next.root) scene.remove(current.root);
   current = { ...next, key };
@@ -832,7 +844,8 @@ for (const tr of $$('.track')) {
 // web/renders/index.json lists the finished pictures in order:
 //   [ { "file": "01-dinner-leaf-fold.jpg", "title": "Set for dinner" }, ... ]
 // Each `file` is a .jpg in web/renders/; `title` is optional. A plain list of file names works too.
-// Missing or empty, and the Pictures entry stays hidden.
+// Missing or empty, and the Pictures entry stays hidden. Pictures load only as they come near;
+// swipe, tap either side, or use the arrow keys to step.
 fetch('renders/index.json').then((r) => (r.ok ? r.json() : [])).then((list) => {
   const items = (Array.isArray(list) ? list : list.pictures || [])
     .map((x) => (typeof x === 'string' ? { file: x } : x))
@@ -841,26 +854,63 @@ fetch('renders/index.json').then((r) => (r.ok ? r.json() : [])).then((list) => {
   const open = $('#pictures-open');
   const gallery = $('#gallery');
   const strip = $('#gallery-strip');
+  const count = $('#gallery-count');
   open.hidden = false;
-  open.addEventListener('click', () => {
-    if (!strip.childElementCount) {
-      for (const it of items) {
-        const f = document.createElement('figure');
-        const img = document.createElement('img');
-        img.loading = 'lazy'; img.decoding = 'async';
-        img.src = 'renders/' + encodeURIComponent(it.file);
-        img.alt = it.title || it.file.replace(/^\d+-|\.jpe?g$/gi, '').replace(/-/g, ' ');
-        f.append(img);
-        if (it.title) { const c = document.createElement('figcaption'); c.textContent = it.title; f.append(c); }
-        strip.append(f);
+  let index = 0;
+  const go = (k) => {
+    index = Math.max(0, Math.min(items.length - 1, k));
+    strip.children[index]?.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
+  };
+  const build = () => {
+    items.forEach((it, k) => {
+      const f = document.createElement('figure');
+      const img = document.createElement('img');
+      img.loading = k < 2 ? 'eager' : 'lazy';
+      img.decoding = 'async';
+      img.src = 'renders/' + encodeURIComponent(it.file);
+      img.alt = it.title || it.file.replace(/^\d+-|\.jpe?g$/gi, '').replace(/-/g, ' ');
+      img.draggable = false;
+      f.append(img);
+      const c = document.createElement('figcaption');
+      c.textContent = it.title || '';
+      f.append(c);
+      strip.append(f);
+    });
+    const seen = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) {
+        index = [...strip.children].indexOf(e.target);
+        count.textContent = `${index + 1} / ${items.length}`;
       }
-    }
+    }, { root: strip, threshold: 0.6 });
+    for (const f of strip.children) seen.observe(f);
+    // a tap on the left or right third steps; a swipe scrolls
+    let down = null;
+    strip.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+    strip.addEventListener('pointerup', (e) => {
+      if (!down) return;
+      const still = Math.hypot(e.clientX - down.x, e.clientY - down.y) < 8 && performance.now() - down.t < 400;
+      down = null;
+      if (!still) return;
+      const w = strip.clientWidth;
+      if (e.clientX < w / 3) go(index - 1); else if (e.clientX > (2 * w) / 3) go(index + 1);
+    });
+  };
+  open.addEventListener('click', () => {
+    if (!strip.childElementCount) build();
     gallery.hidden = false;
+    count.textContent = `${index + 1} / ${items.length}`;
     $('#gallery-close').focus();
   });
+  $('#gallery-prev').addEventListener('click', () => go(index - 1));
+  $('#gallery-next').addEventListener('click', () => go(index + 1));
   const close = () => { gallery.hidden = true; open.focus(); };
   $('#gallery-close').addEventListener('click', close);
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !gallery.hidden) close(); });
+  addEventListener('keydown', (e) => {
+    if (gallery.hidden) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowRight') { go(index + 1); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft') { go(index - 1); e.preventDefault(); }
+  });
 }).catch(() => {});
 
 // ---------- loop ----------
@@ -884,6 +934,7 @@ addEventListener('resize', resize);
 new ResizeObserver(() => { const f = { ...free }; measureFree(); if (f.w !== free.w || f.h !== free.h) resize(); }).observe($('#dock'));
 
 let lastScreens = 0, lastFrame = 0;
+const marked = { first: false, table: false };
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = lastFrame ? now - lastFrame : 16;
@@ -899,6 +950,8 @@ function frame(now) {
   if (needs || a || b || c) {
     needs = false;
     renderer.render(scene, camera);
+    if (!marked.first) { marked.first = true; performance.mark('gt-first-frame'); }
+    if (!marked.table && current && scene.environment) { marked.table = true; performance.mark('gt-table'); }
   }
 }
 
@@ -921,6 +974,7 @@ function start() {
   }
   syncUI();
   requestAnimationFrame(frame);
+  loadModel(`${state.center}-${state.seat}`).catch(() => {});
   Promise.all([specReady, screensReady]).then(showVariation);
 }
 start();

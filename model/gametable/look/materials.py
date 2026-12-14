@@ -549,7 +549,7 @@ BUILDERS = {
     "steel": build_steel,
     "leather": build_leather,
     "felt": build_felt,
-    "glass_cover": lambda m: build_glass(m, roughness=0.22, reflect=0.3),
+    "glass_cover": lambda m: build_glass(m, roughness=0.07, reflect=0.25),   # AR coated: ~1 %
     "frit_black": lambda m: build_plain(m, (0.006, 0.006, 0.006), roughness=0.35, coat=0.0),
     "housing_black": lambda m: build_plain(m, (0.012, 0.012, 0.013), roughness=0.5, bump=0.05),
     "chair_wood": build_chair_wood,
@@ -592,6 +592,35 @@ BUILDERS = {
 }
 
 
+# A photographer's polarizer: 0 leaves reflections alone, 0.5 halves the sheen of every
+# non-metal surface. Set before `build` (render.py does it per shot).
+POLARIZER = 0.0
+UNPOLARIZED = {"glass_cover", "window_glass", "glass_clear", "wine_red", "water", "drink_amber",
+               "bulb", "sky", "lamp_shade", "candle_sleeve", "curtain_sheer"}
+
+
+def apply_polarizer(m: bpy.types.Material, amount: float) -> None:
+    """Scale the specular and coat of each non-metal Principled BSDF in `m` by 1 - amount."""
+    nt = m.node_tree
+    k = 1.0 - amount
+    for n in list(nt.nodes):
+        if n.type != "BSDF_PRINCIPLED":
+            continue
+        metal = n.inputs["Metallic"]
+        if metal.links or metal.default_value > 0.0 or n.inputs["Transmission Weight"].default_value > 0.0:
+            continue
+        for name in ("Specular IOR Level", "Coat Weight"):
+            sock = n.inputs[name]
+            if sock.links:
+                mul = nt.nodes.new("ShaderNodeMath")
+                mul.operation = "MULTIPLY"
+                nt.links.new(sock.links[0].from_socket, mul.inputs[0])
+                mul.inputs[1].default_value = k
+                nt.links.new(mul.outputs[0], sock)
+            else:
+                sock.default_value *= k
+
+
 def build(game: str | None = "pitch") -> list[str]:
     """Fill in every material in mat.NAMES that exists in the scene. Returns their names."""
     built = []
@@ -607,5 +636,7 @@ def build(game: str | None = "pitch") -> list[str]:
             BUILDERS[name](m)
         else:
             build_plain(m, srgb(mat.NAMES[name]), roughness=0.55)
+        if POLARIZER and name not in UNPOLARIZED and not name.startswith("screen_"):
+            apply_polarizer(m, POLARIZER)
         built.append(name)
     return built

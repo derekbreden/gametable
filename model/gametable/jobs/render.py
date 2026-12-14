@@ -15,7 +15,13 @@ from gametable import runtime
 
 
 def build_scene(args: dict) -> None:
-    """`scene.build`, plus stage options it does not pass on (chair pose, curtain, ...)."""
+    """`scene.build`, plus what it does not pass on: stage options (chair pose, door cover, ...),
+    the polarizer, and props taken off the table for a cleaner picture.
+
+    Extra keys: stage_options (dict), polarizer (0..1), props_off_seats (list of seat ids),
+    props_off_center (bool: nothing standing on the center), props_keep (list of name fragments:
+    remove every other prop).
+    """
     import inspect
 
     from gametable import geometry, scene
@@ -23,10 +29,11 @@ def build_scene(args: dict) -> None:
     from gametable.look import lighting, materials
 
     args = dict(args)
-    options = args.pop("stage_options", None)
-    if not options:
-        scene.build(**args)
-        return
+    options = args.pop("stage_options", None) or {}
+    materials.POLARIZER = args.pop("polarizer", 0.5 if args.get("stage") == "room" else 0.0)
+    off_seats = args.pop("props_off_seats", None)
+    off_center = args.pop("props_off_center", False)
+    keep = args.pop("props_keep", None)
     accepted = inspect.signature(stage_package.build).parameters
     options = {k: v for k, v in options.items() if k in accepted}
     spec = runtime.spec()
@@ -37,8 +44,38 @@ def build_scene(args: dict) -> None:
     if args.get("stage") is not None:
         stage_package.build(spec, args["stage"], chairs=args.get("chairs", True), center=args["center"],
                             center_t=args["center_t"], **options)
+    _clear_props(off_seats, off_center, keep)
     materials.build(game=args.get("game"))
     lighting.build(args.get("light", "evening"), args.get("stage"))
+
+
+def _clear_props(off_seats, off_center, keep) -> None:
+    from mathutils import Vector
+
+    if not (off_seats or off_center or keep is not None):
+        return
+    roots = [ob for ob in bpy.data.objects if ob.name.startswith("props_")]
+    doomed = []
+    for root in roots:
+        for ob in root.children_recursive:
+            if ob.type != "MESH":
+                continue
+            seat = ob.get("gt_seat")
+            if seat is None:
+                tail = ob.name.rsplit("_", 1)[-1]
+                seat = int(tail) if tail.isdigit() and not ob.name.startswith(("snack", "snacks")) else None
+            pts = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
+            c = sum(pts, Vector()) / 8
+            if keep is not None and not any(k in ob.name for k in keep):
+                doomed.append(ob)
+            elif off_seats and seat is not None and int(seat) in off_seats:
+                doomed.append(ob)
+            elif off_center and abs(c.x) < 0.66 and abs(c.y) < 0.39:
+                doomed.append(ob)
+            elif off_seats and set(off_seats) <= {0, 1} and c.y < -0.39 and abs(c.x) < 0.95:
+                doomed.append(ob)     # the near long side kept bare
+    for ob in doomed:
+        bpy.data.objects.remove(ob)
 
 
 def _frame_png(frame, width, height, samples, path):
@@ -60,7 +97,8 @@ def _frame_png(frame, width, height, samples, path):
     bpy.ops.render.render(write_still=True)
 
 
-def main(shot: str = "hero-evening", width: int = 3840, samples: int | None = None, name: str | None = None):
+def main(shot: str = "hero-evening", width: int | None = None, samples: int | None = None,
+         name: str | None = None, frame_width: int = 2400):
     import numpy as np
 
     from gametable.look import camera
@@ -70,9 +108,12 @@ def main(shot: str = "hero-evening", width: int = 3840, samples: int | None = No
     s = SHOTS[shot]
     n = len(s.frames)
     gap = s.gap if n > 1 else 0
-    gap = round(gap * width / 3840)
+    if width is None:
+        width = 3840 if n == 1 else n * frame_width + gap * (n - 1)
+    else:
+        gap = round(gap * width / max(3840, n * frame_width))
     fw = (width - gap * (n - 1)) // n
-    height = round(width / s.aspect)
+    height = round(fw * n / s.aspect)
     samples = samples or s.samples
     stem = name or s.file
     paths = []

@@ -43,111 +43,128 @@ class Frame:
 class Shot:
     file: str
     frames: list[Frame]
+    title: str = ""
     aspect: float = 16 / 9          # of the whole picture
     samples: int = 1024
     vignette: float = 0.16
     bloom: float = 0.035
-    gap: int = 12                   # pixels between frames
-    note: str = ""
+    gap: int = 16                   # pixels between frames
+    publish: bool = True
 
 
-# The two key pictures share one camera: three-quarter from the south, within about 10 degrees
-# of the table's cross axis so both south seat screens face the lens, at a seated-to-standing eye.
-# The near side's two chairs are left out so the table is the subject.
-HERO = dict(location=(0.72, -4.30, 1.48), target=(0.02, 0.0, 0.60), lens=50.0, fstop=4.0,
-            focus=(0.25, -0.686, 0.76))
-
-LEG_NE = (0.886, 0.607)
 FAR_CHAIRS = [2, 3, 4, 5]
+NEAR_SEATS = [0, 1]
+LEG_SE = (0.886, -0.607)
+LIFE = dict(chair_jitter=2.5)
 
-SHOTS: dict[str, Shot] = {
-    "hero-evening": Shot("01-game-night", [Frame(
-        dict(center="leaf", seat="fold", center_t=1.0, seat_t=1.0, game="conquest", stage="room",
-             light="evening", chairs=FAR_CHAIRS, stage_options=dict(chair_pose="seated", door_cover="sheer", door_cover_open=0.0)),
-        **HERO)]),
-    "dinner-day": Shot("02-dinner", [Frame(
-        dict(center="turn", seat="fold", center_t=0.0, seat_t=0.0, game=None, stage="room",
-             light="day", chairs=FAR_CHAIRS, stage_options=dict(chair_pose="tucked")), **HERO)], bloom=0.0),
-    "leg-detail": Shot("16-leg-detail", [Frame(
-        dict(center="turn", seat="fold", center_t=0.0, seat_t=0.0, game=None, stage="room",
-             light="day", chairs=FAR_CHAIRS),
-        location=(1.55, -1.32, 0.46), target=(0.92, -0.66, 0.37), lens=50.0, fstop=5.6,
-        focus=(0.951, -0.672, 0.38))], aspect=4 / 5, vignette=0.12, bloom=0.0),
-}
+# The key pair share one camera: a standing eye three metres off, within ten degrees of the
+# south axis so both south seat screens face the lens, looking down about 27 degrees.
+HERO = dict(location=(0.25, -2.65, 1.85), target=(0.0, 0.1, 0.45), lens=35.0, fstop=5.6,
+            focus=(0.0, -0.686, 0.76))
 
-_STRIP_CAM = dict(location=(1.95, -2.15, 1.75), target=(0.0, 0.0, 0.70), lens=40.0, fstop=8.0)
+SHOTS: dict[str, Shot] = {}
+
+
+def add(name: str, shot: Shot) -> None:
+    SHOTS[name] = shot
+
+
+add("hero-evening", Shot("01-game-night", [Frame(
+    dict(center="leaf", seat="fold", center_t=1.0, seat_t=1.0, game="conquest", stage="room",
+         light="evening", chairs=FAR_CHAIRS, props_off_seats=NEAR_SEATS, props_off_center=True,
+         stage_options=dict(chair_pose="seated", door_cover="sheer", door_cover_open=0.0, **LIFE)),
+    **HERO)], title="Game night: Conquest on the centre screen, the seat screens out"))
+add("dinner-day", Shot("02-dinner", [Frame(
+    dict(center="turn", seat="fold", center_t=0.0, seat_t=0.0, game=None, stage="room", light="day",
+         chairs=FAR_CHAIRS, props_off_seats=NEAR_SEATS, stage_options=dict(chair_pose="tucked", **LIFE)),
+    **HERO)], title="Dinner for four: everything covered and stowed", bloom=0.0))
+add("portrait", Shot("03-portrait", [Frame(
+    dict(center="turn", seat="fold", center_t=0.0, seat_t=0.0, game=None, stage="room", light="day",
+         chairs=False, props_keep=["centerpiece"], stage_options=dict(stools=0)),
+    location=(-3.2, -5.0, 1.15), target=(-0.05, -0.05, 0.50), lens=75.0, fstop=5.6,
+    focus=(-0.95, -0.67, 0.6))], title="The table in daylight", bloom=0.0))
+
+_CENTER_CAM = dict(location=(1.55, -2.35, 1.95), target=(0.0, 0.0, 0.62), lens=35.0, fstop=8.0)
 for i, center in enumerate(("leaf", "turn")):
-    SHOTS[f"{center}-center"] = Shot(f"{3 + i:02d}-{center}-center", [
+    add(f"{center}-center", Shot(f"{4 + i:02d}-{center}-center", [
         Frame(dict(center=center, seat="fold", center_t=t, seat_t=0.0, game="conquest", stage="room",
-                   light="day", chairs=False), **_STRIP_CAM)
-        for t in (0.0, 0.5, 1.0)], aspect=3 * 4 / 3, samples=768)
+                   light="day", chairs=False, props_keep=[]), **_CENTER_CAM)
+        for t in (0.0, 0.5, 1.0)], aspect=3 * 4 / 3, samples=768, bloom=0.0,
+        title={"leaf": "Leaf centre: three leaves lift out to uncover the screen",
+               "turn": "Turn centre: the walnut slab turns over to show the screen"}[center]))
 
 _SEAT_CAM = {
-    "fold": dict(location=(1.12, -1.55, 1.28), target=(0.46, -0.58, 0.80), lens=50.0, fstop=5.6),
-    "rise": dict(location=(1.12, -1.55, 1.28), target=(0.46, -0.58, 0.82), lens=50.0, fstop=5.6),
-    "slide": dict(location=(1.10, -1.60, 1.10), target=(0.46, -0.74, 0.70), lens=50.0, fstop=5.6),
+    "fold": dict(location=(0.62, -1.78, 1.32), target=(0.46, -0.56, 0.80), lens=50.0, fstop=5.6),
+    "rise": dict(location=(0.62, -1.78, 1.32), target=(0.46, -0.56, 0.82), lens=50.0, fstop=5.6),
+    "slide": dict(location=(0.60, -1.62, 1.05), target=(0.46, -0.78, 0.66), lens=50.0, fstop=5.6),
 }
+_SEAT_TITLE = {"fold": "Fold seat screen: a hinged strip of the top opens to a reading angle",
+               "rise": "Rise seat screen: the screen comes up out of a slot",
+               "slide": "Slide seat screen: a drawer in the apron with a tilting slate"}
 for i, seat in enumerate(("fold", "rise", "slide")):
-    SHOTS[f"{seat}-seat"] = Shot(f"{5 + i:02d}-{seat}-seat", [
+    add(f"{seat}-seat", Shot(f"{6 + i:02d}-{seat}-seat", [
         Frame(dict(center="leaf", seat=seat, center_t=1.0, seat_t=t, game="tycoon", stage="room",
-                   light="evening", chairs=False), **_SEAT_CAM[seat])
-        for t in (0.0, 0.5, 1.0)], aspect=3 * 4 / 3, samples=768)
+                   light="evening", chairs=False, props_keep=[]), **_SEAT_CAM[seat])
+        for t in (0.0, 0.5, 1.0)], aspect=3 * 4 / 3, samples=768, title=_SEAT_TITLE[seat]))
 
-SHOTS["pitch"] = Shot("08-pitch", [Frame(
-    dict(center="turn", seat="rise", center_t=1.0, seat_t=1.0, game="pitch", stage="room",
-         light="evening", chairs=True),
-    location=seat_eye(0), target=(0.05, 0.05, TOP), lens=35.0, fstop=4.0,
-    focus=seat_screen(0))], note="seated player's eye; the hand on the seat screen is not modelled yet")
-SHOTS["conquest"] = Shot("09-conquest", [Frame(
+add("pitch", Shot("09-pitch", [Frame(
+    dict(center="turn", seat="rise", center_t=1.0, seat_t=1.0, game="pitch", stage="room", light="evening",
+         chairs=[1, 2, 3, 4, 5], props_off_center=True,
+         stage_options=dict(chair_pose="seated", door_cover="sheer", **LIFE)),
+    location=seat_eye(0), target=(0.05, 0.10, TOP), lens=35.0, fstop=4.0, focus=seat_screen(0))],
+    title="13-point pitch from a player's chair, their own cards on the screen in front"))
+add("conquest", Shot("10-conquest", [Frame(
     dict(center="leaf", seat="slide", center_t=1.0, seat_t=1.0, game="conquest", stage="room",
-         light="evening", chairs=True),
-    location=(1.55, -1.25, 1.85), target=(-0.05, 0.05, TOP), lens=40.0, fstop=5.6)])
-SHOTS["tycoon"] = Shot("10-tycoon", [Frame(
+         light="evening", chairs=FAR_CHAIRS, props_off_center=True,
+         stage_options=dict(chair_pose="seated", door_cover="sheer", **LIFE)),
+    location=(1.55, -1.30, 1.85), target=(-0.05, 0.05, TOP), lens=35.0, fstop=5.6)],
+    title="Conquest: the map in the centre, each player's orders in their drawer"))
+add("tycoon", Shot("11-tycoon", [Frame(
     dict(center="turn", seat="fold", center_t=1.0, seat_t=1.0, game="tycoon", stage="room",
-         light="evening", chairs=True),
-    location=(-1.75, -1.05, 1.62), target=(0.1, 0.1, TOP), lens=40.0, fstop=5.6)])
-SHOTS["words"] = Shot("11-words", [Frame(
+         light="evening", chairs=[0, 1, 3, 4], props_off_center=True,
+         stage_options=dict(chair_pose="seated", door_cover="sheer", **LIFE)),
+    location=(-1.80, -0.25, 1.70), target=(0.15, 0.05, TOP), lens=35.0, fstop=5.6)],
+    title="Tycoon: the board in the centre, deeds and cash at each seat"))
+add("words", Shot("12-words", [Frame(
     dict(center="leaf", seat="rise", center_t=1.0, seat_t=1.0, game="words", stage="room",
-         light="day", chairs=True),
-    location=seat_eye(3), target=(-0.05, -0.05, TOP), lens=35.0, fstop=4.0, focus=(0.0, 0.0, TOP))])
+         light="day", chairs=[0, 1, 4], props_off_center=True,
+         stage_options=dict(chair_pose="seated", **LIFE)),
+    location=seat_eye(3), target=(-0.05, -0.05, TOP), lens=35.0, fstop=4.0, focus=(0.0, 0.0, TOP))],
+    title="Crosswords by day, from a player's seat", bloom=0.0))
 
 # Seat 1's screen from its owner's eye, then from the neighbour's (seat 0) on the same side.
 _privacy_scene = dict(center="leaf", seat="fold", center_t=1.0, seat_t=1.0, game="pitch", stage="room",
-                      light="evening", chairs=False)
-SHOTS["privacy"] = Shot("12-privacy", [
+                      light="evening", chairs=False, props_off_seats=NEAR_SEATS, props_off_center=True,
+                      stage_options=dict(door_cover="sheer"))
+add("privacy", Shot("13-privacy", [
     Frame(_privacy_scene, location=seat_eye(1), target=seat_screen(1), lens=50.0, fstop=4.0),
     Frame(_privacy_scene, location=seat_eye(0), target=seat_screen(1), lens=50.0, fstop=4.0),
-], aspect=2 * 4 / 3, samples=768)
+], aspect=2 * 4 / 3, samples=768,
+    title="Privacy: the same seat screen from its player's eye and from the neighbour's"))
 
-SHOTS["tenon"] = Shot("13-tenon-detail", [Frame(
-    dict(center="leaf", seat="fold", center_t=0.0, seat_t=0.0, game=None, stage="studio",
-         light="studio", chairs=False),
-    location=(LEG_NE[0] + 0.24, LEG_NE[1] - 0.20, TOP + 0.13), target=(LEG_NE[0], LEG_NE[1], TOP),
-    lens=85.0, fstop=4.0)], vignette=0.12)
-SHOTS["sabot"] = Shot("14-sabot-detail", [Frame(
-    dict(center="leaf", seat="fold", center_t=0.0, seat_t=0.0, game=None, stage="room",
-         light="day", chairs=False),
-    location=(LEG_NE[0] + 0.34, -LEG_NE[1] - 0.30, 0.17), target=(LEG_NE[0], -LEG_NE[1], 0.05),
-    lens=85.0, fstop=4.0)], vignette=0.12)
-SHOTS["plan"] = Shot("15-plan", [
+add("leg-detail", Shot("14-leg-detail", [Frame(
+    dict(center="turn", seat="fold", center_t=0.0, seat_t=0.0, game=None, stage="room",
+         light="day", chairs=FAR_CHAIRS, props_off_seats=NEAR_SEATS),
+    location=(1.55, -1.32, 0.46), target=(0.92, -0.66, 0.37), lens=50.0, fstop=5.6,
+    focus=(0.951, -0.672, 0.38))], aspect=4 / 5, vignette=0.12, bloom=0.0,
+    title="A leg: the apron's wedged tenons and the bronze foot"))
+add("well-corner", Shot("15-well-corner", [Frame(
+    dict(center="leaf", seat="fold", center_t=1.0, seat_t=0.0, game="words", stage="room",
+         light="day", chairs=False, props_keep=[]),
+    location=(0.88, -0.62, 0.95), target=(0.60, -0.33, 0.745), lens=85.0, fstop=5.6)],
+    vignette=0.12, bloom=0.0, title="The Leaf well's corner: bronze trim, sloped walnut, the glass"))
+add("plan", Shot("16-plan", [
     Frame(dict(center="leaf", seat="fold", center_t=t, seat_t=t, game=g, stage="studio",
-               light="studio", chairs=False),
-          location=(0.0, 0.0, 6.0), target=(0.0, 0.0, 0.0), ortho=2.35)
-    for t, g in ((0.0, None), (1.0, "words"))], aspect=2 * 1.45, samples=512)
+               light="studio", chairs=False, props_keep=[]),
+          location=(0.0, 0.0, 6.0), target=(0.0, 0.0, 0.0), ortho=1.2)
+    for t, g in ((0.0, None), (1.0, "words"))], aspect=2 * 1.45, samples=512, bloom=0.0,
+    title="From above: covered for dinner, and uncovered for a game"))
 
-# Material studies on the real table in the studio (not part of the finished set).
+# Material studies (not published).
 _STUDY = dict(center="leaf", seat="fold", center_t=0.0, seat_t=0.0, game=None, stage="studio",
               light="studio", chairs=False)
-SHOTS["study-wide"] = Shot("study-wide", [Frame(_STUDY, location=(2.9, -2.7, 1.7), target=(0.0, 0.0, 0.5),
-                                                lens=40.0, fstop=8.0)], samples=256)
-SHOTS["study-top"] = Shot("study-top", [Frame(_STUDY, location=(1.25, -1.30, 1.22), target=(0.50, -0.40, TOP),
-                                              lens=85.0, fstop=8.0)], samples=256)
-SHOTS["study-macro"] = Shot("study-macro", [Frame(_STUDY, location=(1.22, -0.98, 0.93), target=(0.93, -0.66, TOP),
-                                                  lens=85.0, fstop=8.0)], samples=256)
-SHOTS["study-sheen"] = Shot("study-sheen", [Frame(
-    dict(center="turn", seat="fold", center_t=0.0, seat_t=0.0, game=None, stage="room", light="day", chairs=True),
-    location=HERO["location"], target=(0.55, -0.45, TOP), lens=85.0, fstop=5.6)], samples=256)
-SHOTS["study-sheen-night"] = Shot("study-sheen-night", [Frame(
-    dict(center="leaf", seat="fold", center_t=1.0, seat_t=1.0, game="pitch", stage="room", light="evening",
-         chairs=True),
-    location=HERO["location"], target=(0.55, -0.45, TOP), lens=85.0, fstop=5.6)], samples=256)
+add("study-wide", Shot("study-wide", [Frame(_STUDY, location=(2.9, -2.7, 1.7), target=(0.0, 0.0, 0.5),
+                                            lens=40.0, fstop=8.0)], samples=256, publish=False))
+add("study-macro", Shot("study-macro", [Frame(_STUDY, location=(1.22, -0.98, 0.93),
+                                              target=(0.93, -0.66, TOP), lens=85.0, fstop=8.0)],
+                        samples=256, publish=False))
