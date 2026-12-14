@@ -114,10 +114,12 @@ def build_leaf(ctx: Ctx):
             kit.parent(ob, mover)
         slot_x = slots[k]   # the east leaf goes first, to the slot nearest the wall
         path = leaf_path(d, x0, slot_x[0], slot_x[1], z_rest, slot_x[2] + leaf_l / 2 + 0.5)
-        start = (count - 1 - k) * 0.25
+        # strictly one at a time, east end first, with a short rest between leaves
+        windows = [(0.0, 0.30), (0.34, 0.64), (0.68, 1.0)]
+        start, end = windows[min(count - 1 - k, len(windows) - 1)]
 
-        def fn(t, path=path, start=start):
-            s = motion.clamp((t - start) / 0.5)
+        def fn(t, path=path, start=start, end=end):
+            s = motion.clamp((t - start) / (end - start))
             p, turn = path(s)
             return {"location": p * MM, "rotation_euler": Euler((0, -math.pi / 2 * turn, 0))}
         motion.animate(mover, "center", fn)

@@ -111,7 +111,8 @@ add("pitch", Shot("09-pitch", [Frame(
     dict(center="turn", seat="rise", center_t=1.0, seat_t=1.0, game="pitch", stage="room", light="evening",
          chairs=[1, 2, 3, 4, 5], props_off_center=True,
          stage_options=dict(chair_pose="seated", door_cover="sheer", **LIFE)),
-    location=seat_eye(0), target=(0.05, 0.10, TOP), lens=35.0, fstop=4.0, focus=seat_screen(0))],
+    location=seat_eye(0), target=(-0.33, -0.10, 0.73), lens=35.0, fstop=5.6,
+    focus=(-0.46, -0.53, 0.86))],
     title="13-point pitch from a player's chair, their own cards on the screen in front"))
 add("conquest", Shot("10-conquest", [Frame(
     dict(center="leaf", seat="slide", center_t=1.0, seat_t=1.0, game="conquest", stage="room",
@@ -148,11 +149,12 @@ add("leg-detail", Shot("14-leg-detail", [Frame(
     location=(1.55, -1.32, 0.46), target=(0.92, -0.66, 0.37), lens=50.0, fstop=5.6,
     focus=(0.951, -0.672, 0.38))], aspect=4 / 5, vignette=0.12, bloom=0.0,
     title="A leg: the apron's wedged tenons and the bronze foot"))
-add("well-corner", Shot("15-well-corner", [Frame(
-    dict(center="leaf", seat="fold", center_t=1.0, seat_t=0.0, game="words", stage="room",
+add("sabot", Shot("15-bronze-foot", [Frame(
+    dict(center="turn", seat="fold", center_t=0.0, seat_t=0.0, game=None, stage="room",
          light="day", chairs=False, props_keep=[]),
-    location=(0.88, -0.62, 0.95), target=(0.60, -0.33, 0.745), lens=85.0, fstop=5.6)],
-    vignette=0.12, bloom=0.0, title="The Leaf well's corner: bronze trim, sloped walnut, the glass"))
+    location=(1.36, -1.12, 0.17), target=(0.90, -0.63, 0.06), lens=85.0, fstop=5.6,
+    focus=(0.951, -0.672, 0.04))], vignette=0.12, bloom=0.0,
+    title="The bronze foot that hides the levelling screw"))
 add("plan", Shot("16-plan", [
     Frame(dict(center="leaf", seat="fold", center_t=t, seat_t=t, game=g, stage="studio",
                light="studio", chairs=False, props_keep=[]),

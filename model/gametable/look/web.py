@@ -7,6 +7,8 @@ place as a Principled BSDF fed by those images, which the glTF exporter understa
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 import bpy
 import numpy as np
 
@@ -125,8 +127,9 @@ def _make_tileable(path):
 
 def _bake_swatches(name, m):
     d = _tex_dir()
-    paths = {k: str(d / f"{name}_{k}.png") for k in ("color", "rough", "normal")}
-    if all((d / f"{name}_{k}.png").exists() for k in paths):
+    ext = {"color": "jpg", "rough": "png", "normal": "png"}
+    paths = {k: str(d / f"{name}_{k}.{e}") for k, e in ext.items()}
+    if all(Path(p).exists() for p in paths.values()):
         return paths
     scene = bpy.context.scene
     saved_cam = scene.camera
@@ -142,7 +145,10 @@ def _bake_swatches(name, m):
     r.image_settings.color_mode = "RGB"
     scene.cycles.samples = 16
     scene.cycles.use_denoising = False
+    r.image_settings.file_format = "JPEG"
+    r.image_settings.quality = 92
     _render_pass(m, "color", paths["color"], raw=False)
+    r.image_settings.file_format = "PNG"
     _render_pass(m, "rough", paths["rough"], raw=True)
     _render_pass(m, "normal", paths["normal"], raw=True)
     for p in paths.values():

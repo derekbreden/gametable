@@ -199,7 +199,7 @@ def build_bronze(m, worn: bool = True, darker: float = 1.0):
     rub = _wear(t) if worn else t.value(0.0)
     color = t.mix_rgb(rub, patina, metal)
     hair = t.noise(t.vmath("MULTIPLY", p, (30.0, 30.0, 3000.0)), scale=1.0, detail=2.0)
-    rough = t.lerp(t.mad(mottle, 0.12, 0.30), 0.2, rub)
+    rough = t.lerp(t.mad(mottle, 0.12, 0.24), 0.18, rub)
     rough = t.mad(hair, 0.06, rough)
     bsdf = t.principled(Base_Color=color, Metallic=t.lerp(0.85, 1.0, rub), Roughness=rough,
                         Normal=t.bump(t.mad(hair, 0.3, mottle), strength=0.05, distance=0.0003),
