@@ -17,21 +17,6 @@ from mathutils import Matrix
 from gametable import mat, runtime, scene
 
 
-def _web_materials():
-    """The look package's web materials if it has them (as the table's export uses); placeholders otherwise."""
-    try:
-        from gametable.look import web
-    except ImportError:
-        return "placeholder"
-    if hasattr(web, "build"):
-        try:
-            web.build(center="leaf", seat="fold")
-            return "look.web"
-        except Exception as exc:  # noqa: BLE001 - another helper's package may be mid-edit
-            print("look.web.build failed, keeping placeholders:", repr(exc))
-    return "placeholder"
-
-
 def placements_json(spec):
     from gametable.stage import chairs
 
@@ -66,7 +51,7 @@ def main(light: bool = False):
     root = chairs.build_chair(None, Matrix.Identity(4), chairs.CHAIR, chairs.LIGHT if light else chairs.FULL)
     for name in sorted({s.material.name for ob in root.children for s in ob.material_slots if s.material}):
         mat.get(name)
-    source = _web_materials()
+    source = "placeholder"  # the explorer draws its own finishes by material name
 
     deps = bpy.context.evaluated_depsgraph_get()
     tris = 0

@@ -118,13 +118,22 @@ Parts that move together are parented, so a child inherits its parent's motion.
 
 ## Web export
 
-`tools/blender run export:main` writes, for each of the six combinations,
-`web/models/<center>-<seat>.glb`: the `table` collection only, in the stowed pose, Y-up, with
-the two animations, and with image-textured materials baked from the Cycles ones
-(`web/models/tex/`, shared by all six). The room, lights and cameras are not exported; the
-explorer has its own.
+`tools/blender run export:main --out web` writes, for each of the six combinations,
+`web/models/<center>-<seat>.glb`: the `table` collection and the `hidden` parts under one parent,
+in the stowed pose, Y-up, with the two animations. The models carry material names and flat
+placeholder colours only, no images; the explorer draws its own finishes by material name, and
+the export fails if a model contains an image. Each hidden part carries a human label as the
+node extra `gt_label`. `tools/blender run stage_export:main --out web` writes `chair.glb` and
+`stage.json` (where each seat's chair stands, tucked and seated).
+
+The explorer's light is the room itself: `tools/blender run pano:main --arg light=evening --out out`
+(and `light=day`) renders the room from the table's center in every direction, without the
+table, as `out/pano/<light>.hdr`. Copy both to `web/env/`.
 
 ## Renders
 
-Finished pictures go in `web/renders/`, where the site and the README both show them, as JPEG at quality 92, 3840 px wide, named
-`NN-what-it-shows.jpg`. Work in progress stays under `out/`.
+`tools/blender run render:main --arg shot=<name> --include 'screens/png/**/*.png'` renders any
+picture in `look/shots.py` at 4K into `out/`. `video-python model/gametable/look/publish.py
+<masters dir>` then writes the published set to `web/renders/`, where the site and the README
+both show it: progressive JPEG, 2560 px wide (strip frames 1600), named `NN-what-it-shows.jpg`,
+with `index.json` listing them for the explorer's gallery. The 4K masters stay under `out/`.

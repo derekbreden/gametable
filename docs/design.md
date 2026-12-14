@@ -61,12 +61,12 @@ Set for dinner it shows no glass and no electronics. For a game, the center unco
 | --- | --- | --- |
 | In one line | Three hardwood leaves lift out | The whole center is one slab that turns over |
 | Screen | Fixed, in a well 25 mm below the top | Flush with the top when it faces up |
-| To uncover | Lift out three leaves (412 × 710 × 22 mm) and stand them in their caddy | Release two bronze latches and turn the slab half a turn on its lengthwise axle |
+| To uncover | Lift out three leaves (about 420 × 760 × 22 mm) and stand them in their caddy | Release two bronze latches and turn the slab half a turn on its lengthwise axle |
 | Dining surface | Three leaves, grain across the table | One uninterrupted panel with a bronze line inlaid |
 | Moving parts | None | Two trunnions, two latches, a damper |
 | Loose parts | Three leaves and a caddy to keep them in | None |
 | During dinner the screen is | Under the leaves, face up | Face down, away from anything spilled |
-| Fit | The well's lip hides the nearest 15 mm of the picture from each player | The slab's long edges and the stiles' faces are arcs about the axle, so the gap stays 3 mm through the whole turn |
+| Fit | The well's sides slope at 45°, like a picture frame's rebate, so its lip hides none of the picture, and the leaves seat on the slopes | The slab's long edges and the stiles' faces are arcs about the axle, so the gap stays 3 mm through the whole turn |
 | Needs under the table | Nothing | A clear cylinder 359 mm in radius around the axle, which the corner legs and the shallow frame leave free |
 
 ## The seat screens: three ways to stow them
@@ -78,7 +78,7 @@ the neighbor on the same side sees nothing. Geometry hides it from everyone else
 | --- | --- | --- | --- |
 | In one line | A strip of the top is a hinged lid with the screen inside it | The screen comes up out of a slot | A drawer in the apron |
 | Screen | 14-inch bar, 342 × 98 mm | 14-inch bar, 342 × 98 mm | 13.3-inch slate, 294 × 166 mm |
-| Motion | By hand: the lid folds back 150° and rests 30° above the table | Motor: up 115 mm, then back 32° | By hand: out 232 mm, the slate tilting up 16° |
+| Motion | By hand: the lid folds back 150° and rests 30° above the table | Motor: up 123 mm, then back 32° | By hand: out 232 mm, the slate tilting up 16° |
 | Stowed | Lid flush with the top, grain matched | A walnut cap closes the slot flush | Drawer front flush in the apron; the top is never cut |
 | Hidden from across the table by | The lid's own back | The screen's back | The table's edge: the slate sits below it |
 | Cost | Its own player loses the nearest strip of the center screen behind the lid | A motor and a lift at every seat | The player sits back 200 mm and looks down into their lap |

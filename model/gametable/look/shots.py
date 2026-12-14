@@ -50,6 +50,8 @@ class Shot:
     bloom: float = 0.035
     gap: int = 16                   # pixels between frames
     publish: bool = True
+    lift_to: float | None = None    # publish: lift the shadows until the picture's mean is this (0-255)
+    crop: tuple | None = None       # publish: keep this vertical band (top, bottom fractions)
 
 
 FAR_CHAIRS = [2, 3, 4, 5]
@@ -73,7 +75,7 @@ add("hero-evening", Shot("01-game-night", [Frame(
     dict(center="leaf", seat="fold", center_t=1.0, seat_t=1.0, game="conquest", stage="room",
          light="evening", chairs=FAR_CHAIRS, props_off_seats=NEAR_SEATS, props_off_center=True,
          stage_options=dict(chair_pose="seated", door_cover="sheer", door_cover_open=0.0, **LIFE)),
-    **HERO)], title="Game night"))
+    **HERO)], title="Game night", lift_to=56.0))
 add("dinner-day", Shot("02-dinner", [Frame(
     dict(center="turn", seat="fold", center_t=0.0, seat_t=0.0, game=None, stage="room", light="day",
          chairs=FAR_CHAIRS, props_off_seats=NEAR_SEATS, stage_options=dict(chair_pose="tucked", **LIFE)),
@@ -109,7 +111,8 @@ for i, seat in enumerate(("fold", "rise", "slide")):
     add(f"{seat}-seat", Shot(f"{6 + i:02d}-{seat}-seat", [
         Frame(dict(center="leaf", seat=seat, center_t=1.0, seat_t=t, game="tycoon", stage="room",
                    light="evening", chairs=False, props_keep=[]), **_SEAT_CAM[seat])
-        for t in (0.0, 0.5, 1.0)], aspect=3 * 4 / 3, samples=768, title=_SEAT_TITLE[seat]))
+        for t in (0.0, 0.5, 1.0)], aspect=3 * 4 / 3, samples=768, title=_SEAT_TITLE[seat],
+        lift_to=56.0, crop=(0.0, 0.68) if seat == "slide" else None))
 
 add("pitch", Shot("09-pitch", [Frame(
     dict(center="turn", seat="rise", center_t=1.0, seat_t=1.0, game="pitch", stage="room", light="evening",
@@ -123,7 +126,7 @@ add("conquest", Shot("10-conquest", [Frame(
          light="evening", chairs=FAR_CHAIRS, props_off_center=True,
          stage_options=dict(chair_pose="seated", door_cover="sheer", **LIFE)),
     location=(1.55, -1.30, 1.85), target=(-0.05, 0.05, TOP), lens=35.0, fstop=5.6)],
-    title="Conquest"))
+    title="Conquest", lift_to=58.0))
 add("tycoon", Shot("11-tycoon", [Frame(
     dict(center="turn", seat="fold", center_t=1.0, seat_t=1.0, game="tycoon", stage="room",
          light="evening", chairs=[0, 1, 3, 4], props_off_center=True,
