@@ -16,41 +16,46 @@ float gtFbm(vec3 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s +=
 
 // Walnut with its grain along the object's own +X (docs/build.md), in object space so end grain
 // and face grain agree. glTF turns Blender's local (x, y, z) into (x, z, -y): grain stays on x.
+// Matched to the renders: in neutral light the top's median is sRGB (76, 52, 38), its darkest
+// twentieth (51, 34, 25) and lightest (97, 67, 49), a faint grey-purple cast; fine dark growth
+// rings 3 to 8 mm apart, broad lazy streaks of tone, a clear step from board to board, end grain
+// a quarter darker, and a hand-rubbed oil finish (roughness about 0.5).
 function walnut(source, mesh, figured) {
   const seed = typeof mesh.userData.gt_seed === 'number' ? mesh.userData.gt_seed : hashName(mesh.name);
   const m = new THREE.MeshPhysicalMaterial({
     name: source.name, color: 0xffffff, roughness: 0.5, metalness: 0,
-    clearcoat: 0.25, clearcoatRoughness: 0.4, sheen: 0.0,
+    clearcoat: 0.06, clearcoatRoughness: 0.5, specularIntensity: 0.6,
   });
-  const base = figured ? lin(0.12, 0.064, 0.034) : lin(0.095, 0.051, 0.028);
+  const base = figured ? lin(0.078, 0.037, 0.023) : lin(0.072, 0.034, 0.021);
   m.userData.uniforms = { gtSeed: { value: seed }, gtBase: { value: base }, gtFigure: { value: figured ? 1 : 0 } };
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, m.userData.uniforms);
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vGtObj;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGtObj = position;');
+      .replace('#include <common>', '#include <common>\nvarying vec3 vGtObj;\nvarying vec3 vGtObjN;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGtObj = position;\nvGtObjN = normal;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vGtObj;\nuniform float gtSeed;\nuniform vec3 gtBase;\nuniform float gtFigure;\n${NOISE}`)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vGtObj;\nvarying vec3 vGtObjN;\nuniform float gtSeed;\nuniform vec3 gtBase;\nuniform float gtFigure;\n${NOISE}`)
       .replace('#include <map_fragment>', `
         vec3 gp = vGtObj;
         gp.x += gtSeed * 7.0;
-        vec2 core = vec2(0.09 + gtSeed * 0.25, -0.12 - fract(gtSeed * 7.31) * 0.2);
-        float warp = gtFbm(vec3(gp.x * 1.6, gp.y * 6.0, gp.z * 6.0)) * 0.035 + gtFbm(vec3(gp.x * 9.0, gp.yz * 30.0)) * 0.004;
+        vec2 core = vec2(0.12 + gtSeed * 0.3, -0.15 - fract(gtSeed * 7.31) * 0.25);
+        float warp = gtFbm(vec3(gp.x * 1.3, gp.y * 5.0, gp.z * 5.0)) * 0.03 + gtFbm(vec3(gp.x * 7.0, gp.yz * 25.0)) * 0.003;
         float r = length(gp.yz - core) + warp;
-        float rr = r * 240.0;
+        float rr = r * 180.0 + 3.0 * gtFbm(vec3(r * 14.0, gtSeed * 9.0, 0.5));
         float ring = fract(rr);
-        float late = smoothstep(0.55, 0.95, ring) * (1.0 - smoothstep(0.95, 1.0, ring));
-        late = mix(late, 0.22, smoothstep(0.15, 0.6, fwidth(rr)));
+        float late = smoothstep(0.74, 0.9, ring) * (1.0 - smoothstep(0.9, 1.0, ring));
+        late = mix(late, 0.12, smoothstep(0.2, 0.7, fwidth(rr)));
         vec3 pq = vec3(gp.x * 40.0, gp.y * 1100.0, gp.z * 1100.0);
         float pores = mix(gtNoise(pq), 0.5, smoothstep(0.3, 1.0, length(fwidth(pq.yz))));
-        float streak = gtFbm(vec3(gp.x * 3.0, gp.y * 90.0, gp.z * 90.0));
-        float figure = gtFigure * (gtFbm(vec3(gp.x * 40.0, gp.yz * 6.0)) - 0.5) * 0.35;
-        float tone = 0.82 + 0.36 * fract(gtSeed * 13.7);
-        vec3 wood = gtBase * tone * (1.0 - 0.38 * late) * (0.86 + 0.28 * streak + figure) * (1.0 - 0.18 * smoothstep(0.62, 0.9, pores));
-        wood = mix(wood, wood * vec3(1.12, 0.98, 0.88), 0.5 * streak);
+        float streak = gtFbm(vec3(gp.x * 1.1, gp.y * 13.0 + gtSeed * 5.0, gp.z * 13.0));
+        float figure = gtFigure * (gtFbm(vec3(gp.x * 40.0, gp.yz * 6.0)) - 0.5) * 0.3;
+        float board = 0.80 + 0.42 * fract(gtSeed * 13.7);
+        vec3 wood = gtBase * board * (1.0 - 0.3 * late) * (0.72 + 0.62 * streak + figure) * (1.0 - 0.1 * smoothstep(0.6, 0.9, pores));
+        wood *= mix(vec3(1.0), vec3(0.97, 0.96, 1.07), 0.6);
+        wood *= mix(1.0, 0.75, smoothstep(0.6, 0.9, abs(normalize(vGtObjN).x)));
         diffuseColor.rgb *= wood;
       `)
-      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + 0.12 * (pores - 0.5) + 0.08 * late, 0.25, 0.8);`);
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + 0.08 * (pores - 0.5) + 0.05 * late, 0.4, 0.62);`);
   };
   m.customProgramCacheKey = () => 'gt-walnut';
   return m;

@@ -99,7 +99,7 @@ def tree(rng, base, height, leaves: Leaves, wood: Shape, depth=4):
             start = pts[-1] if rng.random() < 0.6 else pts[3]
             grow(start, nd, length * rng.uniform(0.62, 0.78), r1 * 0.66, level - 1)
 
-    trunk = height * 0.27
+    trunk = height * 0.22
     grow(np.asarray(base, dtype=float), _unit(UP + rng.normal(size=3) * 0.05), trunk, height * 0.021, depth)
     for end, d, length, level in tips:
         rad = max(length * (0.75 if level == 0 else 0.55), 550.0)

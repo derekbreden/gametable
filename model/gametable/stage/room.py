@@ -311,7 +311,8 @@ def exterior(rm: Room, detail: float = 1.0):
         for k in range(int(4 * detail)):
             planting.shrub(nrng, sx * nrng.uniform(4300, 5200), n + 900 + 900 * k + nrng.uniform(-150, 150), -60,
                            nrng.uniform(550, 850), leaves, wood)
-    trees = [(-5200, fy + 4200, 9500), (2600, fy + 6500, 12000), (8200, fy + 3000, 8000),
+    trees = [(-4300, n + 6000, 6200), (1500, fy + 1800, 7200), (-2600, fy + 2200, 7800), (5200, fy + 1600, 6800),
+             (-5200, fy + 4200, 9500), (2600, fy + 6500, 12000), (8200, fy + 3000, 8000),
              (-11000, fy + 7000, 11000), (13000, fy + 9000, 10000), (-1500, fy + 14000, 13000),
              (11000, -3000, 10500), (14000, -9000, 12500), (10500, -14000, 9000)]
     for tx, ty, h in trees[: max(3, int(len(trees) * detail))]:

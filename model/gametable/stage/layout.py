@@ -111,7 +111,7 @@ def layout(spec: dict) -> dict:
         "floor_lamp": {"at": [round(-0.5 + 0.26, 3), m(south + 40 + 330)], "shade_z": [1.38, 1.7],
                        "bulb": [round(-0.5 + 0.26, 3), m(south + 40 + 330), 1.522],
                        "note": "`floor_lamp_bulb` (material `bulb`, shadows off) inside a 420 mm linen drum"},
-        "stools": {"x": [-2.03, -1.71], "y": [-1.53, -0.12], "seat_z": 0.64,
+        "stools": {"x": [-2.17, -1.70], "y": [-1.53, -0.11], "seat_z": 0.64,
                    "note": "three counter stools at the island overhang, facing west"},
         "door_cover": {"options": ["sheer", "blinds"], "plane_y": m(north - 95),
                        "rect": {"x": [m(d["center_x"] - d["width"] / 2 - 250 - 40), m(d["center_x"] + d["width"] / 2 + 250 + 40)],

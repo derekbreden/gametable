@@ -116,8 +116,10 @@ def dinner(spec: dict, seat_variant: str | None = None, center_covered: bool = T
         items.append(_item("knife", s, 150.0, vp - 14, turn=0.6))
         items.append(_item("spoon", s, 192.0, vp - 18, turn=-0.8 + 0.3 * s.id))
         vb = seam[s.iy != 0]
-        items.append(_item("wine_glass", s, 176.0, _off_seam(vp + 152, 45.0, vb), liquid="wine_red", level=0.38))
-        items.append(_item("water_glass", s, 62.0, _off_seam(vp + 206, 41.0, vb), liquid="water", level=0.72))
+        for kind, u, v, r, extra in (("wine_glass", 176.0, vp + 152, 45.0, dict(liquid="wine_red", level=0.38)),
+                                     ("water_glass", 62.0, vp + 206, 41.0, dict(liquid="water", level=0.72))):
+            v = _off_seam(v, r, vb)
+            items.append(_side_seams(_item(kind, s, u, v, **extra), s, r, hl, hw))
     if center_covered:
         items.append(dict(kind="centerpiece", seat=None, x=0.0, y=0.0, turn=12.0))
     return items
@@ -128,6 +130,17 @@ def _off_seam(v, r, vb, gap=6.0):
     if abs(v - vb) >= r + gap:
         return v
     return vb + r + gap
+
+
+def _side_seams(item, seat, r, hl, hw, gap=6.0):
+    """Slide a round foot along its seat's edge, away from the center, off a seam that runs
+    toward the seat (the covered center's other two sides)."""
+    x, y = item["x"], item["y"]
+    if seat.iy != 0 and abs(y) < hw and abs(abs(x) - hl) < r + gap:
+        item["x"] = math.copysign(hl + r + gap, x)
+    if seat.ix != 0 and abs(x) < hl and abs(abs(y) - hw) < r + gap:
+        item["y"] = math.copysign(hw + r + gap, y)
+    return item
 
 
 def game(spec: dict, seat_variant: str | None = None) -> list[dict]:

@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { upgrade, screenMaterial, screenFrame } from './materials.js';
 import { buildRoom } from './room.js';
 
@@ -38,6 +37,8 @@ const state = {
   c: num01(params.get('c'), 1),
   s: num01(params.get('s'), 1),
   xray: params.get('xray') === '1',
+  light: params.get('light') === 'day' ? 'day' : 'evening',
+  chairs: params.get('chairs') === '1',
   cam: params.get('cam'),
 };
 
@@ -50,6 +51,8 @@ function writeURL() {
     q.set('view', state.view);
     q.set('c', +state.c.toFixed(2)); q.set('s', +state.s.toFixed(2));
     if (state.xray) q.set('xray', '1');
+    if (state.light !== 'evening') q.set('light', state.light);
+    if (state.chairs) q.set('chairs', '1');
     if (state.view === 'free') q.set('cam', [...camera.position.toArray(), ...controls.target.toArray()].map((v) => v.toFixed(2)).join(','));
     history.replaceState(null, '', '?' + q.toString().replace(/%2C/g, ','));
   }, 250);
@@ -68,12 +71,9 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 
 const scene = new THREE.Scene();
-const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.3;
 
-scene.fog = new THREE.Fog(0x120e0b, 9, 22);
-let room = null;
+const room = buildRoom(scene, renderer, small, () => invalidate());
+room.set(state.light);
 
 // ---------- camera and controls ----------
 const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.02, 60);
@@ -113,7 +113,6 @@ const seated = () => /^(seat|glance)-\d$/.test(state.view);
 let spec = null;
 const specReady = fetch('models/table.json').then((r) => (r.ok ? r.json() : null)).then((j) => {
   if (j && j.seats) spec = j;
-  room = buildRoom(scene, spec || {}, small);
   for (const b of $$('[data-sit]')) b.disabled = !spec;
   invalidate();
 }).catch(() => {});
@@ -265,16 +264,18 @@ function prepare(gltf) {
   root.traverse((o) => {
     if (o.name === 'hidden') hidden = o;
   });
+  const inside = [];
   root.traverse((o) => {
     if (!o.isMesh) return;
     o.castShadow = true;
     o.receiveShadow = true;
     let inHidden = false;
     for (let p = o; p; p = p.parent) if (p === hidden) inHidden = true;
+    o.userData.gtKind = classify(o, inHidden);
     const list = Array.isArray(o.material) ? o.material : [o.material];
     const up = list.map((m) => upgrade(m, o));
     o.material = Array.isArray(o.material) ? up : up[0];
-    if (!inHidden) ghostable.push(o);
+    (inHidden ? inside : ghostable).push(o);
   });
   if (hidden) hidden.visible = false;
   const mixer = new THREE.AnimationMixer(root);
@@ -289,7 +290,7 @@ function prepare(gltf) {
     a.paused = true;
     actions[name] = a;
   }
-  gltf.prepared = { root, mixer, actions, hidden, ghostable };
+  gltf.prepared = { root, mixer, actions, hidden, ghostable, inside };
   gltf.prepared.bounds = measureBounds(gltf.prepared);
   return gltf.prepared;
 }
@@ -318,6 +319,7 @@ function measureBounds(p) {
 }
 
 async function showVariation() {
+  selectPart(null);
   const key = `${state.center}-${state.seat}`;
   const token = ++loadToken;
   if (!current) { status.textContent = 'Setting the table'; status.hidden = false; }
@@ -360,35 +362,172 @@ function applyPose() {
   current.mixer.update(0);
   current.root.updateMatrixWorld(true);
   placeGlow();
+  placeChairs();
   tintGlow(state.game !== 'off');
   invalidate();
 }
 
 // ---------- x-ray ----------
+// The wood turns to a pale ghost, the table's other parts to a faint bronze, and what hides
+// inside shows in two plain tones: steel blue-grey, electronics a quiet green. Tap a part to
+// read its label.
+const XR = {
+  wood: new THREE.MeshStandardMaterial({ color: new THREE.Color(0.55, 0.42, 0.32), roughness: 0.7, transparent: true, opacity: 0.1, depthWrite: false }),
+  part: new THREE.MeshStandardMaterial({ color: new THREE.Color(0.5, 0.36, 0.2), roughness: 0.5, transparent: true, opacity: 0.32, depthWrite: false }),
+  steel: new THREE.MeshStandardMaterial({ color: new THREE.Color(0.36, 0.42, 0.5), roughness: 0.38, metalness: 0.7 }),
+  electronics: new THREE.MeshStandardMaterial({ color: new THREE.Color(0.11, 0.3, 0.24), roughness: 0.55, metalness: 0.1 }),
+  picked: new THREE.MeshStandardMaterial({ color: new THREE.Color(0.9, 0.55, 0.2), emissive: new THREE.Color(0.55, 0.26, 0.06), roughness: 0.4 }),
+};
+const WOOD = /^(walnut|walnut_figured|ebony)$/;
+function classify(o, inHidden) {
+  const m = Array.isArray(o.material) ? o.material[0] : o.material;
+  const name = (m?.name || '').replace(/\.\d+$/, '');
+  if (name === 'steel') return 'steel';
+  if (inHidden) return /steel|bolt|brace|core|ring/.test(o.name) && name !== 'housing_black' ? 'steel' : 'electronics';
+  return WOOD.test(name) ? 'wood' : 'part';
+}
 const ghostCache = new WeakMap();
+function xrayMaterial(o) {
+  if (o.userData.gtPicked) return XR.picked;
+  return XR[o.userData.gtKind] || XR.part;
+}
 function applyXray() {
   if (!current) return;
   if (current.hidden) current.hidden.visible = state.xray;
-  for (const o of current.ghostable) {
+  if (!state.xray) selectPart(null);
+  for (const o of current.ghostable.concat(current.inside)) {
     if (state.xray) {
       if (!ghostCache.has(o)) ghostCache.set(o, o.material);
-      const orig = ghostCache.get(o);
-      const ghost = (Array.isArray(orig) ? orig : [orig]).map((m) => new THREE.MeshStandardMaterial({
-        color: (m.userData.uniforms?.gtBase?.value || m.color || new THREE.Color(0.16, 0.085, 0.045)).clone().multiplyScalar(1.5),
-        roughness: 0.6, transparent: true, opacity: 0.18, depthWrite: false,
-      }));
-      o.material = Array.isArray(orig) ? ghost : ghost[0];
-      o.castShadow = false;
+      o.material = xrayMaterial(o);
+      o.castShadow = o.userData.gtKind === 'steel' || o.userData.gtKind === 'electronics';
     } else if (ghostCache.has(o)) {
-      const orig = ghostCache.get(o);
-      const prevs = Array.isArray(o.material) ? o.material : [o.material];
-      prevs.forEach((m) => { if (m !== orig) m.dispose(); });
-      o.material = orig;
+      o.material = ghostCache.get(o);
       o.castShadow = !/^screen_/.test(o.name);
       ghostCache.delete(o);
     }
   }
   tintGlow(state.game !== 'off');
+  invalidate();
+}
+
+let picked = null; // the labelled node
+const partLabel = $('#part-label');
+function labelled(o) {
+  for (let p = o; p && p !== current?.root; p = p.parent) if (p.userData?.gt_label) return p;
+  return null;
+}
+function selectPart(node) {
+  if (picked) picked.traverse((o) => { if (o.isMesh) { o.userData.gtPicked = false; if (state.xray && ghostCache.has(o)) o.material = xrayMaterial(o); } });
+  picked = node;
+  if (node) node.traverse((o) => { if (o.isMesh) { o.userData.gtPicked = true; if (ghostCache.has(o)) o.material = XR.picked; } });
+  partLabel.textContent = node ? node.userData.gt_label : '';
+  partLabel.hidden = !node;
+  invalidate();
+}
+const ray = new THREE.Raycaster();
+function shown(o) { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; }
+function pickAt(x, y) {
+  if (!current) return;
+  const r = canvas.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), camera);
+  const hits = ray.intersectObject(current.root, true).filter((h) => h.object.isMesh && shown(h.object));
+  const hit = hits.find((h) => h.object.userData.gtKind !== 'wood' && labelled(h.object)) || hits.find((h) => labelled(h.object));
+  const node = hit ? labelled(hit.object) : null;
+  selectPart(node && node === picked ? null : node);
+}
+{
+  let down = null;
+  canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+  canvas.addEventListener('pointerup', (e) => {
+    if (!down || !state.xray) { down = null; return; }
+    if (Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6 && performance.now() - down.t < 500) pickAt(e.clientX, e.clientY);
+    down = null;
+  });
+}
+
+// ---------- chairs ----------
+// web/models/chair.glb is one chair at the origin facing +Y in Blender; web/models/stage.json
+// gives each seat's chair "tucked" (dinner) and "seated" (game). The chairs follow the
+// dinner-to-game control. Without stage.json the places come from spec.chairs.
+const chairs = { available: false, group: null, places: null, loading: null };
+const chairsReady = Promise.all([
+  fetch('models/chair.glb', { method: 'HEAD' }).then((r) => r.ok).catch(() => false),
+  fetch('models/stage.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+]).then(([glb, stage]) => {
+  chairs.available = glb;
+  chairs.stage = stage;
+  $('#chairs').hidden = !glb;
+  if (glb && state.chairs) showChairs();
+});
+
+function toPlace(p) {
+  if (!p) return null;
+  let pos = p.position || p.at || p.location || p.translation;
+  let rot = p.turn ?? p.rotation ?? p.yaw ?? p.rotation_z ?? p.rotation_deg ?? p.angle ?? 0;
+  if (!Array.isArray(pos)) return null;
+  pos = pos.map(Number);
+  const mm = pos.some((v) => Math.abs(v) > 20);
+  const k = mm ? 0.001 : 1;
+  const yUp = chairs.stage?.up === 'y';
+  const v = pos.length === 2 ? new THREE.Vector3(pos[0] * k, 0, -pos[1] * k)
+    : yUp ? new THREE.Vector3(pos[0] * k, pos[1] * k, pos[2] * k) : new THREE.Vector3(pos[0] * k, pos[2] * k, -pos[1] * k);
+  if (Array.isArray(rot)) rot = yUp ? rot[1] : rot[2];
+  rot = Number(rot) || 0;
+  if (Math.abs(rot) > Math.PI * 2 + 0.01 || p.rotation_deg != null || /deg/i.test(String(chairs.stage?.angles || ''))) rot = THREE.MathUtils.degToRad(rot);
+  return { pos: v, yaw: rot };
+}
+function chairPlaces() {
+  const st = chairs.stage;
+  const list = Array.isArray(st) ? st : st && (st.chairs || st.seats || st.places);
+  if (Array.isArray(list) && list.length) {
+    const out = list.map((c) => ({ tucked: toPlace(c.tucked_as_rendered || c.tucked), seated: toPlace(c.seated_as_rendered || c.seated) }));
+    if (out.every((c) => c.tucked && c.seated)) return out;
+  }
+  if (!spec) return null;
+  const C = spec.chairs || { tucked_center_outside_edge: 135, seated_center_outside_edge: 330 };
+  return spec.seats.positions.map((s) => {
+    const at = (d) => new THREE.Vector3((s.at[0] - s.in[0] * d) / 1000, 0, -(s.at[1] - s.in[1] * d) / 1000);
+    const yaw = Math.atan2(-s.in[0], s.in[1]);
+    return { tucked: { pos: at(C.tucked_center_outside_edge), yaw }, seated: { pos: at(C.seated_center_outside_edge), yaw } };
+  });
+}
+async function showChairs() {
+  if (!chairs.available) return;
+  if (!chairs.group) {
+    chairs.loading ||= loader.loadAsync('models/chair.glb');
+    let gltf;
+    try { gltf = await chairs.loading; } catch (e) { console.warn('chair:', e); chairs.loading = null; return; }
+    await specReady;
+    chairs.places = chairPlaces();
+    if (!chairs.places) return;
+    gltf.scene.traverse((o) => {
+      if (!o.isMesh) return;
+      o.castShadow = o.receiveShadow = true;
+      const list = Array.isArray(o.material) ? o.material : [o.material];
+      const up = list.map((m) => upgrade(m, o));
+      o.material = Array.isArray(o.material) ? up : up[0];
+    });
+    chairs.group = new THREE.Group();
+    chairs.group.name = 'chairs';
+    chairs.places.forEach((_, i) => {
+      const c = i === 0 ? gltf.scene : gltf.scene.clone(true);
+      const holder = new THREE.Group();
+      holder.add(c);
+      chairs.group.add(holder);
+    });
+    scene.add(chairs.group);
+  }
+  chairs.group.visible = state.chairs;
+  placeChairs();
+}
+function placeChairs() {
+  if (!chairs.group || !chairs.places) return;
+  const t = smooth(state.c);
+  chairs.group.children.forEach((h, i) => {
+    const p = chairs.places[i];
+    h.position.lerpVectors(p.tucked.pos, p.seated.pos, t);
+    h.rotation.y = THREE.MathUtils.lerp(p.tucked.yaw, p.seated.yaw, t);
+  });
   invalidate();
 }
 
@@ -406,6 +545,9 @@ function measureFree() {
   const r = dock.getBoundingClientRect();
   if (r.width > W * 0.6 && r.top > H * 0.35) { free.h = r.top; free.y = (H - r.top) / 2; }
   else if (r.left > W * 0.4 && r.height > H * 0.5) { free.w = r.left; free.x = (W - r.left) / 2; }
+  const rootStyle = document.documentElement.style;
+  rootStyle.setProperty('--label-bottom', `${H - free.h + 10}px`);
+  rootStyle.setProperty('--label-left', `${free.w / 2}px`);
 }
 function applyOffset() {
   if (free.x || free.y) camera.setViewOffset(innerWidth, innerHeight, free.x, free.y, innerWidth, innerHeight);
@@ -603,6 +745,8 @@ function syncUI() {
   glance.disabled = !m;
   glance.setAttribute('aria-pressed', !!m && m[1] === 'glance');
   $('#xray').setAttribute('aria-pressed', state.xray);
+  for (const b of $$('[data-light]')) b.setAttribute('aria-pressed', b.dataset.light === state.light);
+  $('#chairs').setAttribute('aria-pressed', state.chairs);
   $('#cap-center').textContent = CENTERS[state.center].name;
   $('#cap-center-say').textContent = CENTERS[state.center].say;
   $('#cap-seat').textContent = SEATS[state.seat].name;
@@ -637,6 +781,12 @@ $('#glance').addEventListener('click', () => {
   if (m) setView(`${m[1] === 'glance' ? 'seat' : 'glance'}-${m[2]}`);
 });
 $('#xray').addEventListener('click', () => { state.xray = !state.xray; applyXray(); syncUI(); writeURL(); });
+for (const b of $$('[data-light]')) b.addEventListener('click', () => { state.light = b.dataset.light; room.set(state.light); syncUI(); writeURL(); });
+$('#chairs').addEventListener('click', () => {
+  state.chairs = !state.chairs;
+  if (chairs.group) { chairs.group.visible = state.chairs; invalidate(); } else if (state.chairs) showChairs();
+  syncUI(); writeURL();
+});
 $('#dock-toggle').addEventListener('click', () => {
   const dock = $('#dock');
   const collapsed = dock.classList.toggle('collapsed');
@@ -731,6 +881,7 @@ function resize() {
   invalidate();
 }
 addEventListener('resize', resize);
+new ResizeObserver(() => { const f = { ...free }; measureFree(); if (f.w !== free.w || f.h !== free.h) resize(); }).observe($('#dock'));
 
 let lastScreens = 0, lastFrame = 0;
 function frame(now) {
@@ -739,7 +890,6 @@ function frame(now) {
   lastFrame = now;
   const a = stepTween(now);
   if (stepPrivacy(dt)) invalidate();
-  if (room && room.update(camera)) invalidate();
   const b = stepAnims(now);
   const c = !a && controls.update();
   if (state.game !== 'off' && !reduced.matches && screens.length && now - lastScreens > (small ? 200 : 120) && !document.hidden) {
@@ -775,3 +925,4 @@ function start() {
 }
 start();
 reduced.addEventListener?.('change', () => invalidate());
+if (params.has('debug')) window.__gt = { state, setView, scene, camera, controls, THREE, room, renderer, get current() { return current; }, screens, pickAt, chairs };

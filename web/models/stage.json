@@ -1,0 +1,223 @@
+{
+ "frame": "table frame: origin on the floor under the table's center, +X along the length, +Y across, +Z up; metres. `turn` is radians about +Z (counter-clockwise from above); at 0 the chair faces +Y. In the Y-up glTF scene a point (x, y, z) here is (x, z, -y) and the turn is the same angle about +Y.",
+ "chair_model": "models/chair.glb: origin on the floor under the seat's center, front toward +Y (toward the table), seat height 0.457, back height 1.016",
+ "seats": [
+  {
+   "id": 0,
+   "name": "south-west",
+   "tucked": {
+    "position": [
+     -0.46,
+     -0.821,
+     0.0
+    ],
+    "turn": 0.0
+   },
+   "tucked_as_rendered": {
+    "position": [
+     -0.4711,
+     -0.8341,
+     0.0
+    ],
+    "turn": 0.03009
+   },
+   "seated": {
+    "position": [
+     -0.46,
+     -1.016,
+     0.0
+    ],
+    "turn": 0.0
+   },
+   "seated_as_rendered": {
+    "position": [
+     -0.4878,
+     -1.0483,
+     0.0
+    ],
+    "turn": 0.11701
+   }
+  },
+  {
+   "id": 1,
+   "name": "south-east",
+   "tucked": {
+    "position": [
+     0.46,
+     -0.821,
+     0.0
+    ],
+    "turn": 0.0
+   },
+   "tucked_as_rendered": {
+    "position": [
+     0.4595,
+     -0.819,
+     0.0
+    ],
+    "turn": 0.00131
+   },
+   "seated": {
+    "position": [
+     0.46,
+     -1.016,
+     0.0
+    ],
+    "turn": 0.0
+   },
+   "seated_as_rendered": {
+    "position": [
+     0.4589,
+     -1.0031,
+     0.0
+    ],
+    "turn": 0.00511
+   }
+  },
+  {
+   "id": 2,
+   "name": "east",
+   "tucked": {
+    "position": [
+     1.1,
+     0.0,
+     0.0
+    ],
+    "turn": 1.5708
+   },
+   "tucked_as_rendered": {
+    "position": [
+     1.0975,
+     -0.0093,
+     0.0
+    ],
+    "turn": 1.57242
+   },
+   "seated": {
+    "position": [
+     1.295,
+     0.0,
+     0.0
+    ],
+    "turn": 1.5708
+   },
+   "seated_as_rendered": {
+    "position": [
+     1.2806,
+     -0.0232,
+     0.0
+    ],
+    "turn": 1.57711
+   }
+  },
+  {
+   "id": 3,
+   "name": "north-east",
+   "tucked": {
+    "position": [
+     0.46,
+     0.821,
+     0.0
+    ],
+    "turn": -3.14159
+   },
+   "tucked_as_rendered": {
+    "position": [
+     0.4486,
+     0.8253,
+     0.0
+    ],
+    "turn": -3.15778
+   },
+   "seated": {
+    "position": [
+     0.46,
+     1.016,
+     0.0
+    ],
+    "turn": -3.14159
+   },
+   "seated_as_rendered": {
+    "position": [
+     0.4316,
+     1.022,
+     0.0
+    ],
+    "turn": -3.20453
+   }
+  },
+  {
+   "id": 4,
+   "name": "north-west",
+   "tucked": {
+    "position": [
+     -0.46,
+     0.821,
+     0.0
+    ],
+    "turn": -3.14159
+   },
+   "tucked_as_rendered": {
+    "position": [
+     -0.4642,
+     0.8233,
+     0.0
+    ],
+    "turn": -3.12874
+   },
+   "seated": {
+    "position": [
+     -0.46,
+     1.016,
+     0.0
+    ],
+    "turn": -3.14159
+   },
+   "seated_as_rendered": {
+    "position": [
+     -0.4705,
+     1.0159,
+     0.0
+    ],
+    "turn": -3.09162
+   }
+  },
+  {
+   "id": 5,
+   "name": "west",
+   "tucked": {
+    "position": [
+     -1.1,
+     0.0,
+     0.0
+    ],
+    "turn": -1.5708
+   },
+   "tucked_as_rendered": {
+    "position": [
+     -1.1064,
+     -0.0097,
+     0.0
+    ],
+    "turn": -1.58953
+   },
+   "seated": {
+    "position": [
+     -1.295,
+     0.0,
+     0.0
+    ],
+    "turn": -1.5708
+   },
+   "seated_as_rendered": {
+    "position": [
+     -1.3073,
+     -0.0242,
+     0.0
+    ],
+    "turn": -1.64364
+   }
+  }
+ ],
+ "chair_triangles": 8796
+}

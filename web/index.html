@@ -25,7 +25,12 @@
   <p class="line"><span class="name" id="cap-seat">Fold</span><span class="say" id="cap-seat-say"></span></p>
 </header>
 
-<button class="pictures" id="pictures-open" type="button" hidden>Pictures</button>
+<div class="settings" aria-label="Room">
+  <span class="light" role="group" aria-label="Light"><button type="button" data-light="evening">Evening</button><button type="button" data-light="day">Day</button></span>
+  <button type="button" id="chairs" aria-pressed="false" hidden>Chairs</button>
+  <button class="pictures" id="pictures-open" type="button" hidden>Pictures</button>
+</div>
+<p class="part-label" id="part-label" role="status" hidden></p>
 <div class="status" id="status" role="status" hidden></div>
 
 <nav class="dock" id="dock" aria-label="Explore the table">

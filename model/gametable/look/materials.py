@@ -140,6 +140,10 @@ def walnut_tree(t: Tree, figured: bool = False, palette=None, stain: float = 1.0
     rough = t.mad(ringline, -0.06, rough)
     rough = t.mad(pores, 0.3, rough)
     rough = t.mad(endgrain, 0.2, rough)
+    # An oiled surface is open-pored and slightly uneven: at grazing angles its reflection
+    # spreads out rather than turning to a mirror of the window.
+    facing = t.node("ShaderNodeLayerWeight", {"Blend": 0.5}).outputs["Facing"]
+    rough = t.mad(t.math("POWER", facing, 2.0), 0.3, rough)
 
     height = t.add(t.mul(pores, -1.0), t.mul(ringline, 0.12))
     height = t.mad(fibres, 0.25, height)
@@ -175,14 +179,14 @@ def build_ebony(m):
     t.output(bsdf.outputs[0])
 
 
-def _wear(t: Tree, radius=0.0012, gain=22.0):
+def _wear(t: Tree, radius=0.0015, gain=30.0):
     """1 on worn convex edges, 0 on flat faces."""
     bevel = t.node("ShaderNodeBevel", {"Radius": radius}, samples=8)
     geo = t.nodes.new("ShaderNodeNewGeometry")
     d = t.vmath("DOT_PRODUCT", bevel.outputs[0], geo.outputs["Normal"])
     edge = t.math("MINIMUM", t.math("MAXIMUM", t.mul(t.sub(1.0, d), gain), 0.0), 1.0)
     mottle = t.noise(t.coords("Object"), scale=260.0, detail=3.0)
-    return t.mul(edge, t.smooth(0.5, 0.72, mottle))
+    return t.mul(edge, t.smooth(0.42, 0.68, mottle))
 
 
 def build_bronze(m, worn: bool = True, darker: float = 1.0):
@@ -261,7 +265,9 @@ def build_espresso(m, coat=0.2):
     drift = t.noise(t.vmath("MULTIPLY", p, (0.5, 4.0, 4.0)), scale=1.0, detail=2.0)
     base = t.ramp(t.mad(streak, 0.5, t.mul(drift, 0.5)),
                   [(0.25, (0.0125, 0.0080, 0.0060)), (0.75, (0.0175, 0.0110, 0.0080))])
-    bsdf = t.principled(Base_Color=base, Roughness=t.mad(streak, 0.08, 0.4), Coat_Weight=coat,
+    facing = t.node("ShaderNodeLayerWeight", {"Blend": 0.5}).outputs["Facing"]
+    rough = t.mad(t.math("POWER", facing, 2.0), 0.35, t.mad(streak, 0.08, 0.5))
+    bsdf = t.principled(Base_Color=base, Roughness=rough, Coat_Weight=coat, Specular_IOR_Level=0.15,
                         Coat_Roughness=0.3, Normal=t.bump(streak, strength=0.05, distance=0.0003))
     t.output(bsdf.outputs[0])
 
@@ -278,7 +284,7 @@ def build_plain(m, color, roughness=0.5, metallic=0.0, coat=0.0, bump=0.0, bump_
 
 
 def build_chair_wood(m):
-    build_espresso(m, coat=0.15)
+    build_espresso(m, coat=0.0)
 
 
 def build_chair_fabric(m):
@@ -290,7 +296,7 @@ def build_chair_fabric(m):
     weave = t.mul(t.add(warp, weft), 0.5)
     slub = t.noise(t.vmath("MULTIPLY", p, (300.0, 25.0, 300.0)), scale=1.0, detail=2.0)
     base = t.ramp(t.mad(weave, 0.6, t.mul(slub, 0.4)),
-                  [(0.25, (0.36, 0.30, 0.22)), (0.75, (0.46, 0.39, 0.30))])
+                  [(0.25, (0.30, 0.25, 0.185)), (0.75, (0.38, 0.32, 0.245))])
     bsdf = t.principled(Base_Color=base, Roughness=0.92, Sheen_Weight=0.5, Sheen_Roughness=0.5,
                         Specular_IOR_Level=0.3, Normal=t.bump(weave, strength=0.25, distance=0.0004))
     t.output(bsdf.outputs[0])
