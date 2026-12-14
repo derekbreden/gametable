@@ -78,10 +78,10 @@ def build_fold(ctx: Ctx, seat: Seat):
     y1 = (rest - h_face * math.sin(open_a)) / math.cos(open_a)
     b_s = -(y1 + wa)                              # how far below the top surface the stop face meets the lid face
     a_s = b_s / math.tan(slope)
-    n = Vector((math.sin(slope), math.cos(slope)))
+    nrm = Vector((math.sin(slope), math.cos(slope)))
     thick = 2.0
-    b_w = (thick + n.x * a_s) / n.y
-    a_w = a_s + thick / n.x
+    b_w = (thick + nrm.x * a_s) / nrm.y
+    a_w = a_s + thick / nrm.x
     A, B, C, D = (v1 - a_s, 0), (v1, -b_s), (v1, -b_w), (v1 - a_w, 0)
     dvec = (Vector(C) - Vector(D)).normalized()
     wedge = _uv_prism([tuple(Vector(D) - dvec * 4), tuple(Vector(C) + dvec * 4), (v1 + 6, 6)], -lu / 2 - 5, lu / 2 + 5)

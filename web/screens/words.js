@@ -103,7 +103,7 @@ const DRAFT_SCORE = scoreWord([DRAFT.word, DRAFT.col, DRAFT.row, DRAFT.dir], (c,
 const LAST_SCORE = scoreWord(LAST, () => true);
 
 // Board geometry in center mm.
-const CELL = 37;
+const CELL = 36;
 const GX = (-COLS * CELL) / 2, GY = (-ROWS * CELL) / 2;
 
 function bonusMark(ctx, kind, x, y, s) {

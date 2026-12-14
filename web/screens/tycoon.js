@@ -68,7 +68,7 @@ const DICE = [4, 3];
 const OFFER = { from: 3, to: 5, space: 16, cash: 240 };
 
 // Board geometry, mm on the center screen.
-const B = { x: 520, y: 250, corner: 92 };
+const B = { x: 510, y: 244, corner: 90 };
 const LONG = (2 * B.x - 2 * B.corner) / 11;
 const SHORT = (2 * B.y - 2 * B.corner) / 5;
 

@@ -1,0 +1,448 @@
+{
+  "name": "gametable",
+  "units": "mm",
+  "frame": "Origin on the floor under the table's center. +X runs along the table's length, +Y across its width, +Z up.",
+  "table": {
+    "length": 1930,
+    "width": 1372,
+    "height": 762,
+    "top": {
+      "thickness": 57,
+      "plan_corner_radius": 38,
+      "top_edge_roundover": 4,
+      "stile_width": 330,
+      "stile_boards": 2,
+      "end_rail_length": 344,
+      "end_rail_boards": 2,
+      "opening": {
+        "length": 1242,
+        "width": 712
+      },
+      "trim": {
+        "width": 5,
+        "material": "bronze"
+      },
+      "bottom_edge_chamfer": 10,
+      "fixing": "Each top member is screwed tight to the steel ring along the opening only and floats everywhere else, so the seasons move its outer edge (about 2 mm either way) and never the opening.",
+      "end_rail_setback": 3,
+      "end_rail_note": "An end rail's outer face sits 3 mm inside the stiles' ends, a shadow line that hides the rail's seasonal movement."
+    },
+    "legs": {
+      "section_top": 130,
+      "section_floor": 98,
+      "taper": "the two inner faces only, starting 110 below the top's underside",
+      "inset_from_top_edge": 14,
+      "sabot_height": 62,
+      "floor_gap": 6,
+      "edge_roundover": 5,
+      "steel_core": {
+        "section": [
+          60,
+          60,
+          5
+        ],
+        "offset_from_outer_faces": 40,
+        "length": 439,
+        "note": "Set toward the leg's outer corner so the aprons' tenons pass beside it; it stops where the taper leaves no room."
+      },
+      "apron_tenons": {
+        "note": "Each apron's tenon passes through the leg beside the steel core and stands 1 mm proud of the leg's outer face as wedged end grain. The two tenons in a leg are stacked, each 26 tall with a 6 mm shoulder above and below.",
+        "size": [
+          12,
+          26
+        ],
+        "from_adjacent_face": 26,
+        "wedges": 2,
+        "wedge_width": 3,
+        "wedge_material": "ebony",
+        "proud": 1
+      }
+    },
+    "apron": {
+      "height": 64,
+      "thickness": 32,
+      "setback_from_leg_face": 10,
+      "note": "64 deep leaves 641 mm under it: 184 mm above the chair's seat, past the usual 7-inch rule."
+    },
+    "steel_frame": {
+      "tube": [
+        40,
+        64
+      ],
+      "wall": 4,
+      "ring_inner": [
+        1254,
+        734
+      ],
+      "note": "A welded ring under the top around the opening, with an outrigger to a steel core in each leg. Hidden in every normal view.",
+      "corner": "Two tubes and an 8 mm gusset from the ring to each leg's core; the core bolts through a flange with four M10 and floats in its bore in the leg."
+    }
+  },
+  "center": {
+    "display": {
+      "diagonal_in": 55,
+      "kind": "OLED",
+      "pixels": [
+        3840,
+        2160
+      ],
+      "active": [
+        1209.6,
+        680.4
+      ]
+    },
+    "glass": {
+      "size": [
+        1236,
+        706
+      ],
+      "thickness": 8,
+      "frit_border": 13,
+      "clearance_to_wood": 3,
+      "kind": "display-grade anti-glare low-iron glass carrying the touch sensor, seated on a steel angle inside the ring, 3 above the panel"
+    },
+    "variants": {
+      "leaf": {
+        "summary": "The screen lies fixed in a shallow well. Three hardwood leaves lift out to uncover it and drop back in to make a dining table.",
+        "well_depth": 25,
+        "leaves": {
+          "count": 3,
+          "size": [
+            412,
+            710,
+            22
+          ],
+          "gap": 1,
+          "grain": "across the table (Y)",
+          "pull": {
+            "kind": "flush bronze ring",
+            "diameter": 34
+          },
+          "construction": "6 mm sawn walnut both faces on a cross-banded core with solid walnut edges, so a leaf does not change size with the seasons"
+        },
+        "ledge": {
+          "width": 10,
+          "thickness": 3,
+          "material": "bronze"
+        },
+        "caddy": {
+          "slots": 3,
+          "slot_pitch": 48,
+          "footprint": [
+            210,
+            760
+          ],
+          "height": 300,
+          "at": [
+            1900,
+            1150
+          ],
+          "note": "A matching walnut stand against the east wall. During a game the three leaves stand in it on their long edges, faces toward the room. It is part of the Leaf variant, built with the table."
+        }
+      },
+      "turn": {
+        "summary": "The whole center is one slab on a lengthwise axle: walnut on one face, the screen on the other. Half a turn changes the table.",
+        "cassette": [
+          1238,
+          706,
+          80
+        ],
+        "axis_z": 722,
+        "reveal_gap": 3,
+        "dining_face": {
+          "panel": 20,
+          "inlay": {
+            "inset": 42,
+            "width": 3,
+            "material": "bronze"
+          },
+          "construction": "6 mm sawn walnut on a honeycomb core"
+        },
+        "latches": {
+          "count": 2,
+          "size": [
+            70,
+            22
+          ],
+          "at_x": 670,
+          "material": "bronze"
+        },
+        "long_edge": {
+          "kind": "arc about the axle",
+          "radius": 355.2
+        },
+        "opening_face": {
+          "kind": "arc about the axle",
+          "radius": 358.2,
+          "note": "The stiles' inner faces are cut to the same centre, so the gap stays 3 mm through the whole turn. At the top surface the opening is the spec's 712 wide."
+        },
+        "damper": "rotary, about 16 N m s/rad; latch pins 250 from the axle. The slab's centre of gravity is 11 mm off the axle on the glass side, so unlatched it comes to rest screen-down.",
+        "open": "A guard under the slab's swept volume is not drawn yet: the turning edge comes down to 367 mm above the floor."
+      }
+    }
+  },
+  "seats": {
+    "note": "Six seats. `at` is the point on the table's edge in front of the seat; `in` is the unit vector from there toward the table's center. Module coordinates: u along the edge to the sitter's right, v inboard from the edge, w up from the top surface.",
+    "positions": [
+      {
+        "id": 0,
+        "name": "south-west",
+        "at": [
+          -460,
+          -686
+        ],
+        "in": [
+          0,
+          1
+        ]
+      },
+      {
+        "id": 1,
+        "name": "south-east",
+        "at": [
+          460,
+          -686
+        ],
+        "in": [
+          0,
+          1
+        ]
+      },
+      {
+        "id": 2,
+        "name": "east",
+        "at": [
+          965,
+          0
+        ],
+        "in": [
+          -1,
+          0
+        ]
+      },
+      {
+        "id": 3,
+        "name": "north-east",
+        "at": [
+          460,
+          686
+        ],
+        "in": [
+          0,
+          -1
+        ]
+      },
+      {
+        "id": 4,
+        "name": "north-west",
+        "at": [
+          -460,
+          686
+        ],
+        "in": [
+          0,
+          -1
+        ]
+      },
+      {
+        "id": 5,
+        "name": "west",
+        "at": [
+          -965,
+          0
+        ],
+        "in": [
+          1,
+          0
+        ]
+      }
+    ],
+    "displays": {
+      "bar": {
+        "diagonal_in": 14.0,
+        "pixels": [
+          3840,
+          1100
+        ],
+        "active": [
+          341.9,
+          97.9
+        ],
+        "glass": [
+          364,
+          116
+        ],
+        "thickness": 9
+      },
+      "slate": {
+        "diagonal_in": 13.3,
+        "pixels": [
+          2560,
+          1440
+        ],
+        "active": [
+          294.4,
+          165.6
+        ],
+        "glass": [
+          310,
+          184
+        ],
+        "thickness": 8
+      }
+    },
+    "privacy": "A micro-louver film on each seat screen goes dark beyond about 30 degrees to either side.",
+    "variants": {
+      "fold": {
+        "summary": "A strip of the tabletop is a hinged lid with the screen on its inner face. It folds back to rest at a low reading angle.",
+        "display": "bar",
+        "lid": [
+          372,
+          124,
+          20
+        ],
+        "near_edge_v": 26,
+        "pocket_depth": 21,
+        "pocket_lining": "leather",
+        "open_angle_deg": 150,
+        "hinge": {
+          "kind": "bronze barrel along the inboard edge",
+          "diameter": 8
+        }
+      },
+      "rise": {
+        "summary": "The screen rises out of a slot on a quiet motor and leans back. Its walnut cap closes the slot flush when it is down.",
+        "display": "bar",
+        "slot": [
+          376,
+          30
+        ],
+        "slot_center_v": 112,
+        "cap_thickness": 12,
+        "travel": 115,
+        "recline_deg": 32,
+        "depth_below_top_surface": 127
+      },
+      "slide": {
+        "summary": "A drawer in the apron carries a larger slate that tilts up as it comes out and lifts out to be held like a hand of cards. The tabletop stays uncut.",
+        "display": "slate",
+        "front": [
+          400,
+          60,
+          20
+        ],
+        "box": [
+          380,
+          230,
+          44
+        ],
+        "travel": 232,
+        "tilt_deg": 16,
+        "lining": "felt",
+        "pull": {
+          "kind": "bronze edge pull",
+          "width": 120
+        },
+        "runners": "over-travel, so the slate clears the table's edge before it tilts"
+      }
+    }
+  },
+  "people": {
+    "eye": {
+      "outside_edge": 200,
+      "z": 1190,
+      "note": "A seated adult's eye: 200 outside the table's edge, 428 above the top."
+    },
+    "child_eye_z": 1060
+  },
+  "chairs": {
+    "count": 6,
+    "seat_height": 457,
+    "seat": [
+      460,
+      430
+    ],
+    "back_height": 1016,
+    "look": "Espresso ladder-back with a light beige upholstered seat, as in the dining room this table is drawn for.",
+    "tucked_center_outside_edge": 135,
+    "seated_center_outside_edge": 330
+  },
+  "room": {
+    "note": "The dining zone the table is drawn for, from the shuffler repository's public site brief. The table stands at its center. X runs east-west, Y north-south.",
+    "zone": [
+      4077,
+      3899
+    ],
+    "north_wall_y": 1950,
+    "east_wall_x": 2038,
+    "west": "a kitchen island in dark espresso cabinetry; its overhang edge is at x = -2038",
+    "south": "open to the living room, which runs on another 5400",
+    "ceiling": {
+      "kind": "vaulted",
+      "height_at_north_wall": 2440,
+      "rises_toward": "south",
+      "pitch_deg": 20
+    },
+    "door": {
+      "wall": "north",
+      "kind": "sliding glass",
+      "center_x": 0,
+      "width": 1830,
+      "height": 2032
+    },
+    "chandelier": {
+      "at": [
+        0,
+        0
+      ],
+      "bottom_z": 1700,
+      "finish": "dark bronze",
+      "max_diameter": 640,
+      "note": "Anything of the fixture more than about 325 mm from the table's center mirrors in the glass for a seated player, so the fixture is no wider than 640."
+    },
+    "floor": "light gray-taupe plank, boards about 180 wide",
+    "walls": "warm gray, white trim"
+  },
+  "games": [
+    {
+      "id": "pitch",
+      "title": "13-Point Pitch",
+      "players": [
+        4,
+        6
+      ],
+      "center": "the trick, trump, the bid and the score",
+      "seat": "your hand"
+    },
+    {
+      "id": "conquest",
+      "title": "Conquest",
+      "players": [
+        2,
+        6
+      ],
+      "center": "the map",
+      "seat": "your cards, reinforcements and orders"
+    },
+    {
+      "id": "tycoon",
+      "title": "Tycoon",
+      "players": [
+        2,
+        6
+      ],
+      "center": "the board",
+      "seat": "your deeds and cash"
+    },
+    {
+      "id": "words",
+      "title": "Crosswords",
+      "players": [
+        2,
+        4
+      ],
+      "center": "the letter grid",
+      "seat": "your rack"
+    }
+  ]
+}

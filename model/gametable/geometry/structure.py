@@ -136,7 +136,9 @@ def apron_tenons(ctx: Ctx, leg, sx, sy):
     d = ctx.d
     at = d.spec["table"]["legs"]["apron_tenons"]
     tw = at["size"][0]
-    th = min(at["size"][1], d.apron_h / 2 - 4)
+    th = at["size"][1]
+    proud = at.get("proud", 0.0)
+    shoulder = max(0.0, (d.apron_h - 2 * th) / 2)
     off = at["from_adjacent_face"]
     ww = at["wedge_width"]
     depth = 22.0
@@ -147,7 +149,7 @@ def apron_tenons(ctx: Ctx, leg, sx, sy):
     cutters = []
     for apron_side, upper in ((("north" if sy > 0 else "south"), True), (("east" if sx > 0 else "west"), False)):
         origin, ax, ay, half = frames[apron_side]
-        zc = (zm + z1) / 2 if upper else (z0 + zm) / 2
+        zc = z1 - shoulder - th / 2 if upper else z0 + shoulder + th / 2
         if apron_side in ("north", "south"):
             along = Vector((sx, 0, 0))
             centre = Vector((sx * (d.hx - d.leg_inset), sy * (d.hy - d.leg_inset - off), zc))
@@ -159,11 +161,11 @@ def apron_tenons(ctx: Ctx, leg, sx, sy):
         def put(mesh):
             # local (a, b, c): a across the tenon, b up, c out of the leg's face (0 at the face)
             return [tuple(centre + side * a + up * b + along * c) for a, b, c in mesh[0]], mesh[1]
-        shape = rbox(tw / 2, th / 2, 0.4, prof_round(-depth, 0, 0, 0.5, 2), 2)
+        shape = rbox(tw / 2, th / 2, 0.4, prof_round(-depth, proud, 0, 0.5, 2), 2)
         tenon = solid(f"tenon_{leg}_{apron_side}", put(shape), ctx.table)
         kerfs = []
         for k, dz in enumerate((-th / 4, th / 4)):
-            kerf = rbox(tw / 2 + 2, ww / 2, 0, [(0, -depth - 1), (0, 1)], 0, cy=dz)
+            kerf = rbox(tw / 2 + 2, ww / 2, 0, [(0, -depth - 1), (0, proud + 1)], 0, cy=dz)
             wedge = solid(f"wedge_{leg}_{apron_side}_{k + 1}", put(shape), ctx.table)
             kit.boolean(wedge, [solid("_wb", put(kerf), ctx.table)], "INTERSECT")
             finish(wedge, "ebony", frame=frame_matrix(tuple(centre + up * dz), tuple(side), tuple(up), tuple(along)),
@@ -243,9 +245,15 @@ def build_hidden(ctx: Ctx):
     z1 = d.z_under - 0.5
     ring = solid("steel_ring", frame_prism(ihx + tw, ihy + tw, ihx, ihy, z1 - th, z1), H)
     finish(ring, "steel", uv=False)
-    cw = d.spec["table"]["legs"]["steel_core"][0]
+    sc = d.spec["table"]["legs"]["steel_core"]
+    cw = sc["section"][0]
     for name, (sx, sy, cx, cy) in d.leg_c.items():
-        core = solid(f"steel_core_{name}", box(cx - cw / 2, cx + cw / 2, cy - cw / 2, cy + cw / 2, 120, z1), H)
+        # the core sits toward the leg's outer corner, its outer faces this far in from the leg's
+        ox0 = sx * (d.hx - d.leg_inset - sc["offset_from_outer_faces"])
+        oy0 = sy * (d.hy - d.leg_inset - sc["offset_from_outer_faces"])
+        cx, cy = ox0 - sx * cw / 2, oy0 - sy * cw / 2
+        core = solid(f"steel_core_{name}", box(cx - cw / 2, cx + cw / 2, cy - cw / 2, cy + cw / 2,
+                                               z1 - sc["length"], z1), H)
         finish(core, "steel", uv=False)
         ox, oy = sx * (ihx + tw), sy * (ihy + tw)           # the ring's outer corner
         a1 = (sx * (ihx - 120), oy, z1 - 40)

@@ -19,6 +19,21 @@ may hide from them, so it is for the others to read, and it never holds a contro
 faces the nearest edge. Counts, dice, pips and suits are chosen to read from any side, and a 6
 or 9 that stands alone carries a bar beneath it.
 
+**Sizes.** Seated eyes see the center 52° to 77° off straight-on
+([ergonomics, section 5](ergonomics.md)), so what everyone must read is drawn large: plate
+scores and cash about 25 mm tall and at least 20 mm in from the edge, player names 19 mm, army
+counts 16 mm, letters on tiles about 16 mm, the trump 66 mm with the bid inside it, card indices
+15 mm, dice 26 to 34 mm, the latest Tycoon event 22 mm. Names only the nearest players need (a
+region, a street) stay small. Nothing but a seat's own plate sits in the 70 mm strip in front of
+it, and each board stays about 75 mm or more from the long edges.
+
+**Life.** Every screen takes a time `t` in seconds; `t = 0` is the still shown here, and each
+game loops calmly from it: in Pitch the trick plays out (Dot's ace eases in and takes it, then
+the trick replays from Ben's lead) and the turn marker moves with it; in Conquest the dice
+tumble every ten seconds and the two counts change; in Tycoon Ben's token walks its seven
+spaces again; in Crosswords the turn passes round the four players and the tiles turn, one after
+another, to face whoever's turn it is. (No new words are played in that loop.)
+
 ## 13-Point Pitch
 
 ![Pitch, center screen](../screens/png/pitch/center.png)
@@ -38,7 +53,8 @@ Each team's tricks this hand lie at an end.
 **On your seat:** your hand, fanned so every corner index shows. Cards you may play are raised
 and lit; the rest are dimmed; the card under your thumb grows. Tap a lit card (or slide it up)
 to play it, and it eases into your place in the center. The slate also shows the trick as you
-see it from your chair.
+see it from your chair and, beside your hand, the last trick and who took it, the thirteen
+points with the ones taken so far filled in your team's colours, and your partner.
 
 **Rules (the defaults shown).** 54 cards: a standard deck and two jokers, marked high and low.
 Nine cards each; one round of bids from the dealer's left, 5 to 13, or shoot the moon. The high
@@ -83,7 +99,9 @@ armies. Holding a whole land adds its bonus.
 **Seats:** two to six, any seats.
 
 **On the center:** a ring of 36 spaces in an invented harbor town, each side reading from its
-own edge: eight colour groups of lots, two ferries, two tram stops, the Ice House and the
+own edge, each with a small engraved scene in brass (a terrace for the lanes, a crane for the
+wharves, an observatory for the heights, a ferry, a tram, an ice house, a windmill, and a scene
+for each corner): eight colour groups of lots, two ferries, two tram stops, the Ice House and the
 Windmill, Ledger cards, two tolls, and four corners (Harbor Gate, Customs House, Night Market,
 Patrol Boat). Houses stand on the colour bands; each token waits beside its space on a thread of
 its colour. Inside the ring: the dice, the Ledger deck and the bank, and the latest event written
@@ -113,6 +131,10 @@ whoever's turn it is. At each end, the tile bag and a key to the bonus squares.
 with your tiles as a preview, the score, and Play or Recall. When you play, the tiles appear in
 the center.
 
+**Every word on the board is real.** `node screens/check-words.mjs` reads the same grid the
+board is drawn from, lists every run of two or more tiles across and down (with and without
+the word being placed), and checks each against `/usr/share/dict/words`.
+
 **Letter values:** A E I N O R S T 1; D L U 2; C G H M P 3; B F W Y 4; K V 5; J X 7; Q Z 9.
 
 ## Idle
@@ -129,6 +151,7 @@ a button to join.
 python3 screens/export.py            # all 4 games and idle: screens/png/<game>/center.png,
                                      # bar-<seat>.png, slate-<seat>.png
 python3 screens/export.py pitch      # one game
+python3 screens/export.py --sheets DIR --t 5   # review frames at t = 5 s, into DIR only
 ```
 
 It serves the repository on a local port, opens [`screens/export.html`](../screens/export.html)

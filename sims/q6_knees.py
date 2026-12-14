@@ -199,7 +199,7 @@ def figure(data):
     worst = min(turn_clearances(body(p), True) for p in PEOPLE)
     g.text((x0, y0 + 50 + 24 * 6 + 16), "Turn circle to the nearest knee or toe: %.0f mm" % worst, 13.5)
     g.legend(x0, 500, [("box", S.INK, "95th-percentile man (dot: top of the knee)"), ("box", S.BLUE, "median woman"),
-                       ("box", S.RED, "Slide drawer out (chair 200 back)"), ("dash", S.AMBER, "Rise lift: base plate and motor"),
+                       ("box", S.RED, "Slide drawer, out"), ("dash", S.AMBER, "Rise lift: base plate and motor"),
                        ("dash", S.PURPLE, "Turn slab's swept circle, r %.1f" % slab_radius())])
     S.scale_bar(g, view, 40, H - 30, 200)
     g.save("knees-section.svg")

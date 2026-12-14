@@ -147,7 +147,9 @@ def figure(sides, caddy_face):
     stat = lambda v: S.GREEN if v >= A.EDGE_WALK_PAST else S.AMBER if v >= A.EDGE_EDGE_PAST else S.RED
     dim((300, gt.W2), (300, zy), "%.0f" % sides["north wall"], stat(sides["north wall"]), (30, 0))
     dim((gt.L2, -600), (zx, -600), "%.0f" % sides["east wall"], stat(sides["east wall"]), (0, -8))
-    dim((gt.L2, 600), (caddy_face, 600), "%.0f" % (caddy_face - gt.L2), stat(caddy_face - gt.L2), (0, -8))
+    c_end = gt.LEAF["caddy"]["at"][1] - gt.LEAF["caddy"]["footprint"][1] / 2
+    corner = math.hypot(caddy_face - gt.L2, c_end - gt.W2)
+    dim((gt.L2, gt.W2), (caddy_face, c_end), "%.0f" % corner, stat(corner), (0, 22))
     dim((-gt.L2, -600), (-2038, -600), "%.0f" % sides["west island"], stat(sides["west island"]), (0, -8))
     dim((-460, -gt.W2 - 60), (460, -gt.W2 - 60), "920 between places", S.INK, (0, 18))
     g.legend(40, H - 70, [("line", S.GREEN, "610 mm place at the edge (NKBA)"), ("box", "#5b3a26", "leg, 130 mm square at the top")])

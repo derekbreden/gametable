@@ -238,6 +238,9 @@ def build_glass(m, roughness=0.11, tint=(0.985, 0.99, 0.987)):
     fres = t.node("ShaderNodeFresnel", {"IOR": 1.52})
     # The far face adds a little to the near face's reflection.
     f = t.math("MINIMUM", t.mul(fres.outputs[0], 1.15), 1.0)
+    # Rays leaving through the far face are not bent here, so only the near face reflects.
+    geo = t.nodes.new("ShaderNodeNewGeometry")
+    f = t.mul(f, t.sub(1.0, geo.outputs["Backfacing"]))
     shader = t.mix_shader(f, clear.outputs[0], gloss.outputs[0])
     t.output(shader)
 
