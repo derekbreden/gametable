@@ -89,7 +89,7 @@ def finish(png_path: str, jpg_path: str | None, vignette=0.18, bloom=0.035) -> N
         k = 4
         hs, ws = h // k, w // k
         small = rgb[: hs * k, : ws * k].reshape(hs, k, ws, k, 3).mean((1, 3))
-        bright = np.clip(small - 0.82, 0.0, None) / 0.18
+        bright = np.clip(small - 0.9, 0.0, None) / 0.1
         glow = bright
         for radius in (2, 6, 14):
             g = glow

@@ -297,32 +297,34 @@ def exterior(rm: Room, detail: float = 1.0):
         rails.add(box(-16000, 16000, fy + 19, fy + 57, z, z + 89))
     make("fence_rails", rails, "exterior_fence", bevel=1.5, segments=1)
 
-    # shrubs at the fence, trees beyond it
-    shrubs = Shape()
-    for k in range(int(30 * detail)):
-        sx = rng.uniform(-7200, 7200)
-        sy = fy - rng.uniform(350, 950)
-        s = rng.uniform(550, 1000)
-        for b in range(int(14 * detail) + 1):
-            u = rng.uniform(-1, 1)
-            r = s * rng.uniform(0.22, 0.36)
-            shrubs.add(mesh.sphere(sx + u * s * 0.7, sy + rng.uniform(-250, 250),
-                                   s * (0.35 + 0.55 * (1 - u * u)) * rng.uniform(0.6, 1.0),
-                                   r, r * rng.uniform(0.8, 1.1), r * rng.uniform(0.75, 1.0),
-                                   subdiv=2, jitter=0.18, rng=rng))
-    make("shrubs", shrubs, "exterior_foliage", bevel=0)
-    trunks, crowns = Shape(), Shape()
-    for tx, ty, h in ((-5200, fy + 4200, 9500), (2600, fy + 6500, 12000), (8200, fy + 3000, 8000),
-                      (-11000, fy + 7000, 11000), (13000, fy + 9000, 10000), (-1500, fy + 14000, 13000),
-                      (11000, -3000, 10500), (14000, -9000, 12500), (10500, -14000, 9000)):
-        trunks.add(mesh.lathe([(0, -60), (260, -60), (170, h * 0.5), (110, h * 0.75), (0, h * 0.75)], segs=12),
-                   matrix=_tr(tx, ty))
-        for b in range(int(9 * detail)):
-            r = h * rng.uniform(0.16, 0.24)
-            crowns.add(mesh.sphere(tx + rng.uniform(-1, 1) * h * 0.22, ty + rng.uniform(-1, 1) * h * 0.18,
-                                   h * rng.uniform(0.55, 0.85), r, r * 0.9, r * 0.8, subdiv=2, jitter=0.1, rng=rng))
-    make("tree_trunks", trunks, "exterior_bark", bevel=0)
-    make("tree_crowns", crowns, "exterior_foliage", bevel=0)
+    # planting: shrubs along the fence and the patio, trees beyond, grass between
+    import numpy as np
+
+    from gametable.stage import planting
+
+    nrng = np.random.default_rng(int(mesh.jitter_rng("planting").random() * 2**31))
+    leaves, wood = planting.Leaves(), Shape()
+    for k in range(int(26 * detail)):
+        sx = -7100 + 14200 * (k + nrng.uniform(0.1, 0.9)) / int(26 * detail)
+        planting.shrub(nrng, sx, fy - nrng.uniform(450, 950), -60, nrng.uniform(700, 1150), leaves, wood)
+    for sx in (-1, 1):
+        for k in range(int(4 * detail)):
+            planting.shrub(nrng, sx * nrng.uniform(4300, 5200), n + 900 + 900 * k + nrng.uniform(-150, 150), -60,
+                           nrng.uniform(550, 850), leaves, wood)
+    trees = [(-5200, fy + 4200, 9500), (2600, fy + 6500, 12000), (8200, fy + 3000, 8000),
+             (-11000, fy + 7000, 11000), (13000, fy + 9000, 10000), (-1500, fy + 14000, 13000),
+             (11000, -3000, 10500), (14000, -9000, 12500), (10500, -14000, 9000)]
+    for tx, ty, h in trees[: max(3, int(len(trees) * detail))]:
+        planting.tree(nrng, (tx, ty, -60), h, leaves, wood, depth=4 if detail >= 0.75 else 3)
+    leaves.make("planting_leaves")
+    make("planting_wood", wood, "exterior_bark", bevel=0)
+
+    def lawn_only(px, py):
+        on_patio = (np.abs(px) < 3600) & (py < n + 4400)
+        return ~on_patio
+    regions = [(-7550, 7550, n, fy - 30), (rm.east + T + 200, 7550, -9000, n)]
+    if detail > 0:
+        planting.grass(nrng, regions, 170 * detail, -60, keep=lawn_only)
 
     # a far sky backdrop all round the house, facing in
     radius, height, segs = 180000.0, 400000.0, 64

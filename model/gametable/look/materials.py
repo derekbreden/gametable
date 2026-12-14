@@ -156,7 +156,7 @@ def walnut_tree(t: Tree, figured: bool = False, palette=None, stain: float = 1.0
 def build_walnut(m: bpy.types.Material, figured: bool = False) -> None:
     t = fresh(m)
     base, rough, normal, coat_normal, endgrain, tangent = walnut_tree(t, figured=figured)
-    bsdf = t.principled(Base_Color=base, Roughness=rough, Normal=normal, Specular_IOR_Level=0.3,
+    bsdf = t.principled(Base_Color=base, Roughness=rough, Normal=normal, Specular_IOR_Level=0.2,
                         Anisotropic=0.25, Tangent=tangent,
                         Coat_Weight=t.mad(endgrain, -0.07, 0.08), Coat_Roughness=0.3,
                         Coat_IOR=1.48, Coat_Normal=coat_normal, Coat_Tint=(0.97, 0.94, 0.88))

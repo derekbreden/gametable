@@ -337,3 +337,33 @@ def _uv_from(me, frame_mm):
 
 def jitter_rng(*keys) -> random.Random:
     return random.Random(mat.seed("/".join(str(k) for k in keys)))
+
+
+def make_np(name: str, verts_mm, tris, slots, materials, part: str | None = None,
+            smooth: bool = False) -> bpy.types.Object:
+    """A large triangle mesh from numpy arrays (mm), for planting: no bevel, no normal fixing."""
+    import numpy as np
+
+    verts = np.asarray(verts_mm, dtype=np.float32).reshape(-1, 3) * MM
+    tris = np.asarray(tris, dtype=np.int32).reshape(-1, 3)
+    me = bpy.data.meshes.new(name)
+    me.vertices.add(len(verts))
+    me.vertices.foreach_set("co", verts.ravel())
+    me.loops.add(len(tris) * 3)
+    me.loops.foreach_set("vertex_index", tris.ravel())
+    me.polygons.add(len(tris))
+    me.polygons.foreach_set("loop_start", np.arange(0, len(tris) * 3, 3, dtype=np.int32))
+    try:
+        me.polygons.foreach_set("loop_total", np.full(len(tris), 3, dtype=np.int32))
+    except (AttributeError, TypeError, RuntimeError):
+        pass
+    me.update(calc_edges=True)
+    for n in materials:
+        me.materials.append(mat.get(n))
+    me.polygons.foreach_set("material_index", np.asarray(slots, dtype=np.int32))
+    me.polygons.foreach_set("use_smooth", np.full(len(tris), smooth))
+    me.validate(clean_customdata=False)
+    ob = bpy.data.objects.new(name, me)
+    collection().objects.link(ob)
+    ob["gt_part"] = part or name
+    return ob
