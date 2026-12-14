@@ -185,7 +185,7 @@ def _wear(t: Tree, radius=0.0025, gain=14.0):
     d = t.vmath("DOT_PRODUCT", bevel.outputs[0], geo.outputs["Normal"])
     width = t.remap(t.noise(t.coords("Object"), scale=18.0, detail=2.0), 0.3, 0.7, 0.6, 1.4)
     edge = t.smooth(0.0, 1.0, t.mul(t.mul(t.sub(1.0, d), gain), width))
-    return t.mul(edge, 0.85)
+    return t.mul(edge, 0.6)
 
 
 def build_bronze(m, worn: bool = True, darker: float = 1.0):
@@ -198,11 +198,11 @@ def build_bronze(m, worn: bool = True, darker: float = 1.0):
     rub = _wear(t) if worn else t.value(0.0)
     color = t.mix_rgb(rub, patina, metal)
     hair = t.noise(t.vmath("MULTIPLY", p, (30.0, 30.0, 3000.0)), scale=1.0, detail=2.0)
-    rough = t.lerp(t.mad(mottle, 0.12, 0.24), 0.18, rub)
+    rough = t.lerp(t.mad(mottle, 0.12, 0.40), 0.26, rub)
     rough = t.mad(hair, 0.06, rough)
     bsdf = t.principled(Base_Color=color, Metallic=t.lerp(0.85, 1.0, rub), Roughness=rough,
                         Normal=t.bump(t.mad(hair, 0.3, mottle), strength=0.05, distance=0.0003),
-                        Coat_Weight=t.lerp(0.25, 0.0, rub), Coat_Roughness=0.3)
+                        Coat_Weight=0.0)
     t.output(bsdf.outputs[0])
 
 
@@ -220,10 +220,10 @@ def build_leather(m):
     crease = t.sub(1.0, t.smooth(0.0, 0.08, cells))
     tone = t.noise(p, scale=12.0, detail=3.0)
     # saddle brown, sRGB about (120, 75, 45)
-    base = t.ramp(tone, [(0.3, (0.135, 0.058, 0.024)), (0.75, (0.20, 0.090, 0.036))])
+    base = t.ramp(tone, [(0.3, (0.095, 0.042, 0.018)), (0.75, (0.145, 0.066, 0.027))])
     base = t.mix_rgb(t.mul(crease, 0.45), base, (0.05, 0.022, 0.010))
-    bsdf = t.principled(Base_Color=base, Roughness=t.mad(crease, 0.2, 0.42), Coat_Weight=0.2,
-                        Coat_Roughness=0.35,
+    bsdf = t.principled(Base_Color=base, Roughness=t.mad(crease, 0.15, 0.55), Coat_Weight=0.05,
+                        Coat_Roughness=0.4,
                         Normal=t.bump(t.sub(0.0, crease), strength=0.45, distance=0.0003),
                         Sheen_Weight=0.2, Sheen_Roughness=0.4)
     t.output(bsdf.outputs[0])

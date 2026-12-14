@@ -125,7 +125,7 @@ add("rise", Shot("08-rise", [Frame(
 add("slide", Shot("09-slide", [Frame(
     dict(center="leaf", seat="slide", center_t=1.0, seat_t=1.0, game="tycoon", stage="room",
          light="day", **BARE),
-    location=(0.98, -1.50, 0.88), target=(0.44, -0.84, 0.62), lens=50.0, fstop=5.6,
+    location=(0.74, -1.58, 0.95), target=(0.44, -0.84, 0.62), lens=50.0, fstop=5.6,
     focus=(0.46, -0.85, 0.66))],
     title="Slide seat: a drawer in the apron with a tilting slate", motion="seat", motion_name="slide",
     bloom=0.0))
