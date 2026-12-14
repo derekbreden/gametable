@@ -1,66 +1,70 @@
 [
   {
     "file": "01-game-night.jpg",
-    "title": "Game night"
+    "title": "Game night: Leaf center, Fold seats"
   },
   {
     "file": "02-dinner.jpg",
-    "title": "Dinner for four"
+    "title": "Dinner for four: Turn center, Fold seats, all closed"
   },
   {
     "file": "03-portrait.jpg",
-    "title": "The table"
+    "title": "The table: Leaf center, Fold seats, closed"
   },
   {
-    "file": "04-leaf-center.jpg",
-    "title": "Leaf center: the leaves lift out into their caddy"
+    "file": "04-room-night.jpg",
+    "title": "The room on game night: Leaf center, Fold seats"
   },
   {
-    "file": "05-turn-center.jpg",
-    "title": "Turn center: the slab turns over"
+    "file": "05-leaf.jpg",
+    "title": "Leaf center: the leaves lift out into their case"
   },
   {
-    "file": "06-fold-seat.jpg",
-    "title": "Fold: a hinged lid in the top"
+    "file": "06-turn.jpg",
+    "title": "Turn center: the slab turns over on its trunnions"
   },
   {
-    "file": "07-rise-seat.jpg",
-    "title": "Rise: a screen out of a slot"
+    "file": "07-fold.jpg",
+    "title": "Fold seat: the lid hinges back over a leather pad"
   },
   {
-    "file": "08-slide-seat.jpg",
-    "title": "Slide: a drawer in the apron"
+    "file": "08-rise.jpg",
+    "title": "Rise seat: the screen rises out of a slot"
   },
   {
-    "file": "09-pitch.jpg",
-    "title": "Pitch, from a player's chair"
+    "file": "09-slide.jpg",
+    "title": "Slide seat: a drawer in the apron with a tilting slate"
   },
   {
-    "file": "10-conquest.jpg",
-    "title": "Conquest"
+    "file": "10-pitch.jpg",
+    "title": "Pitch from a player's chair: Turn center, Rise seats"
   },
   {
-    "file": "11-tycoon.jpg",
-    "title": "Tycoon"
+    "file": "11-conquest.jpg",
+    "title": "Conquest: Leaf center, Slide seats"
   },
   {
-    "file": "12-words.jpg",
-    "title": "Crosswords by day"
+    "file": "12-tycoon.jpg",
+    "title": "Tycoon: Turn center, Fold seats"
   },
   {
-    "file": "13-privacy.jpg",
-    "title": "Privacy: one seat screen from its player's eye and from the next seat's"
+    "file": "13-words.jpg",
+    "title": "Crosswords by day: Leaf center, Rise seats"
   },
   {
-    "file": "14-leg-detail.jpg",
-    "title": "Leg, wedged tenons and bronze foot"
+    "file": "14-privacy.jpg",
+    "title": "Privacy: a Fold seat screen from its player's eye (top) and the next seat's (bottom)"
   },
   {
-    "file": "15-bronze-foot.jpg",
+    "file": "15-leg.jpg",
+    "title": "A leg: wedged tenons and the bronze foot"
+  },
+  {
+    "file": "16-bronze-foot.jpg",
     "title": "The bronze foot"
   },
   {
-    "file": "16-plan.jpg",
-    "title": "From above, covered and uncovered"
+    "file": "17-plan.jpg",
+    "title": "From above: Leaf center, Fold seats, closed and open"
   }
 ]

@@ -56,11 +56,11 @@ def settings(width=960, height=540, samples=128, noise_threshold=0.01) -> str:
         c.denoising_use_gpu = True
     except (AttributeError, TypeError):
         pass
-    c.max_bounces = 12
+    c.max_bounces = 20
     c.diffuse_bounces = 5
     c.glossy_bounces = 6
-    c.transmission_bounces = 8
-    c.transparent_max_bounces = 16
+    c.transmission_bounces = 16
+    c.transparent_max_bounces = 24
     c.sample_clamp_direct = 0.0
     c.sample_clamp_indirect = 6.0
     c.blur_glossy = 0.5

@@ -6,11 +6,9 @@
 
 An heirloom dining table in solid black walnut and dark bronze that is also a gaming table. A
 55-inch screen under the center is shared by everyone, and a private screen waits at each of
-six seats. Set for dinner it shows no glass at all.
+six seats. Set for dinner it shows no glass at all. This is the same table from the same camera:
 
-| Set for dinner | Uncovered for a game |
-| :---: | :---: |
-| ![Dinner for four, everything covered and stowed](web/renders/02-dinner.jpg) | ![The same table from the same camera, uncovered for a game](web/renders/01-game-night.jpg) |
+![Dinner for four, everything covered and stowed](web/renders/02-dinner.jpg)
 
 ![The table in daylight](web/renders/03-portrait.jpg)
 
@@ -18,24 +16,34 @@ six seats. Set for dinner it shows no glass at all.
 260 kg (530 to 575 lb). Drawn for the dining room in the [shuffler's site brief](https://github.com/derekbreden/shuffler/blob/main/docs/mark1-dining-room.md).
 [`docs/design.md`](docs/design.md) gives every part and the reason for it.
 
+![The dining room on game night](web/renders/04-room-night.jpg)
+
 ## The 3D explorer
 
 **[derekbreden.github.io/gametable](https://derekbreden.github.io/gametable/)** works on a
-phone, a tablet and a laptop. Switch the center and the seat screens, scrub the table from
+phone, a tablet and a laptop. Switch the center and the seat screens, slide the table from
 dinner to game and stop it anywhere, put any of the four games on the screens, sit in any of
 the six chairs and glance at your neighbor's screen, and look inside with the x-ray.
 
 ## The center screen: two ways to cover it
 
-**Leaf.** The screen lies fixed in a shallow well. Three walnut leaves lift out by their flush bronze
+### Leaf
+
+The screen lies fixed in a shallow well. Three walnut leaves lift out by their flush bronze
 pulls and stand in a low walnut case by the wall.
 
-![Leaf center: covered, one leaf left, uncovered](web/renders/04-leaf-center.jpg)
+![Leaf: the three leaves lift out one at a time](web/renders/leaf.gif)
 
-**Turn.** The whole center is one slab on a lengthwise axle, walnut on one face and the screen
-on the other. Half a turn changes the table.
+![Leaf center: the last leaf still in place, the other two in their case](web/renders/05-leaf.jpg)
 
-![Turn center: covered, the slab on edge, uncovered](web/renders/05-turn-center.jpg)
+### Turn
+
+The whole center is one slab on a lengthwise axle, walnut on one face and the screen on the
+other. Half a turn changes the table.
+
+![Turn: the slab turns over](web/renders/turn.gif)
+
+![Turn center: the slab on edge](web/renders/06-turn.jpg)
 
 | | Leaf | Turn |
 | --- | --- | --- |
@@ -47,20 +55,32 @@ on the other. Half a turn changes the table.
 
 ## The seat screens: three ways to stow them
 
-**Fold.** A strip of the tabletop is a hinged lid with the screen on its inner face. It folds
-back by hand and rests at a low reading angle, and a leather pad rises flush in its place.
+### Fold
 
-![Fold: stowed, opening, out](web/renders/06-fold-seat.jpg)
+A strip of the tabletop is a hinged lid with the screen on its inner face. It folds back by
+hand and rests at a low reading angle, and a leather pad rises flush in its place.
 
-**Rise.** The screen comes up out of a slot on a quiet motor and leans back. Its walnut cap
-closes the slot flush when it is down.
+![Fold: the lid opens and the leather pad rises](web/renders/fold.gif)
 
-![Rise: stowed, rising, out](web/renders/07-rise-seat.jpg)
+![Fold seat screen](web/renders/07-fold.jpg)
 
-**Slide.** A drawer in the apron carries a larger slate that tilts up as it comes out, and
-lifts out to be held like a hand of cards. The tabletop is never cut.
+### Rise
 
-![Slide: stowed, half out, out](web/renders/08-slide-seat.jpg)
+The screen comes up out of a slot on a quiet motor and leans back. Its walnut cap closes the
+slot flush when it is down, and the others see its walnut back.
+
+![Rise: the screen comes up out of its slot](web/renders/rise.gif)
+
+![Rise seat screen](web/renders/08-rise.jpg)
+
+### Slide
+
+A drawer in the apron carries a larger slate that tilts up as it comes out, and lifts out to
+be held like a hand of cards. The tabletop is never cut.
+
+![Slide: the drawer comes out of the apron](web/renders/slide.gif)
+
+![Slide seat screen](web/renders/09-slide.jpg)
 
 | | Fold | Rise | Slide |
 | --- | --- | --- | --- |
@@ -71,7 +91,7 @@ lifts out to be held like a hand of cards. The tabletop is never cut.
 
 ## Semi-private
 
-![The same seat screen from its player's eye and from the neighbor's](web/renders/13-privacy.jpg)
+![One seat screen from its player's eye, and from the next seat's](web/renders/14-privacy.jpg)
 
 Seated, nobody can read anyone else's screen. Players across, on the diagonal and at the ends
 are behind it or below the table's edge. The neighbor on the same side sees it 49° or more
@@ -80,23 +100,32 @@ sightlines, with what each player can see, reach and read.
 
 ## Four games
 
-| 13-point pitch | Conquest (Risk-like) |
-| :---: | :---: |
-| ![13-point pitch from a player's chair](web/renders/09-pitch.jpg) | ![Conquest: the map in the center](web/renders/10-conquest.jpg) |
-| **Tycoon (Monopoly-like)** | **Crosswords (Scrabble-like)** |
-| ![Tycoon: the board in the center](web/renders/11-tycoon.jpg) | ![Crosswords by day](web/renders/12-words.jpg) |
+**13-point pitch**, from a player's chair, here with Rise seats: the trick in the center, your hand on your own screen.
 
-Each player's public plate faces their own seat, and their own screen holds what is private:
-a hand of cards, a rack of tiles, deeds and cash, orders. A player can touch about the nearest
-quarter of the center screen, so their own screen is also their hand on the far side of the
-board. The three "-like" games are original designs. [`docs/games.md`](docs/games.md) shows
-every screen and how a turn works.
+![13-point pitch from a player's chair](web/renders/10-pitch.jpg)
+
+**Conquest** (Risk-like), here with Slide seats: the map in the center, your orders in your drawer.
+
+![Conquest](web/renders/11-conquest.jpg)
+
+**Tycoon** (Monopoly-like), here with Fold seats: the board in the center, your deeds and cash in front of you.
+
+![Tycoon](web/renders/12-tycoon.jpg)
+
+**Crosswords** (Scrabble-like), here with Rise seats, by day: the letter grid in the center, your rack on your screen.
+
+![Crosswords by day](web/renders/13-words.jpg)
+
+Each player's public plate faces their own seat, and their own screen holds what is private.
+A player can touch about the nearest quarter of the center screen, so their own screen is
+also their hand on the far side of the board. The three "-like" games are original designs.
+[`docs/games.md`](docs/games.md) shows every screen and how a turn works.
 
 ## Heavy, thick, rock solid
 
 | | |
 | :---: | :---: |
-| ![A leg: the apron's wedged tenons and the bronze foot](web/renders/14-leg-detail.jpg) | ![The bronze foot that hides the leveling screw](web/renders/15-bronze-foot.jpg) |
+| ![A leg: the apron's wedged tenons and the bronze foot](web/renders/15-leg.jpg) | ![The bronze foot that hides the leveling screw](web/renders/16-bronze-foot.jpg) |
 
 - **About 240 to 260 kg**, roughly five times a good solid walnut dining table.
 - **A firm shove moves the top about 0.06 mm**, against about 1.2 mm for a good ordinary
@@ -110,14 +139,15 @@ every screen and how a turn works.
 
 ## What it is made of, and what it costs
 
-![From above: covered for dinner, and uncovered for a game](web/renders/16-plan.jpg)
+![From above: covered for dinner, and uncovered for a game](web/renders/17-plan.jpg)
 
 Every screen sits in a standard-size bay behind a trim piece: the touch sensor is part of the
 table's own glass, and the panel beneath is an ordinary 55-inch OLED that slides out from
 below, so the table outlives its electronics. A 1.15 kWh battery under the top runs about
-four hours of play, by estimate, with no cord across the floor. [`docs/hardware.md`](docs/hardware.md) names
-real parts for each piece. [`docs/cost.md`](docs/cost.md) puts one table at about $22,000 to
-$41,000 (estimates from December 2026 prices, not quotes), a little over half of it joinery.
+four hours of play, by estimate, with no cord across the floor. [`docs/hardware.md`](docs/hardware.md)
+names real parts for each piece. [`docs/cost.md`](docs/cost.md) puts one table at about
+$22,000 to $41,000 (estimates from December 2026 prices, not quotes), a little over half of it
+joinery.
 
 ## What's where
 

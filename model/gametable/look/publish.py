@@ -2,10 +2,12 @@
 
 Runs on this Mac with Pillow, not in Blender:
 
-    video-python model/gametable/look/publish.py out/look/final/renders
+    video-python model/gametable/look/publish.py out/look/final/renders [out/look/final/loops]
 
 A single picture becomes 2560 px wide; a strip is scaled so each of its frames is 1600 px wide.
-Masters (4K PNG) stay under out/.
+Masters (4K PNG) stay under out/. Given a loops folder (frames from `render:loop`), each variation's
+loop is encoded with ffmpeg as web/renders/<name>.gif. Files in web/renders/ that the shot list no
+longer names are removed.
 """
 from __future__ import annotations
 
@@ -66,7 +68,7 @@ def main(masters: str) -> None:
             t, b = shot.crop
             im = im.crop((0, round(im.height * t), im.width, round(im.height * b)))
         n = len(shot.frames)
-        if n == 1:
+        if n == 1 or shot.stack == "column":
             width = WIDTH
         else:
             frame = (im.width - shot.gap * (n - 1)) / n
@@ -86,7 +88,43 @@ def main(masters: str) -> None:
         index.append({"file": out.name, "title": shot.title})
         print(out, im.size, f"lift {strength:.2f}" if strength else "")
     (dest / "index.json").write_text(json.dumps(index, indent=2) + "\n")
+    keep = {e["file"] for e in index} | {"index.json"}
+    keep |= {f"{s.motion_name}.gif" for s in SHOTS.values() if s.motion_name}
+    for f in dest.iterdir():
+        if f.name not in keep:
+            f.unlink()
+            print("removed", f.name)
+
+
+def encode_loops(loops: str, width: int = 800, fps: int = 16, limit_mb: float = 4.0) -> None:
+    """Each loop folder of numbered PNGs becomes a looping GIF with its own palette."""
+    import subprocess
+
+    dest = ROOT / "web" / "renders"
+    for d in sorted(Path(loops).iterdir()):
+        if not d.is_dir():
+            continue
+        out = dest / f"{d.name}.gif"
+        w = width
+        while True:
+            palette = d / "palette.png"
+            scale = f"fps={fps},scale={w}:-1:flags=lanczos"
+            subprocess.run(["/opt/homebrew/bin/ffmpeg", "-v", "error", "-y", "-framerate", str(fps),
+                            "-i", str(d / "%04d.png"), "-vf", f"{scale},palettegen=stats_mode=diff",
+                            str(palette)], check=True)
+            subprocess.run(["/opt/homebrew/bin/ffmpeg", "-v", "error", "-y", "-framerate", str(fps),
+                            "-i", str(d / "%04d.png"), "-i", str(palette), "-lavfi",
+                            f"{scale}[x];[x][1:v]paletteuse=dither=sierra2_4a:diff_mode=rectangle",
+                            "-loop", "0", str(out)], check=True)
+            palette.unlink()
+            size = out.stat().st_size / 1e6
+            if size <= limit_mb or w <= 480:
+                break
+            w -= 80
+        print(out, f"{w} px, {size:.1f} MB")
 
 
 if __name__ == "__main__":
     main(sys.argv[1])
+    if len(sys.argv) > 2:
+        encode_loops(sys.argv[2])

@@ -95,7 +95,7 @@ add("room-night", Shot("04-room-night", [Frame(
     dict(center="leaf", seat="fold", center_t=1.0, seat_t=1.0, game="conquest", stage="room",
          light="evening", chairs=True, props_off_center=True,
          stage_options=dict(chair_pose="seated", chair_jitter=3.5, door_cover="sheer")),
-    location=(1.75, -4.9, 1.50), target=(-0.15, 0.1, 1.05), lens=28.0, fstop=5.6,
+    location=(1.25, -3.75, 1.50), target=(-0.15, 0.1, 1.0), lens=28.0, fstop=5.6,
     focus=(0.0, 0.0, 0.8))], title="The room on game night: Leaf center, Fold seats", lift_to=52.0))
 
 # The five variations: one still that explains each, and a loop of its motion from the same camera.
@@ -124,11 +124,11 @@ add("rise", Shot("08-rise", [Frame(
     title="Rise seat: the screen rises out of a slot", motion="seat", motion_name="rise", bloom=0.0))
 add("slide", Shot("09-slide", [Frame(
     dict(center="leaf", seat="slide", center_t=1.0, seat_t=1.0, game="tycoon", stage="room",
-         light="day", **BARE),
-    location=(0.74, -1.58, 0.95), target=(0.44, -0.84, 0.62), lens=50.0, fstop=5.6,
-    focus=(0.46, -0.85, 0.66))],
+         light="evening", **BARE, stage_options=dict(door_cover="sheer")),
+    location=(0.56, -1.22, 1.25), target=(0.46, -0.76, 0.60), lens=40.0, fstop=5.6,
+    focus=(0.46, -0.84, 0.64))],
     title="Slide seat: a drawer in the apron with a tilting slate", motion="seat", motion_name="slide",
-    bloom=0.0))
+    lift_to=56.0))
 
 add("pitch", Shot("10-pitch", [Frame(
     dict(center="turn", seat="rise", center_t=1.0, seat_t=1.0, game="pitch", stage="room", light="evening",
@@ -183,7 +183,7 @@ add("plan", Shot("17-plan", [
     Frame(dict(center="leaf", seat="fold", center_t=t, seat_t=t, game=g, stage="studio",
                light="studio", chairs=False, props_keep=[], lights_off=["top"]),
           location=(0.0, 0.0, 6.0), target=(0.0, 0.0, 0.0), ortho=1.2)
-    for t, g in ((0.0, None), (1.0, "words"))], aspect=2 * 1.45, samples=512, bloom=0.0,
+    for t, g in ((0.0, None), (1.0, "words"))], stack="column", aspect=1.45, samples=512, bloom=0.0,
     title="From above: Leaf center, Fold seats, closed and open"))
 
 # Material studies (not published).

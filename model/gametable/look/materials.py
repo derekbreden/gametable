@@ -225,7 +225,7 @@ def build_leather(m):
     bsdf = t.principled(Base_Color=base, Roughness=t.mad(crease, 0.15, 0.55), Coat_Weight=0.05,
                         Coat_Roughness=0.4,
                         Normal=t.bump(t.sub(0.0, crease), strength=0.45, distance=0.0003),
-                        Sheen_Weight=0.2, Sheen_Roughness=0.4)
+                        Specular_IOR_Level=0.15)
     t.output(bsdf.outputs[0])
 
 
@@ -517,6 +517,20 @@ def build_speckle(m, color, roughness=0.3, coat=0.3, scale=400.0, amount=0.15):
     t.output(bsdf.outputs[0])
 
 
+def build_snack(m, color, roughness=0.6, coat=0.0):
+    """Nuts and pretzels: each piece its own tone (face attribute gt_tone), a fine speckle."""
+    t = fresh(m)
+    tone = t.node("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name="gt_tone").outputs["Fac"]
+    fine = t.noise(t.coords("Object"), scale=2000.0, detail=3.0)
+    lin = srgb(color)
+    base = t.ramp(t.mad(tone, 0.8, t.mul(fine, 0.2)),
+                  [(0.0, tuple(c * 0.62 for c in lin)), (0.5, lin), (1.0, tuple(min(c * 1.3, 1.0) for c in lin))])
+    bsdf = t.principled(Base_Color=base, Roughness=t.mad(fine, 0.1, roughness), Coat_Weight=coat,
+                        Coat_Roughness=0.3, Subsurface_Weight=0.15, Subsurface_Radius=(0.002, 0.001, 0.0006),
+                        Normal=t.bump(fine, strength=0.2, distance=0.0002))
+    t.output(bsdf.outputs[0])
+
+
 def build_leafy(m, color, translucency=0.35):
     t = fresh(m)
     p = t.coords("Object")
@@ -562,10 +576,10 @@ BUILDERS = {
     "metal_dark": lambda m: build_speckle(m, (0.055, 0.053, 0.05), roughness=0.62, coat=0.0, scale=400.0,
                                           amount=0.3),
     "fruit_pear": lambda m: build_speckle(m, mat.NAMES["fruit_pear"], roughness=0.35, coat=0.3, scale=900.0, amount=0.25),
-    "snack_nuts": lambda m: build_speckle(m, mat.NAMES["snack_nuts"], roughness=0.6, coat=0.0, scale=1500.0, amount=0.3),
-    "snack_cashew": lambda m: build_speckle(m, mat.NAMES["snack_cashew"], roughness=0.6, coat=0.0, scale=1500.0, amount=0.2),
-    "snack_almond": lambda m: build_speckle(m, mat.NAMES["snack_almond"], roughness=0.65, coat=0.0, scale=2500.0, amount=0.35),
-    "snack_pretzel": lambda m: build_speckle(m, mat.NAMES["snack_pretzel"], roughness=0.35, coat=0.4, scale=1200.0, amount=0.25),
+    "snack_nuts": lambda m: build_snack(m, mat.NAMES["snack_nuts"], roughness=0.55),
+    "snack_cashew": lambda m: build_snack(m, mat.NAMES["snack_cashew"], roughness=0.6),
+    "snack_almond": lambda m: build_snack(m, mat.NAMES["snack_almond"], roughness=0.65),
+    "snack_pretzel": lambda m: build_snack(m, mat.NAMES["snack_pretzel"], roughness=0.35, coat=0.4),
     "paper": lambda m: build_plain(m, srgb(mat.NAMES["paper"]), roughness=0.85, bump=0.03, bump_scale=2000.0),
     "bulb": build_bulb,
     "chandelier_bronze": lambda m: build_bronze(m, worn=False, darker=0.75),
