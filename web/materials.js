@@ -24,9 +24,9 @@ function walnut(source, mesh, figured) {
   const seed = typeof mesh.userData.gt_seed === 'number' ? mesh.userData.gt_seed : hashName(mesh.name);
   const m = new THREE.MeshPhysicalMaterial({
     name: source.name, color: 0xffffff, roughness: 0.5, metalness: 0,
-    clearcoat: 0.06, clearcoatRoughness: 0.5, specularIntensity: 0.6,
+    clearcoat: 0.06, clearcoatRoughness: 0.5, specularIntensity: 0.45, envMapIntensity: 0.75,
   });
-  const base = figured ? lin(0.078, 0.037, 0.023) : lin(0.072, 0.034, 0.021);
+  const base = figured ? lin(0.1, 0.058, 0.035) : lin(0.093, 0.054, 0.032);
   m.userData.uniforms = { gtSeed: { value: seed }, gtBase: { value: base }, gtFigure: { value: figured ? 1 : 0 } };
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, m.userData.uniforms);
@@ -49,8 +49,8 @@ function walnut(source, mesh, figured) {
         float pores = mix(gtNoise(pq), 0.5, smoothstep(0.3, 1.0, length(fwidth(pq.yz))));
         float streak = gtFbm(vec3(gp.x * 1.1, gp.y * 13.0 + gtSeed * 5.0, gp.z * 13.0));
         float figure = gtFigure * (gtFbm(vec3(gp.x * 40.0, gp.yz * 6.0)) - 0.5) * 0.3;
-        float board = 0.80 + 0.42 * fract(gtSeed * 13.7);
-        vec3 wood = gtBase * board * (1.0 - 0.3 * late) * (0.72 + 0.62 * streak + figure) * (1.0 - 0.1 * smoothstep(0.6, 0.9, pores));
+        float board = 0.78 + 0.5 * fract(gtSeed * 13.7);
+        vec3 wood = gtBase * board * (1.0 - 0.3 * late) * (0.6 + 0.9 * streak + figure) * (1.0 - 0.1 * smoothstep(0.6, 0.9, pores));
         wood *= mix(vec3(1.0), vec3(0.97, 0.96, 1.07), 0.6);
         wood *= mix(1.0, 0.75, smoothstep(0.6, 0.9, abs(normalize(vGtObjN).x)));
         diffuseColor.rgb *= wood;
@@ -100,6 +100,8 @@ export function upgrade(source, mesh) {
     case 'leather': return new THREE.MeshPhysicalMaterial({ name, color: lin(0.17, 0.085, 0.04), roughness: 0.62, sheen: 0.4, sheenColor: lin(0.3, 0.2, 0.12) });
     case 'felt': return new THREE.MeshPhysicalMaterial({ name, color: lin(0.06, 0.075, 0.06), roughness: 1, sheen: 1, sheenRoughness: 0.8, sheenColor: lin(0.15, 0.18, 0.15) });
     case 'frit_black': return new THREE.MeshPhysicalMaterial({ name, color: lin(0.004, 0.004, 0.004), roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.08 });
+    case 'chair_wood': return new THREE.MeshPhysicalMaterial({ name, color: lin(0.03, 0.019, 0.013), roughness: 0.45, clearcoat: 0.15, clearcoatRoughness: 0.4 });
+    case 'chair_fabric': return new THREE.MeshPhysicalMaterial({ name, color: lin(0.55, 0.47, 0.37), roughness: 0.95, sheen: 0.6, sheenRoughness: 0.7, sheenColor: lin(0.7, 0.64, 0.55) });
     case 'housing_black': return new THREE.MeshStandardMaterial({ name, color: lin(0.015, 0.015, 0.016), roughness: 0.45, metalness: 0.2 });
     default:
       if (source.isMeshStandardMaterial) { source.envMapIntensity = 1.0; return source; }

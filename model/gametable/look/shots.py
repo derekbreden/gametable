@@ -63,7 +63,7 @@ FAR_CHAIRS = [2, 3, 4, 5]
 SHOTS: dict[str, Shot] = {
     "hero-evening": Shot("01-game-night", [Frame(
         dict(center="leaf", seat="fold", center_t=1.0, seat_t=1.0, game="conquest", stage="room",
-             light="evening", chairs=FAR_CHAIRS, stage_options=dict(chair_pose="seated", curtain=True)),
+             light="evening", chairs=FAR_CHAIRS, stage_options=dict(chair_pose="seated", door_cover="sheer", door_cover_open=0.0)),
         **HERO)]),
     "dinner-day": Shot("02-dinner", [Frame(
         dict(center="turn", seat="fold", center_t=0.0, seat_t=0.0, game=None, stage="room",

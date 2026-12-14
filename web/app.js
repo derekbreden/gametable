@@ -925,4 +925,3 @@ function start() {
 }
 start();
 reduced.addEventListener?.('change', () => invalidate());
-if (params.has('debug')) window.__gt = { state, setView, scene, camera, controls, THREE, room, renderer, get current() { return current; }, screens, pickAt, chairs };

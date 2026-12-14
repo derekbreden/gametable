@@ -478,6 +478,18 @@ def build_shade(m, color):
     t.output(t.mix_shader(0.55, diff.outputs[0], trans.outputs[0]))
 
 
+def build_sheer(m, color):
+    """A sheer curtain: mostly light passing through, a soft woven face."""
+    t = fresh(m)
+    lin = srgb(color)
+    weave = t.noise(t.coords("Object"), scale=2500.0, detail=2.0)
+    diff = t.node("ShaderNodeBsdfDiffuse", {"Color": lin})
+    trans = t.node("ShaderNodeBsdfTranslucent", {"Color": lin})
+    clear = t.node("ShaderNodeBsdfTransparent", {"Color": (1.0, 1.0, 1.0)})
+    cloth = t.mix_shader(0.5, diff.outputs[0], trans.outputs[0])
+    t.output(t.mix_shader(t.mad(weave, 0.2, 0.35), cloth, clear.outputs[0]))
+
+
 def build_sky(m):
     t = fresh(m)
     gain = t.value(1.0, "gt_gain")
@@ -563,6 +575,11 @@ BUILDERS = {
     "exterior_grass": lambda m: build_leafy(m, mat.NAMES["exterior_grass"], 0.2),
     "exterior_foliage": lambda m: build_leafy(m, mat.NAMES["exterior_foliage"], 0.35),
     "exterior_fence": lambda m: build_stained_wood(m, tuple(tuple(c * k for c in srgb(mat.NAMES["exterior_fence"])) for k in (1.3, 1.0, 0.6, 0.9)), coat=0.0),
+    "exterior_foliage_light": lambda m: build_leafy(m, mat.NAMES["exterior_foliage_light"], 0.45),
+    "exterior_foliage_dark": lambda m: build_leafy(m, mat.NAMES["exterior_foliage_dark"], 0.35),
+    "exterior_grass_dry": lambda m: build_leafy(m, mat.NAMES["exterior_grass_dry"], 0.25),
+    "curtain_sheer": lambda m: build_sheer(m, mat.NAMES["curtain_sheer"]),
+    "blind_vane": lambda m: build_fabric(m, mat.NAMES["blind_vane"], pitch=0.0015, sheen=0.2, rough=0.8, fuzz=0.1),
     "sky": build_sky,
     "studio_backdrop": lambda m: build_plain(m, (0.055, 0.053, 0.051), roughness=0.9),
     "ceramic_white": lambda m: build_plain(m, srgb(mat.NAMES["ceramic_white"]), roughness=0.15, coat=0.6),
