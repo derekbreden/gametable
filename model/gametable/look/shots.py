@@ -83,7 +83,7 @@ add("hero-evening", Shot("01-game-night", [Frame(
     **HERO)], title="Game night: Leaf center, Fold seats", lift_to=56.0))
 add("dinner-day", Shot("02-dinner", [Frame(
     dict(center="turn", seat="fold", center_t=0.0, seat_t=0.0, game=None, stage="room", light="day",
-         chairs=FAR_CHAIRS, props_off_seats=NEAR_SEATS, polarizer=0.95,
+         chairs=FAR_CHAIRS, props_off_seats=NEAR_SEATS, polarizer=1.0,
          stage_options=dict(chair_pose="tucked", **LIFE)),
     **HERO)], title="Dinner for four: Turn center, Fold seats, all closed", bloom=0.0))
 add("portrait", Shot("03-portrait", [Frame(

@@ -630,7 +630,22 @@ def apply_polarizer(m: bpy.types.Material, amount: float) -> None:
         if n.type != "BSDF_PRINCIPLED":
             continue
         metal = n.inputs["Metallic"]
-        if metal.links or metal.default_value > 0.0 or n.inputs["Transmission Weight"].default_value > 0.0:
+        if metal.links or metal.default_value > 0.0:
+            if amount > 0.9:
+                # a full polarizer by a bright window: keep flush bronze lines quiet
+                base = n.inputs["Base Color"]
+                mix = nt.nodes.new("ShaderNodeMix")
+                mix.data_type = "RGBA"
+                mix.blend_type = "MULTIPLY"
+                mix.inputs[0].default_value = 1.0
+                if base.links:
+                    nt.links.new(base.links[0].from_socket, mix.inputs[6])
+                else:
+                    mix.inputs[6].default_value = base.default_value
+                mix.inputs[7].default_value = (0.45, 0.45, 0.45, 1.0)
+                nt.links.new(mix.outputs[2], base)
+            continue
+        if n.inputs["Transmission Weight"].default_value > 0.0:
             continue
         for name in ("Specular IOR Level", "Coat Weight"):
             sock = n.inputs[name]
