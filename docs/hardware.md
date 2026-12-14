@@ -69,7 +69,7 @@ panel at 13.3 in. 1920 × 1080 is what exists.
 | | Recommended | Alternative |
 | --- | --- | --- |
 | Fold: lid hinge and stay | Two [Southco E6 constant-torque hinges](https://southco.com/en_us_int/E6-ST) (about 0.9 N·m each, $69.20 at [DigiKey](https://www.digikey.com/en/products/detail/austin-hardware-and-supply/S%2520E6-10-212-50/15929275)) behind the bronze barrel, and a hard stop at 135° | [Sugatsune HG-TA20](https://www.sugatsune.com/content/site-assets/501_PDF/HG-TA_HG-TB.pdf) free-stop hinge (2 N·m, price not listed), which needs its own 135° stop |
-| Rise: lift | [Actuonix L16-140-150-12-S](https://www.robotshop.com/products/actuonix-l16-linear-actuator-140mm-1501-12v-w-limit-switches): 140 mm stroke, 8 mm/s, limit switches. $88. A cam track at the top of travel tips the screen back 18°. | A NEMA 11 stepper on a lead screw with two miniature rails, run by a TMC2209 driver in StealthChop, which is near silent. Parts about $40 (estimate). |
+| Rise: lift | [Actuonix L16-140-150-12-S](https://www.robotshop.com/products/actuonix-l16-linear-actuator-140mm-1501-12v-w-limit-switches): 140 mm stroke, 8 mm/s, limit switches. $88. A cam track at the top of its 123 mm of travel tips the screen back 32°. The guides and drive sit at the slot's ends, beside the screen. | A NEMA 11 stepper on a lead screw with two miniature rails, run by a TMC2209 driver in StealthChop, which is near silent. Parts about $40 (estimate). |
 | Slide: drawer | A 9-in (229 mm) over-travel runner, so the slate clears the table's edge before it tilts: the 230 mm box must travel 232 mm. Over-travel side-mount runners are made in this length class, but none was priced. | [Blum Tandem 563H 9-in](https://zoro.com/blum-blum-9-tandem-plus-563h-full-extension-concealed-undermount-soft-close-slide-one-pair-563h2290b10/i/G906619525), soft close, $55 a pair. It is full extension only, about 229 mm, so the slate would stop just short of clearing the edge. [Accuride 3832EC 10-in](https://zoro.com/accuride-drawer-slide-sidebracket-mount-full-soft-close-pk2-12w-c-3832-e10d/i/G0605613) ($26) needs 254 mm and hits the ring. |
 | Slide: tilting cradle | A pair of small friction hinges at the cradle's back edge and a pin in a cam slot in the drawer side that lifts it 16° as the drawer opens (custom, printed in PET-CF) | A small gas strut. Not researched. |
 | Turn: trunnions | Two [igus igubal EFOM-25](https://www.tme.eu/en/details/efom-25/plain-bearings/igus/) flange bearings, 25 mm, self-aligning and grease-free, $21.51 each, on 25 mm steel stub axles bolted to the cassette's ends | Steel pillow blocks (heavier, need grease) |
@@ -101,12 +101,13 @@ gap) are in [structure.md](structure.md).
 
 | | Recommended | Alternative |
 | --- | --- | --- |
-| Battery | [Anker SOLIX C1000 Gen 2](https://www.ankersolix.com/products/c1000-gen2): 1,024 Wh LiFePO4, 2,000 W pure sine AC plus USB-C PD, 11.3 kg. $429 to $500 street, $799 list. About 3.5 h at 250 W. | [EcoFlow DELTA 3 Plus](https://www.bhphotovideo.com/c/product/1857993-REG/ecoflow_efdelta3p_us_delta_3_plus_portable.html) (1,024 Wh, 12.5 kg, $616 to $699), or a bare [LiTime 12 V 100 Ah](https://litime.com/products/litime-12v-100ah-lithium-lifepo4-battery) ($279) with DC-DC converters. The bare battery still needs an inverter for the TV. |
-| Where it lives | Leaf: in the steel display tray under the center, where no knee reaches (686 mm in from every long edge). Turn: below the slab's swept volume, on a tray hung from the ring's ends (or on the guard trough, which is still an open item in [structure.md](structure.md)). | |
-| Charging | A cord to the east-wall outlet, plugged into a socket inside one leg's sabot after the game, then put away | A cord during play only. That is simpler and $450 cheaper, but it crosses the walkway, which the room rules out ([dining room brief](https://github.com/derekbreden/shuffler/blob/main/docs/mark1-dining-room.md)). |
+| Battery | A flat LiFePO4 pack built to fit the north bay, between the two north seats: 32700 cells (32 × 70 mm, about 19 Wh each), a BMS and a steel case. Estimate $300 to $500. | A commercial power station such as the [Anker SOLIX C1000 Gen 2](https://www.ankersolix.com/products/c1000-gen2) (1,024 Wh, $429 to $500 street). It is several times taller than the 58 to 120 mm under the top, so it would need a shelf where knees and feet go. |
+| How much it holds | As [`hidden.py`](../model/gametable/geometry/hidden.py) draws the box (350 × 192 × 58 mm), there is one layer of cells: **0.4 kWh, about 1.4 h**. Let the box hang to 120 mm, still clear of every knee between the two chairs: three layers, **1.15 kWh, about 4 h** at 250 W, and 10 kg. | Two packs, the second in the south bay beside the computer |
+| Inverter | The OLED takes 120 V AC: a 300 W pure-sine inverter (estimate $100 to $200) in the south bay | A future panel module run from DC |
+| Charging | A charger in the north bay. Its lead goes to the east-wall outlet after the game and is then put away. | A cord during play only: simpler and about $500 cheaper, but it crosses the walkway, which the room rules out ([dining room brief](https://github.com/derekbreden/shuffler/blob/main/docs/mark1-dining-room.md)) |
 
-For game nights longer than about 3.5 hours, plug in at the break. Alternatively, step up to a
-2 kWh pack in the same footprint class. That was not priced here.
+Estimates of runtime assume 90 % conversion from the cells to the screens. For a game night
+longer than the pack lasts, plug in at the break.
 
 ## Serviceability: changing a screen in twenty years
 
@@ -115,7 +116,7 @@ For game nights longer than about 3.5 hours, plug in at the break. Alternatively
 | Center, Leaf | Four screws drop the hinged steel display tray from below. The TV lies on it, unplugs and lifts off. The glass, with its touch foil, stays in the table. | The bay is a fixed volume, 1260 × 740 × 60 mm, with an adjustable cradle. Any future 55-inch 16:9 panel (lit area 1210 × 680, the frit border's window) sits under the same glass; a thinner or thicker one only changes the cradle height. |
 | Center, Turn | Two people unbolt the trunnion caps and lift the 46 kg slab out, then open the cassette's back. | The same bay inside the cassette |
 | Seat screens | Each screen sits in a 3D-printed adapter frame behind its trim. Remove the trim and two screws, and the module (screen, Pi, cables) comes out. | Print a new adapter frame for whatever bar or slate exists then. The pocket in the walnut never changes. |
-| Computers, battery | All on the tray, on standard connectors | Pis and mini PCs are commodity parts. The table only needs Ethernet, HDMI and USB. |
+| Computers, battery | In the south and north bays under the top, on standard connectors | Pis and mini PCs are commodity parts. The table only needs Ethernet, HDMI and USB. |
 
 ## Parts with no good real example
 
@@ -126,6 +127,7 @@ For game nights longer than about 3.5 hours, plug in at the break. Alternatively
 - **A 55-in OLED rated for face-up use at 4K:** none. The C-series is used outside its
   warranty conditions.
 - **Prices for Visual Planet, Zytronic and Kinetrol parts:** quote only.
+- **A flat 1 kWh LiFePO4 pack:** none found off the shelf that fits 120 mm under the top. It has to be built from cells.
 - **A 9-in over-travel drawer runner** for the Slide's 232 mm travel from a 230 mm box: none was priced.
-- **The Slide's tilting cradle and the Rise's 18° lean:** no off-the-shelf part does either
+- **The Slide's tilting cradle and the Rise's 32° lean:** no off-the-shelf part does either
   motion. Both are simple custom parts (a cam slot, a printed cradle).

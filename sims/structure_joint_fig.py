@@ -69,13 +69,13 @@ def main():
     t0, t1 = fit["t_far"] - LEG["apron_tenons"]["size"][0], fit["t_far"]
     poly(c, [(lcx - s, yo - t1), (xo, yo - t1), (xo, yo - t0), (lcx - s, yo - t0)], "#6b4f33", "#3d2b1a", 0.8)
     poly(c, [(xo - t1, lcy - s), (xo - t0, lcy - s), (xo - t0, yo), (xo - t1, yo)], "#6b4f33", "#3d2b1a", 0.8)
-    c0, c1 = fit["off"] + 1, fit["off"] + 1 + LEG["steel_core"][0]
+    c0, c1 = fit["off"] + 1, fit["off"] + 1 + LEG["steel_core"]["section"][0]
     poly(c, [(xo - c1, yo - c1), (xo - c0, yo - c1), (xo - c0, yo - c0), (xo - c1, yo - c0)], "#57606a", "#24292f")
     cc = (xo - (c0 + c1) / 2, yo - (c0 + c1) / 2)
     # Braced corner: two tubes and a gusset from the ring to the core.
-    poly(c, [(rox, roy), (cc[0] - 20, cc[1] - 20), (rox, roy - 150)], "#1a7f3733", GREEN, 1.5)
+    poly(c, [(rox, roy), (cc[0] - 20, cc[1] - 20), (rox, roy - 170)], "#1a7f3733", GREEN, 1.5)
     seg(c, (rox, roy), cc, GREEN, 7)
-    seg(c, (rox, roy - 150), cc, GREEN, 7)
+    seg(c, (rox, roy - 170), cc, GREEN, 7)
     # Labels in the side panel.
     px = 720
     y = 100

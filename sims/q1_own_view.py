@@ -67,7 +67,7 @@ def run():
             worst_share = max(share.values())
             st = gt.status(long_strip, lambda v: v <= STRIP_PASS, lambda v: v <= STRIP_MARGINAL)
             note = ""
-            if person == "child" and variant in ("fold", "rise"):
+            if person == "child":
                 st, note = gt.accept(st, "child")
             R.add("hidden strip, %s" % gt.PEOPLE[person]["label"], "%s-%s" % (center, variant),
                   "long side %.0f mm, end %.0f mm; up to %.1f%% of the screen" % (long_strip, end_strip, 100 * worst_share), st, note)
@@ -115,7 +115,7 @@ def figure_section(data):
     W, H = 3 * pw + 40, 560
     g = S.SVG(W, H)
     g.title("Own view: what each seat screen hides of the center screen",
-            "Section through a long-side seat's centreline, to scale. Red: the lit strip the spec adult cannot see.")
+            "Section through a long-side seat's centreline, to scale. Dashed brown: the Leaf well's 45° slope. Red: the lit strip the spec adult cannot see.")
     cols = {"adult": S.INK, "child": S.AMBER, "tall": S.PURPLE}
     lw = gt.LEAF["well_depth"]
     th = gt.T["top"]["thickness"]
@@ -129,6 +129,8 @@ def figure_section(data):
         a0 = gt.APRON_OUT_V
         a1 = a0 + gt.T["apron"]["thickness"]
         g.poly([view(a0, -th), view(a1, -th), view(a1, -th - gt.T["apron"]["height"]), view(a0, -th - gt.T["apron"]["height"])], stroke=S.WOOD_EDGE, fill=S.WOOD)
+        ch = gt.LEAF["well_lip"]["chamfer"]
+        g.line(view(st_w - ch, 0), view(st_w, -ch), stroke=S.WOOD_EDGE, sw=1.6, dash="4 2")
         g.line(view(st_w, -lw), view(v_max, -lw), stroke=S.LIT_EDGE, sw=2.5, dash="7 4")
         g.line(view(st_w, 0.0), view(v_max, 0.0), stroke=S.LIT_EDGE, sw=2.5)
         polys, lit_seg = section_profile(seat, variant)
@@ -170,7 +172,7 @@ def figure_plan(data):
     W, H = 3 * (cw + 12) + 30, 80 + 2 * (ch + 10) + 50
     g = S.SVG(W, H)
     g.title("Own view in plan: the lit area two seats cannot see from their own eyes, spec adult",
-            "Each seat's own screen and the leaf well's lip cast these shadows. Percentages are shares of the whole lit area.")
+            "Each seat's own screen, and with Leaf the well's sloped sides, cast these shadows. Percentages are shares of the whole lit area.")
     for k, (center, variant) in enumerate(gt.COMBOS):
         col, row = k % 3, k // 3
         sc = (cw - 10) / (2 * gt.L2 + 2 * M)

@@ -242,22 +242,30 @@ def _clear():
         bpy.data.meshes.remove(me)
 
 
+CASES = (
+    # (center_t, seat_t, props): dinner wants the center covered and the seat screens stowed
+    (0.0, 0.0, "dinner"),
+    (0.0, 0.0, "game"),
+    (1.0, 1.0, "game"),
+)
+
+
 def clearance(centers="leaf,turn", seats="fold,rise,slide", poses="tucked,seated"):
-    """For every table combination, stowed and deployed: does any chair or prop touch the table?"""
+    """Every table combination x stowed/deployed x tucked/seated x dinner/game: does anything touch?"""
     spec = runtime.spec()
     from gametable import stage as stage_pkg
 
     report = []
     for center in centers.split(","):
         for seat in seats.split(","):
-            for t in (0.0, 1.0):
+            for ct, st, props in CASES:
                 for pose in poses.split(","):
                     _clear()
                     for name in scene.COLLECTIONS:
                         scene.collection(name)
-                    kind = table(spec, center, seat, t, t)
-                    res = stage_pkg.build(spec, "room", chairs=True, center=center, center_t=t, seat=seat,
-                                          chair_pose=pose, props="auto")
+                    kind = table(spec, center, seat, ct, st)
+                    res = stage_pkg.build(spec, "room", chairs=True, center=center, center_t=ct, seat=seat,
+                                          chair_pose=pose, props=props)
                     deps = bpy.context.evaluated_depsgraph_get()
                     table_obs = [o for o in bpy.data.collections["table"].all_objects if o.type == "MESH"]
                     stage_obs = [o for o in bpy.data.collections["stage"].all_objects if o.type == "MESH" and (
@@ -265,15 +273,17 @@ def clearance(centers="leaf,turn", seats="fold,rise,slide", poses="tucked,seated
                     ttrees = [(o, _tree(o, deps)) for o in table_obs]
                     hits = []
                     for so in stage_obs:
-                        st = _tree(so, deps)
-                        if st is None:
+                        tr = _tree(so, deps)
+                        if tr is None:
                             continue
                         for to, tt in ttrees:
-                            if tt is not None and st.overlap(tt):
+                            if tt is not None and tr.overlap(tt):
                                 hits.append(f"{so.name} x {to.name}")
-                    report.append({"center": center, "seat": seat, "t": t, "pose": pose, "table": kind,
-                                   "hits": hits, "prop_problems": res.get("props", {}).get("problems")})
+                    report.append({"center": center, "seat": seat, "center_t": ct, "seat_t": st, "props": props,
+                                   "pose": pose, "table": kind, "hits": hits,
+                                   "prop_problems": res.get("props", {}).get("problems")})
     path = runtime.out("stage/clearance.json")
     with open(path, "w") as f:
         json.dump(report, f, indent=1)
-    return {"cases": len(report), "with_hits": [r for r in report if r["hits"] or r["prop_problems"]]}
+    return {"cases": len(report), "tables": sorted({r["table"] for r in report}),
+            "with_problems": [r for r in report if r["hits"] or r["prop_problems"]]}

@@ -140,26 +140,24 @@ def center_lit(center):
     return Rect((0.0, 0.0, glass_z(center)), X, Y, AL2, AW2)
 
 
-def top_boxes(center):
-    """The top's four frame members (corner radius ignored), and the leaf well's ledge."""
-    z = (TOP_UNDER, TOP_Z)
-    boxes = [
-        Box.frame((0, 0, 0), (X, Y, Z), [(-L2, L2), (OW2, W2), z], "stile_north"),
-        Box.frame((0, 0, 0), (X, Y, Z), [(-L2, L2), (-W2, -OW2), z], "stile_south"),
-        Box.frame((0, 0, 0), (X, Y, Z), [(OL2, L2), (-OW2, OW2), z], "end_rail_east"),
-        Box.frame((0, 0, 0), (X, Y, Z), [(-L2, -OL2), (-OW2, OW2), z], "end_rail_west"),
+def _frame(ol2, ow2, z, tag):
+    return [
+        Box.frame((0, 0, 0), (X, Y, Z), [(-L2, L2), (ow2, W2), z], "stile_north" + tag),
+        Box.frame((0, 0, 0), (X, Y, Z), [(-L2, L2), (-W2, -ow2), z], "stile_south" + tag),
+        Box.frame((0, 0, 0), (X, Y, Z), [(ol2, L2), (-ow2, ow2), z], "end_rail_east" + tag),
+        Box.frame((0, 0, 0), (X, Y, Z), [(-L2, -ol2), (-ow2, ow2), z], "end_rail_west" + tag),
     ]
-    if center == "leaf":
-        lw, lt = LEAF["ledge"]["width"], LEAF["ledge"]["thickness"]
-        gz = glass_z(center)
-        lz = (gz, gz + lt)
-        boxes += [
-            Box.frame((0, 0, 0), (X, Y, Z), [(-OL2, OL2), (OW2 - lw, OW2), lz], "ledge_n"),
-            Box.frame((0, 0, 0), (X, Y, Z), [(-OL2, OL2), (-OW2, -OW2 + lw), lz], "ledge_s"),
-            Box.frame((0, 0, 0), (X, Y, Z), [(OL2 - lw, OL2), (-OW2, OW2), lz], "ledge_e"),
-            Box.frame((0, 0, 0), (X, Y, Z), [(-OL2, -OL2 + lw), (-OW2, OW2), lz], "ledge_w"),
-        ]
-    return boxes
+
+
+def top_boxes(center):
+    """The top's four frame members (corner radius ignored). With Leaf the well's sides slope at
+    45 degrees from the top surface to the glass; modelled as a step at the glass's height, which
+    blocks exactly the same sightlines for any eye whose line falls at less than 45 degrees."""
+    if center != "leaf":
+        return _frame(OL2, OW2, (TOP_UNDER, TOP_Z), "")
+    c = LEAF["well_lip"]["chamfer"]
+    gz = glass_z(center)
+    return _frame(OL2 + c, OW2 + c, (TOP_UNDER, TOP_Z), "") + _frame(OL2, OW2, (TOP_UNDER, gz), "_below_slope")
 
 # ---------------------------------------------------------------- seats
 
@@ -228,14 +226,15 @@ def seat_parts(seat, variant, travel=1.0):
         v_glass = vc - sv / 2 + 3                      # the glass's front face
         lift = r["travel"] * travel
         phi = math.radians(r["recline_deg"] * travel)
-        wp = -r["depth_below_top_surface"] + lift      # tilt pivot rides up with the lift
+        rest = max(r["depth_below_top_surface"] - 4, cap + 0.3 + g[1] + 1.0)
+        wp = -rest + lift                              # tilt pivot rides up with the lift
         piv = seat.w(0, v_glass, wp)
         S = seat.vw(math.sin(phi), math.cos(phi))
         N = seat.vw(-math.cos(phi), math.sin(phi))
         # offsets from the pivot in the panel's own (s up, n toward the sitter)
         top = lift - cap - wp                         # cap's underside, from the pivot
         cap_box = Box.frame(piv, (seat.R, S, N), [(-su / 2 + 1, su / 2 - 1), (top, top + cap), (-(vc + sv / 2 - 1 - v_glass), v_glass - (vc - sv / 2 + 1))], "rise_cap")
-        glass_c = top - 3 - g[1] / 2
+        glass_c = top - 0.3 - g[1] / 2
         panel = Box.frame(piv, (seat.R, S, N), [(-su / 2 + 3, su / 2 - 3), (glass_c - g[1] / 2, top), (-(vc + 3 - v_glass), 0)], "rise_panel")
         a = DISP["bar"]["active"]
         lit = Rect(lin((1, piv), (glass_c, S), (0.5, N)), seat.R, S, a[0] / 2, a[1] / 2)

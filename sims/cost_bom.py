@@ -83,13 +83,14 @@ def lines(center, seat):
         ("Electronics", "Raspberry Pi 5 4 GB x 6 with power, card, cooler", 6 * 95, 6 * 135),
         ("Electronics", "Ethernet switch, USB-C PD boards, cables, connectors", 250, 450),  # ASSUMED
         ("Electronics", "Sound: Fosi TB10D, 4 exciters, 1 bass shaker", 59.99 + 4 * 14.29 + 58.60, 79.99 + 4 * 14.29 + 79.99),
-        ("Power", "Anker SOLIX C1000 Gen 2, 1 kWh", 429, 799),
+        ("Power", "Flat LiFePO4 pack, 1.15 kWh: 60 cells, BMS, steel case", 300, 500),       # ASSUMED
+        ("Power", "300 W pure-sine inverter for the OLED", 100, 200),                     # ASSUMED
+        ("Power", "Battery charger", 60, 120),                                            # ASSUMED
         ("Finish", "Oil and varnish, abrasives", 150, 300),                                 # ASSUMED
     ]
     if center == "leaf":
         r += [
             ("Steel", "Glass seat angle and display tray", 100, 200),                       # ASSUMED
-            ("Bronze", "Leaf ledge", 100, 250),                                             # ASSUMED
         ]
         hours = 35
     else:

@@ -21,9 +21,9 @@
 <polygon points="583.7,152.8 703.3,152.8 703.3,141.8 583.7,141.8" fill="#6b4f33" stroke="#3d2b1a" stroke-width="0.8"/>
 <polygon points="673.9,243.0 684.9,243.0 684.9,123.4 673.9,123.4" fill="#6b4f33" stroke="#3d2b1a" stroke-width="0.8"/>
 <polygon points="610.4,216.3 665.6,216.3 665.6,161.1 610.4,161.1" fill="#57606a" stroke="#24292f" stroke-width="1.2"/>
-<polygon points="442.0,367.2 619.6,207.1 442.0,505.2" fill="#1a7f3733" stroke="#1a7f37" stroke-width="1.5"/>
+<polygon points="442.0,367.2 619.6,207.1 442.0,523.6" fill="#1a7f3733" stroke="#1a7f37" stroke-width="1.5"/>
 <line x1="442.0" y1="367.2" x2="638.0" y2="188.7" stroke="#1a7f37" stroke-width="7.0"/>
-<line x1="442.0" y1="505.2" x2="638.0" y2="188.7" stroke="#1a7f37" stroke-width="7.0"/>
+<line x1="442.0" y1="523.6" x2="638.0" y2="188.7" stroke="#1a7f37" stroke-width="7.0"/>
 <line x1="720.0" y1="102.0" x2="754.0" y2="102.0" stroke="#1a7f37" stroke-width="6.0"/>
 <text x="766.0" y="107.0" font-size="13.0" text-anchor="start" fill="#1f2328">Braced corner: two 40 x 64 tubes and an 8 mm</text>
 <text x="766.0" y="125.0" font-size="13.0" text-anchor="start" fill="#1f2328">gusset from the ring to the leg core. Every</text>

@@ -13,10 +13,10 @@ import anthro as A
 import gt
 import svg as S
 
-# The Rise lift under the top, as the scene builds it (model/gametable/geometry/seats.py): steel
-# side plates 56 deep centred 2 mm inboard of the slot, a base plate 28 below the housing's bottom,
-# and a 28 mm motor hanging 44 below that, on the slot's centreline.
-LIFT_V, LIFT_OFF, BASE_BELOW, MOTOR_R, MOTOR_BELOW = 56, 2, 28, 14, 72
+# The Rise lift under the top, as the scene builds it (model/gametable/geometry/seats.py): a closed
+# black well 54 mm deep (front to back) around the slot, as deep as the spec's limit, with the
+# guides and drive beside the screen at the slot's ends, no lower than the well.
+RISE_WELL_V = 54
 OK_MM = 25        # clearance wanted over a thigh or knee
 
 
@@ -64,9 +64,7 @@ def elements(variant, out):
     els = [("apron", gt.APRON_OUT_V, gt.APRON_OUT_V + gt.T["apron"]["thickness"], ab)]
     if variant == "rise":
         c = sv["rise"]["slot_center_v"]
-        dz = gt.TOP_Z - sv["rise"]["depth_below_top_surface"]
-        els.append(("Rise lift base", c + LIFT_OFF - LIFT_V / 2, c + LIFT_OFF + LIFT_V / 2, dz - BASE_BELOW))
-        els.append(("Rise motor", c - MOTOR_R, c + MOTOR_R, dz - MOTOR_BELOW))
+        els.append(("Rise well", c - RISE_WELL_V / 2, c + RISE_WELL_V / 2, gt.TOP_Z - sv["rise"]["depth_below_top_surface"]))
     if variant == "slide":
         d = sv["slide"]
         fh, ft = d["front"][1], d["front"][2]
@@ -153,7 +151,7 @@ def figure(data):
     W, H = 1500, 700
     g = S.SVG(W, H)
     g.title("Knees and thighs: what sits over the legs at a long-side seat",
-            "Section through the seat's centreline, to scale. ANSUR II bodies in the spec's chair; Rise lift drawn as the scene builds it.")
+            "Section through the seat's centreline, to scale. ANSUR II bodies in the spec's chair; the Rise well drawn as the scene builds it.")
     sc = 0.5
     view = S.View(-760, 1120, sc, 30, 80)
     g.line(view(-760, 0), view(1000, 0), stroke=S.MUTED, sw=1.5)
@@ -182,7 +180,7 @@ def figure(data):
         g.circle(view(vk, bd["knee_top"]), 4, stroke=col, fill=col)
     x0, y0 = 960, 150
     g.text((x0, y0), "Clearance over the top of the leg", 15, weight="600")
-    rows = [(("fold", "apron"), "Apron"), (("rise", "Rise lift base"), "Rise lift, base plate"), (("rise", "Rise motor"), "Rise lift, motor"),
+    rows = [(("fold", "apron"), "Apron"), (("rise", "Rise well"), "Rise well"),
             (("slide", "Slide front"), "Slide drawer, stowed"), (("slide", "Slide front (out)"), "Slide drawer out, front"),
             (("slide", "Slide box (out)"), "Slide drawer out, box")]
     g.text((x0 + 250, y0 + 26), "tall man", 12.5, fill=S.MUTED)
@@ -197,9 +195,9 @@ def figure(data):
             col = S.GREEN if cval is None or cval >= OK_MM else S.AMBER if cval >= 0 else S.RED
             g.text((x0 + 250 + 90 * j, y), txt, 13.5, fill=col, weight="600")
     worst = min(turn_clearances(body(p), True) for p in PEOPLE)
-    g.text((x0, y0 + 50 + 24 * 6 + 16), "Turn circle to the nearest knee or toe: %.0f mm" % worst, 13.5)
+    g.text((x0, y0 + 50 + 24 * 5 + 16), "Turn circle to the nearest knee or toe: %.0f mm" % worst, 13.5)
     g.legend(x0, 500, [("box", S.INK, "95th-percentile man (dot: top of the knee)"), ("box", S.BLUE, "median woman"),
-                       ("box", S.RED, "Slide drawer, out"), ("dash", S.AMBER, "Rise lift: base plate and motor"),
+                       ("box", S.RED, "Slide drawer, out"), ("dash", S.AMBER, "Rise well (the lift's lowest part)"),
                        ("dash", S.PURPLE, "Turn slab's swept circle, r %.1f" % slab_radius())])
     S.scale_bar(g, view, 40, H - 30, 200)
     g.save("knees-section.svg")

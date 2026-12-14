@@ -10,12 +10,31 @@ from __future__ import annotations
 
 import math
 
-# (half width along u, v from, v to) of each seat mechanism, with a few mm of margin
-KEEP = {
-    "fold": {"stowed": (194.0, 24.0, 160.0), "open": (196.0, 22.0, 252.0)},
-    "rise": {"stowed": (194.0, 91.0, 133.0), "open": (196.0, 60.0, 180.0)},
-    "slide": {"stowed": None, "open": None},
-}
+MARGIN = 6.0
+
+
+def keep(spec: dict) -> dict:
+    """(half width along u, v from, v to) of each seat mechanism, stowed and open, from the spec.
+
+    Stowed is the lid or cap in the top. Open adds where it swings or rises: the Fold lid folds
+    back over its inboard hinge, the Rise screen comes up out of its slot and leans.
+    """
+    var = spec["seats"]["variants"]
+    f = var["fold"]
+    lw, ld = f["lid"][0], f["lid"][1]
+    f0, f1 = f["near_edge_v"], f["near_edge_v"] + ld
+    swing = f1 + ld * abs(math.cos(math.radians(180 - f["open_angle_deg"])))
+    r = var["rise"]
+    sw, sd = r["slot"]
+    r0, r1 = r["slot_center_v"] - sd / 2, r["slot_center_v"] + sd / 2
+    lean = (r["travel"] + 10) * math.sin(math.radians(r["recline_deg"]))
+    m = MARGIN
+    return {
+        "fold": {"stowed": (lw / 2 + m, f0 - m, f1 + m), "open": (lw / 2 + m, f0 - m, swing + m)},
+        "rise": {"stowed": (sw / 2 + m, r0 - m, r1 + m), "open": (sw / 2 + m, r0 - lean - m, r1 + lean + m)},
+        "slide": {"stowed": None, "open": None},
+    }
+
 
 # footprints in the item's own frame: ("circle", r) or ("rect", width_u, length_v)
 FOOTPRINT = {
@@ -34,13 +53,28 @@ FOOTPRINT = {
 }
 
 
-def keepout(variant: str | None, state: str):
+def keepout(spec: dict, variant: str | None, state: str):
+    k = keep(spec)
     if variant is None:
-        rects = [KEEP[v][state] for v in KEEP if KEEP[v][state]]
+        rects = [k[v][state] for v in k if k[v][state]]
         if not rects:
             return None
         return (max(r[0] for r in rects), min(r[1] for r in rects), max(r[2] for r in rects))
-    return KEEP[variant][state]
+    return k[variant][state]
+
+
+def center_hole(spec: dict, center: str | None):
+    """Half length and half width of what is open in the top when the center is uncovered."""
+    if center == "turn":
+        o = spec["table"]["top"]["opening"]
+        return o["length"] / 2, o["width"] / 2
+    lip = spec["center"]["variants"]["leaf"].get("well_lip", {})
+    o = spec["table"]["top"]["opening"]
+    grow = lip.get("chamfer", 0)
+    return o["length"] / 2 + grow, o["width"] / 2 + grow
+
+
+PLATE_EDGE = 32.0  # a place setting's normal distance from the table's edge, where nothing is cut
 
 
 class Seat:
@@ -67,8 +101,9 @@ def _item(kind, seat, u, v, turn=0.0, **extra):
 def dinner(spec: dict, seat_variant: str | None = None, center_covered: bool = True) -> list[dict]:
     """Six places and a low centerpiece. Plates sit past any stowed lid or slot."""
     items = []
-    ko = keepout(seat_variant, "stowed")
-    vp = 205.0 if ko is None else max(205.0, ko[2] + 131.0 + 10.0)
+    ko = keepout(spec, seat_variant, "stowed")
+    pr = FOOTPRINT["plate"][1]
+    vp = PLATE_EDGE + pr if ko is None else ko[2] + pr + 4.0
     for p in spec["seats"]["positions"]:
         s = Seat(p)
         items.append(_item("plate", s, 0.0, vp))
@@ -86,7 +121,7 @@ def dinner(spec: dict, seat_variant: str | None = None, center_covered: bool = T
 def game(spec: dict, seat_variant: str | None = None) -> list[dict]:
     """Drinks on coasters beside the seat screens, two bowls of snacks, a phone, a score pad."""
     items = []
-    ko = keepout(seat_variant, "open")
+    ko = keepout(spec, seat_variant, "open")
     side = 256.0 if ko is None else max(ko[0], 150.0) + 62.0
     seats = {p["id"]: Seat(p) for p in spec["seats"]["positions"]}
     drinks = {0: "drink_amber", 1: "water", 2: "drink_amber", 3: "drink_amber", 5: "water"}
@@ -139,7 +174,7 @@ def _overlap(p, q):
 
 
 def check(spec: dict, items: list[dict], seat_variant: str | None, state: str,
-          center_uncovered: bool) -> list[str]:
+          center_uncovered: bool, center: str | None = None) -> list[str]:
     """Every overlap between props, with a seat mechanism, off the table, or on the center screen."""
     problems = []
     polys = [(it, polygon(it)) for it in items]
@@ -154,9 +189,10 @@ def check(spec: dict, items: list[dict], seat_variant: str | None, state: str,
             if _overlap(polys[i][1], polys[j][1]):
                 problems.append(f"{a['kind']}@{a['seat']} overlaps {b['kind']}@{b['seat']}")
     seats = [Seat(p) for p in spec["seats"]["positions"]]
-    ko = keepout(seat_variant, state)
+    ko = keepout(spec, seat_variant, state)
     hl, hw = spec["table"]["length"] / 2, spec["table"]["width"] / 2
-    gl, gw = (spec["center"]["glass"]["size"][0] / 2 + 4, spec["center"]["glass"]["size"][1] / 2 + 4)
+    gl, gw = center_hole(spec, center)
+    gl, gw = gl + 4, gw + 4
     for it, pg in polys:
         if any(abs(x) > hl - 15 or abs(y) > hw - 15 for x, y in pg):
             problems.append(f"{it['kind']}@{it['seat']} is off the table")
@@ -178,7 +214,10 @@ if __name__ == "__main__":
     import pathlib
 
     spec = json.loads((pathlib.Path(__file__).parents[3] / "spec" / "table.json").read_text())
+    print(keep(spec))
     for variant in (None, "fold", "rise", "slide"):
-        d = check(spec, dinner(spec, variant), variant, "stowed", False)
-        g = check(spec, game(spec, variant), variant, "open", True)
-        print(variant, "dinner:", d or "clear", "| game:", g or "clear")
+        for center in ("leaf", "turn"):
+            d = check(spec, dinner(spec, variant), variant, "stowed", False, center)
+            g = check(spec, game(spec, variant), variant, "open", True, center)
+            vp = next(i for i in dinner(spec, variant) if i["kind"] == "plate" and i["seat"] == 0)["y"] + 686
+            print(variant, center, f"plate center v={vp:.0f}", "dinner:", d or "clear", "| game:", g or "clear")

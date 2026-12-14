@@ -236,7 +236,7 @@ def build_felt(m):
     t.output(bsdf.outputs[0])
 
 
-def build_glass(m, roughness=0.11, tint=(0.985, 0.99, 0.987)):
+def build_glass(m, roughness=0.17, tint=(0.985, 0.99, 0.987)):
     """A flat cover plate: rays pass straight through; the reflection is soft, as on etched glass."""
     t = fresh(m)
     clear = t.node("ShaderNodeBsdfTransparent", {"Color": tint})
@@ -264,7 +264,7 @@ def build_plain(m, color, roughness=0.5, metallic=0.0, coat=0.0, bump=0.0, bump_
 
 
 def build_chair_wood(m):
-    build_stained_wood(m, ESPRESSO, coat=0.35)
+    build_stained_wood(m, ESPRESSO, coat=0.35, stain=0.6)
 
 
 def build_chair_fabric(m):
@@ -497,9 +497,9 @@ def build_leafy(m, color, translucency=0.35):
     t.output(t.mix_shader(translucency, bsdf.outputs[0], tr.outputs[0]))
 
 
-def build_stained_wood(m, palette, coat=0.4):
+def build_stained_wood(m, palette, coat=0.4, stain=1.0):
     t = fresh(m)
-    base, rough, normal, coat_normal, endgrain, _ = walnut_tree(t, palette=palette)
+    base, rough, normal, coat_normal, endgrain, _ = walnut_tree(t, palette=palette, stain=stain)
     bsdf = t.principled(Base_Color=base, Roughness=t.add(rough, 0.03), Normal=normal,
                         Coat_Weight=coat, Coat_Roughness=0.25, Coat_Normal=coat_normal)
     t.output(bsdf.outputs[0])
@@ -532,7 +532,7 @@ BUILDERS = {
     "chandelier_bronze": lambda m: build_bronze(m, worn=False, darker=0.75),
     "lamp_shade": lambda m: build_shade(m, mat.NAMES["lamp_shade"]),
     "candle_sleeve": lambda m: build_shade(m, mat.NAMES["candle_sleeve"]),
-    "cabinet_espresso": lambda m: build_stained_wood(m, ESPRESSO, coat=0.5),
+    "cabinet_espresso": lambda m: build_stained_wood(m, ESPRESSO, coat=0.5, stain=0.6),
     "counter_stone": lambda m: build_speckle(m, mat.NAMES["counter_stone"], roughness=0.18, coat=0.5, scale=900.0),
     "appliance_steel": lambda m: build_plain(m, (0.55, 0.55, 0.54), roughness=0.28, metallic=1.0, bump=0.02),
     "sofa_fabric": lambda m: build_fabric(m, mat.NAMES["sofa_fabric"], pitch=0.0025),

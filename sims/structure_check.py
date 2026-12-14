@@ -52,7 +52,9 @@ opening_y = TOP["opening"]["width"]
 A_T, I_T, I_TW, J_T = rect_tube(tube_b, tube_h, tube_t)
 EI_T = STEEL_E * I_T
 GJ_T = STEEL_G * J_T
-CORE = tuple(LEG["steel_core"])
+CORE = tuple(LEG["steel_core"]["section"])
+CORE_OFF = LEG["steel_core"]["offset_from_outer_faces"]
+CORE_LEN = LEG["steel_core"]["length"]
 bracket_len = math.hypot(leg_cx - ring_out[0], leg_cy - ring_out[1])
 
 BORE_CLEAR = 1.0      # ASSUMED radial clearance of the core in its bore
@@ -86,12 +88,11 @@ def leg_fit():
     bore = CORE[0] + 2 * BORE_CLEAR
     centred_off = (S_TOP - bore) / 2                        # bore's near side, core centred
     wall_centred = centred_off - t_far
-    off = t_far + MIN_WALL                                  # least offset that keeps MIN_WALL
-    # How far down a core at that offset can run before the tapering inner faces reach it.
-    z = leg_bottom
-    while leg_section(z) < off + bore + MIN_WALL:
-        z += 1
-    return dict(t_far=t_far, bore=bore, wall_centred=wall_centred, off=off, z_end=z,
+    off = CORE_OFF
+    z_end = underside - CORE_LEN                            # the core runs down from the top's underside
+    inner_wall = leg_section(z_end) - (off + bore)          # wood left at the core's lowest point
+    return dict(t_far=t_far, bore=bore, wall_centred=wall_centred, off=off, z_end=z_end,
+                wall_tenon=off - t_far, inner_wall=inner_wall,
                 apron_h=AP["height"], tenons_h=2 * at["size"][1])
 
 
@@ -166,6 +167,19 @@ def turn_slab():
     return m, zc, parts
 
 
+def battery_bay(depth=None):
+    """The battery box between the two north seats, as model/gametable/geometry/hidden.py places it:
+    x -230..120, from 25 mm outside the ring to 6 mm inside the apron, 58 mm deep under the top.
+    Cells ASSUMED: LiFePO4 32700, 32 mm across, 70 mm long, 19.2 Wh, 0.14 kg, lying flat;
+    5 mm of case on every side."""
+    by0 = ring_out[1] + 25
+    by1 = W / 2 - inset - AP["setback_from_leg_face"] - AP["thickness"] - 6
+    dx, dy, dz = 350.0, by1 - by0, depth or 58.0
+    n = int((dx - 10) // 70) * int((dy - 10) // 32) * int((dz - 10) // 32)
+    wh = n * 19.2
+    return dict(dims=(dx, dy, dz), cells=n, wh=wh, kg=n * 0.14 + 1.5, hours=wh * 0.9 / 250)
+
+
 def mass_parts(center, seat, fit):
     p = []
     p.append(("wood", "stiles (2)", 2 * L * TOP["stile_width"] * TT * WALNUT_RHO))
@@ -179,9 +193,9 @@ def mass_parts(center, seat, fit):
         aprons -= 6 * f[0] * f[1] * AP["thickness"] * WALNUT_RHO
     p.append(("wood", "aprons (4)", aprons))
 
-    p.append(("steel", "ring 40x80x3", A_T * (2 * ring_cl_x + 2 * ring_cl_y) * STEEL_RHO))
+    p.append(("steel", "ring %dx%dx%d" % (tube_b, tube_h, tube_t), A_T * (2 * ring_cl_x + 2 * ring_cl_y) * STEEL_RHO))
     p.append(("steel", "braced corners (4)", 4 * (2 * bracket_len * A_T * STEEL_RHO + 1.0)))
-    p.append(("steel", "leg cores 60x60x5 (4)", 4 * rect_tube(*CORE)[0] * core_len * STEEL_RHO))
+    p.append(("steel", "leg cores %dx%dx%d (4)" % CORE, 4 * rect_tube(*CORE)[0] * core_len * STEEL_RHO))
     p.append(("steel", "flanges, bolts, levelers", 8.0))                       # ASSUMED
 
     gx, gy = GL["size"]
@@ -190,10 +204,8 @@ def mass_parts(center, seat, fit):
     p.append(("bronze", "trim, sabots, pulls", 2 * (gx + gy) * TOP["trim"]["width"] * 10 * BRONZE_RHO + 4 * 0.45 + 0.5))
 
     if center == "leaf":
-        lv = LV["leaves"]
-        p.append(("wood", "leaves (3), veneer on core", lv["count"] * lv["size"][0] * lv["size"][1] * lv["size"][2] * WALNUT_RHO))
+        p.append(("wood", "leaves (3), veneer on core", sum(a * b * c for a, b, c in LV["leaves"]["sizes_top"]) * WALNUT_RHO))
         p.append(("steel", "glass seat angle + display tray", 2 * (gx + gy) * 1.36e-3 + 9.0))   # ASSUMED
-        p.append(("bronze", "leaf ledge", 2 * (gx + gy) * 10 * 3 * BRONZE_RHO))
     else:
         _, _, parts = turn_slab()
         p.append(("wood", "slab face: veneer + honeycomb", parts[0][1] + parts[1][1]))
@@ -206,7 +218,7 @@ def mass_parts(center, seat, fit):
     if per_seat[2]:
         p.append(("wood", "drawer boxes / caps (6)", 6 * per_seat[2]))
     p.append(("electronics", "computers, audio, wiring", 6.0))                   # ASSUMED
-    p.append(("electronics", "battery 1 kWh LiFePO4", 11.3))                     # Anker SOLIX C1000 Gen 2
+    p.append(("electronics", "battery pack, north bay", battery_bay()["kg"]))
     return p
 
 
@@ -244,9 +256,9 @@ def main(figs):
     out("\n## Leg: apron through-tenons beside the 60 x 60 x 5 core")
     out("tenon's far side %.0f mm from the outer face; bore %.0f mm" % (fit["t_far"], fit["bore"]))
     out("core centred in the 130 leg: %.0f mm of wood between mortise and bore" % fit["wall_centred"])
-    out("core set %.0f mm from both outer faces (%.0f mm wall): runs from the top down to %.0f mm above the floor (core %.0f mm long)"
-        % (fit["off"], MIN_WALL, fit["z_end"], underside - fit["z_end"]))
-    out("two stacked tenons %.0f mm of the apron's %.0f mm" % (fit["tenons_h"], fit["apron_h"]))
+    out("core %.0f mm in from both outer faces: %.0f mm of wood beside the tenons; it ends %.0f mm above the floor with %.0f mm of wood on its inner side"
+        % (fit["off"], fit["wall_tenon"], fit["z_end"], fit["inner_wall"]))
+    out("two stacked tenons %.0f mm of the apron's %.0f mm, shoulders %.0f mm each" % (fit["tenons_h"], fit["apron_h"], (fit["apron_h"] - fit["tenons_h"]) / 2))
     R["fit"] = fit
 
     # ---- mass
@@ -310,9 +322,11 @@ def main(figs):
     out("vertical bounce of a long side: about %.0f Hz" % (math.pi / (2 * (span_long / 1000) ** 2) * math.sqrt(ei_si / mu)))
 
     # Leaves: 6 mm walnut faces on a cross-banded core; the core's stiffness is ignored.
-    bl, sl, tl = LV["leaves"]["size"]
+    bl, _, tl = LV["leaves"]["size"]
+    sl = TOP["opening"]["width"] + 2 * LV["well_lip"]["chamfer"] - tl      # bearing at mid-bevel on the slopes
     ei_leaf = WALNUT_E * bl * (tl ** 3 - (tl - 12) ** 3) / 12
-    gap = LV["ledge"]["thickness"]
+    gap = LV["well_depth"] - tl
+    out("leaf span between its bevel bearings: %.0f mm" % sl)
     for P in (300.0, 981.0):
         s = (P * sl / 4) * (tl / 2) / (ei_leaf / WALNUT_E)
         out("leaf: %.0f N at its middle -> %.2f mm sag (room below %.0f mm), face stress %.1f MPa vs MOR %.0f"
@@ -371,6 +385,14 @@ def main(figs):
     out("Leaf with a bolt-in cross member: +%.0f %%" % (100 * GJ_T * ring_cl_y / (C_ring + C_wood)))
     out("floor out of plane across the feet (3/16 in per 10 ft, ASSUMED): %.1f mm" % (4.8 * math.hypot(a_f, b_f) / 3048))
 
+    # ---- battery
+    out("\n## Battery bay")
+    for dz in (58.0, 120.0):
+        b = battery_bay(dz)
+        out("box %.0f x %.0f x %.0f mm: %d cells, %.0f Wh, %.1f kg, %.1f h at 250 W (90 %% conversion)"
+            % (*b["dims"], b["cells"], b["wh"], b["kg"], b["hours"]))
+    R["battery"] = (battery_bay(58.0), battery_bay(120.0))
+
     # ---- clearances below the top
     out("\n## Below the top")
     apron_line = underside - AP["height"]
@@ -388,9 +410,9 @@ def main(figs):
         mv[n] = (d * WALNUT_CT * MC_SWING, d * WALNUT_CR * MC_SWING)
         out("| %s | %.1f | %.1f |" % (n, *mv[n]))
     lv = LV["leaves"]
-    leaves_mv = 3 * lv["size"][0] * PLY_C * MC_SWING
+    leaves_mv = sum(a for a, _, _ in lv["sizes_top"]) * PLY_C * MC_SWING
     face_mv = cy * PLY_C * MC_SWING
-    leaf_clear = TOP["opening"]["length"] - 3 * lv["size"][0] - 2 * lv["gap"]
+    leaf_clear = TOP["opening"]["length"] + 2 * LV["well_lip"]["chamfer"] - sum(a for a, _, _ in lv["sizes_top"]) - 2 * lv["gap"]
     out("three veneered leaves %.1f mm vs %.0f mm room; Turn face %.1f mm vs %.0f mm reveal" % (leaves_mv, leaf_clear, face_mv, TV["reveal_gap"]))
     out("end rail face: +/- %.1f mm about its mean against a %.0f mm setback" % (mv["end rail across its grain 344"][0] / 2, TOP["end_rail_setback"]))
     out("apron tenon ends on the leg face: +/- %.1f mm" % (mv["leg section 130"][0] / 2))

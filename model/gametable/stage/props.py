@@ -39,6 +39,21 @@ class Surface:
         if polys:
             self.tree = BVHTree.FromPolygons(verts, polys)
 
+    def heights(self, x_mm: float, y_mm: float, radius_mm: float) -> list[float]:
+        """Table heights (mm) at the center and on two rings under a footprint; None where open."""
+        if self.tree is None:
+            return [self.fallback]
+        out = []
+        pts = [(x_mm, y_mm)]
+        for frac in (0.5, 0.92):
+            for k in range(12):
+                a = 2 * math.pi * k / 12
+                pts.append((x_mm + frac * radius_mm * math.cos(a), y_mm + frac * radius_mm * math.sin(a)))
+        for px, py in pts:
+            hit, *_ = self.tree.ray_cast(Vector((px * MM, py * MM, 1.25)), Vector((0, 0, -1)), 2.0)
+            out.append(None if hit is None else hit.z / MM)
+        return out
+
     def z(self, x_mm: float, y_mm: float, radius_mm: float = 0.0) -> float:
         """The highest point of the table under a footprint of this radius, in mm."""
         if self.tree is None:
@@ -329,7 +344,8 @@ def _m(item, z_mm):
     return mesh.place(item["x"], item["y"], z_mm, item["turn"])
 
 
-def build(spec: dict, kind: str, seat_variant: str | None, center_covered: bool, surface_z: float) -> dict:
+def build(spec: dict, kind: str, seat_variant: str | None, center_covered: bool, surface_z: float,
+          center: str | None = None) -> dict:
     """Make the props and return what was placed. kind is "dinner" or "game"."""
     if kind == "dinner":
         items = places.dinner(spec, seat_variant, center_covered=center_covered)
@@ -337,7 +353,8 @@ def build(spec: dict, kind: str, seat_variant: str | None, center_covered: bool,
     else:
         items = places.game(spec, seat_variant)
         state = "open"
-    problems = places.check(spec, items, seat_variant, state, center_uncovered=not center_covered)
+    problems = places.check(spec, items, seat_variant, state, center_uncovered=not center_covered,
+                            center=center)
     surface = Surface(surface_z)
     root = mesh.empty(f"props_{kind}", gt_part="props")
     rng = mesh.jitter_rng("props", kind)
@@ -349,8 +366,14 @@ def build(spec: dict, kind: str, seat_variant: str | None, center_covered: bool,
         count[k] = i + 1
         tag = f"{k}_{it['seat']}" if it["seat"] is not None else f"{k}_{i}"
         fp = places.FOOTPRINT.get(k, ("circle", 40.0))
-        z = surface.z(it["x"], it["y"], fp[1] if fp[0] == "circle" else min(fp[1], fp[2]) / 2)
         seat = it["seat"]
+        reach = fp[1] if fp[0] == "circle" else min(fp[1], fp[2]) / 2
+        z = surface.z(it["x"], it["y"], reach)
+        if it.get("on") is None:
+            hs = surface.heights(it["x"], it["y"], reach)
+            if None in hs or max(hs) - min(hs) > 1.0:
+                problems.append(f"{k}@{seat} rests on uneven support "
+                                f"({'an opening' if None in hs else f'{max(hs) - min(hs):.1f} mm step'})")
         if k == "plate":
             make(f"plate_{seat}", Shape().add(plate(), matrix=_m(it, z)), "ceramic_white", parent=root,
                  bevel=0, seat=seat)

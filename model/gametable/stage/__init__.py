@@ -78,7 +78,7 @@ def build(spec: dict, stage: str | None, chairs=True, center: str = "leaf", cent
     if props:
         variant = seat or seat_variant()
         res = props_mod.build(spec, props, variant, center_covered=center_t < 0.5,
-                              surface_z=float(spec["table"]["height"]))
+                              surface_z=float(spec["table"]["height"]), center=center)
         out["props"] = res
         out["seat_variant"] = variant
     return out

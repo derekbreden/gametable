@@ -46,44 +46,30 @@ def rise_slot_needed():
                 return vc
 
 
-def lip_chamfer_needed(person, variant, target):
-    """45-degree chamfer on the well's long lip so the lip hides at most `target` mm (analytic: the
-    sightline then grazes the chamfer's lower corner)."""
-    seat = gt.ALL_SEATS[0]
-    e = gt.eye(seat, person, variant)
-    _, ev, ew = seat.local(e)
-    lip_v = gt.W2 - gt.OW2
-    depth = gt.LEAF["well_depth"]
-    for c10 in range(0, depth * 10):
-        c = c10 / 10
-        corner_w = -c
-        slope = (ew - corner_w) / (lip_v - ev)
-        hidden_to = lip_v + (depth - c) / slope
-        if hidden_to - (gt.W2 - gt.AW2) <= target:
-            return c
-    return None
-
-
 def run():
     R = gt.Results("Fixes")
     b = apron_needed()
     R.add("apron underside for 25 mm over a 95th-pct man's knee", "all",
           "z %d: apron %d deep instead of %d, or chairs %d mm lower" % (b, gt.TOP_UNDER - b, gt.T["apron"]["height"], b - gt.APRON_BOTTOM), "FIX")
-    R.add("Rise travel so the whole lit bar clears the slot", "rise", "travel %s (now %d)" % (rise_travel_needed(), gt.SV["rise"]["travel"]), "FIX")
     vc = rise_slot_needed()
-    R.add("Rise slot position so the lift clears a 95th-pct man's knee by 25", "rise",
-          "slot centre %s mm in from the edge (now %d); the scene keeps the slot inside one 165 mm board, so past 147 it crosses a glue line" % (
-              vc, gt.SV["rise"]["slot_center_v"]), "FIX")
+    R.add("Rise slot so its well clears a 95th-pct man's knee by 25", "rise",
+          "slot centre %s mm in (now %d); the outer board is %d wide" % (vc, gt.SV["rise"]["slot_center_v"], gt.T["top"]["stile_board_widths"][0]), "FIX")
+    for rec in (32, 36, 40, 44):
+        with patched(gt.SV["rise"], "recline_deg", rec):
+            seat = gt.ALL_SEATS[0]
+            st = q1.strip_on_centreline("leaf", "rise", "adult", seat)
+            st_t = q1.strip_on_centreline("turn", "rise", "adult", seat)
+            offs = [q3.measure("rise", gt.eye(seat, p, "rise"))["off"] for p in ("adult", "child", "tall")]
+            vis = min(q3.own_visible("rise", p) for p in ("adult", "child", "tall"))
+        R.add("Rise recline %d deg" % rec, "rise",
+              "spec adult loses %.0f mm with Leaf, %.0f with Turn; bar read %.0f/%.0f/%.0f deg off (adult/child/tall); own bar %.0f%% in view" % (
+                  st, st_t, offs[0], offs[1], offs[2], 100 * vis), "FIX")
     for ang in (150, 160, 170):
         with patched(gt.SV["fold"], "open_angle_deg", ang):
             seat = gt.ALL_SEATS[0]
             st = q1.strip_on_centreline("leaf", "fold", "adult", seat)
             m = q3.measure("fold", gt.eye(seat, "adult", "fold"))
         R.add("Fold open %d deg with Leaf" % ang, "leaf-fold", "spec adult loses %.0f mm; reads the bar %.0f deg off its normal" % (st, m["off"]), "FIX")
-    for person, variant in (("adult", "slide"), ("child", "slide"), ("adult", "rise")):
-        c = lip_chamfer_needed(person, variant, 10)
-        R.add("45-deg chamfer on the well's long lips for <= 10 mm hidden, %s, %s" % (gt.PEOPLE[person]["label"], variant), "leaf",
-              "%s mm" % (c if c is not None else "no chamfer suffices"), "FIX")
     return R, None
 
 
