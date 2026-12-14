@@ -1,0 +1,149 @@
+// Real-time stand-ins for the Cycles materials, by the names in model/gametable/mat.py.
+// A material that arrives with an image texture keeps it; a flat one is upgraded here.
+import * as THREE from 'three';
+
+const lin = (r, g, b) => new THREE.Color().setRGB(r, g, b, THREE.LinearSRGBColorSpace);
+
+const NOISE = /* glsl */`
+float gtHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float gtNoise(vec3 x) {
+  vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(gtHash(i), gtHash(i + vec3(1,0,0)), f.x), mix(gtHash(i + vec3(0,1,0)), gtHash(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(gtHash(i + vec3(0,0,1)), gtHash(i + vec3(1,0,1)), f.x), mix(gtHash(i + vec3(0,1,1)), gtHash(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
+float gtFbm(vec3 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * gtNoise(p); p *= 2.03; a *= 0.5; } return s; }
+`;
+
+// Walnut with its grain along the object's own +X (docs/build.md), in object space so end grain
+// and face grain agree. glTF turns Blender's local (x, y, z) into (x, z, -y): grain stays on x.
+function walnut(source, mesh, figured) {
+  const seed = typeof mesh.userData.gt_seed === 'number' ? mesh.userData.gt_seed : hashName(mesh.name);
+  const m = new THREE.MeshPhysicalMaterial({
+    name: source.name, color: 0xffffff, roughness: 0.5, metalness: 0,
+    clearcoat: 0.35, clearcoatRoughness: 0.28, sheen: 0.0,
+  });
+  const base = figured ? lin(0.12, 0.064, 0.034) : lin(0.095, 0.051, 0.028);
+  m.userData.uniforms = { gtSeed: { value: seed }, gtBase: { value: base }, gtFigure: { value: figured ? 1 : 0 } };
+  m.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, m.userData.uniforms);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vGtObj;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGtObj = position;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\nvarying vec3 vGtObj;\nuniform float gtSeed;\nuniform vec3 gtBase;\nuniform float gtFigure;\n${NOISE}`)
+      .replace('#include <map_fragment>', `
+        vec3 gp = vGtObj;
+        gp.x += gtSeed * 7.0;
+        vec2 core = vec2(0.09 + gtSeed * 0.25, -0.12 - fract(gtSeed * 7.31) * 0.2);
+        float warp = gtFbm(vec3(gp.x * 1.6, gp.y * 6.0, gp.z * 6.0)) * 0.035 + gtFbm(vec3(gp.x * 9.0, gp.yz * 30.0)) * 0.004;
+        float r = length(gp.yz - core) + warp;
+        float rr = r * 240.0;
+        float ring = fract(rr);
+        float late = smoothstep(0.55, 0.95, ring) * (1.0 - smoothstep(0.95, 1.0, ring));
+        late = mix(late, 0.22, smoothstep(0.15, 0.6, fwidth(rr)));
+        vec3 pq = vec3(gp.x * 40.0, gp.y * 1100.0, gp.z * 1100.0);
+        float pores = mix(gtNoise(pq), 0.5, smoothstep(0.3, 1.0, length(fwidth(pq.yz))));
+        float streak = gtFbm(vec3(gp.x * 3.0, gp.y * 90.0, gp.z * 90.0));
+        float figure = gtFigure * (gtFbm(vec3(gp.x * 40.0, gp.yz * 6.0)) - 0.5) * 0.35;
+        float tone = 0.82 + 0.36 * fract(gtSeed * 13.7);
+        vec3 wood = gtBase * tone * (1.0 - 0.38 * late) * (0.86 + 0.28 * streak + figure) * (1.0 - 0.18 * smoothstep(0.62, 0.9, pores));
+        wood = mix(wood, wood * vec3(1.12, 0.98, 0.88), 0.5 * streak);
+        diffuseColor.rgb *= wood;
+      `)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + 0.12 * (pores - 0.5) + 0.08 * late, 0.25, 0.8);`);
+  };
+  m.customProgramCacheKey = () => 'gt-walnut';
+  return m;
+}
+
+function hashName(name) {
+  let v = 2166136261;
+  for (const ch of new TextEncoder().encode(name || '')) v = Math.imul(v ^ ch, 16777619) >>> 0;
+  return v / 0xffffffff;
+}
+
+const glassCover = () => new THREE.MeshPhysicalMaterial({
+  name: 'glass_cover', color: 0x000000, roughness: 0.12, metalness: 0, transparent: true,
+  blending: THREE.AdditiveBlending, depthWrite: false, envMapIntensity: 1.0,
+});
+
+export function upgrade(source, mesh) {
+  const name = (source.name || '').replace(/\.\d+$/, '');
+  const textured = !!source.map;
+  if (name === 'glass_cover') return glassCover();
+  if (textured) {
+    if (source.isMeshStandardMaterial) source.envMapIntensity = 1.0;
+    return source;
+  }
+  switch (name) {
+    case 'walnut': return walnut(source, mesh, false);
+    case 'walnut_figured': return walnut(source, mesh, true);
+    case 'bronze': return new THREE.MeshPhysicalMaterial({ name, color: lin(0.36, 0.24, 0.13), metalness: 1, roughness: 0.32, clearcoat: 0.2, clearcoatRoughness: 0.4 });
+    case 'steel': return new THREE.MeshStandardMaterial({ name, color: lin(0.42, 0.43, 0.45), metalness: 1, roughness: 0.42 });
+    case 'ebony': return new THREE.MeshPhysicalMaterial({ name, color: lin(0.012, 0.010, 0.009), roughness: 0.35, clearcoat: 0.4 });
+    case 'leather': return new THREE.MeshPhysicalMaterial({ name, color: lin(0.17, 0.085, 0.04), roughness: 0.62, sheen: 0.4, sheenColor: lin(0.3, 0.2, 0.12) });
+    case 'felt': return new THREE.MeshPhysicalMaterial({ name, color: lin(0.06, 0.075, 0.06), roughness: 1, sheen: 1, sheenRoughness: 0.8, sheenColor: lin(0.15, 0.18, 0.15) });
+    case 'frit_black': return new THREE.MeshPhysicalMaterial({ name, color: lin(0.004, 0.004, 0.004), roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.08 });
+    case 'housing_black': return new THREE.MeshStandardMaterial({ name, color: lin(0.015, 0.015, 0.016), roughness: 0.45, metalness: 0.2 });
+    default:
+      if (source.isMeshStandardMaterial) { source.envMapIntensity = 1.0; return source; }
+      return source;
+  }
+}
+
+// A lit screen: dark glass over an emissive canvas. Seat screens carry a micro-louver privacy
+// film: the picture fades to black beyond about 30 degrees either side of straight on.
+export function screenMaterial(texture, { privacy, tangent, normal }) {
+  const m = new THREE.MeshPhysicalMaterial({
+    name: 'screen', color: 0x000000, roughness: privacy ? 0.25 : 0.3, metalness: 0,
+    clearcoat: privacy ? 0.6 : 0.3, clearcoatRoughness: privacy ? 0.2 : 0.35,
+    emissive: 0xffffff, emissiveIntensity: 1.0, emissiveMap: texture,
+  });
+  m.userData.uniforms = {
+    gtTangent: { value: (tangent || new THREE.Vector3(1, 0, 0)).clone() },
+    gtNormal: { value: (normal || new THREE.Vector3(0, 0, 1)).clone() },
+    gtPrivacy: { value: privacy ? 1 : 0 },
+  };
+  m.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, m.userData.uniforms);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vGtWorld;\nvarying vec3 vGtT;\nvarying vec3 vGtN;\nuniform vec3 gtTangent;\nuniform vec3 gtNormal;')
+      .replace('#include <project_vertex>', `#include <project_vertex>
+        vGtWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;
+        vGtT = normalize(mat3(modelMatrix) * gtTangent);
+        vGtN = normalize(mat3(modelMatrix) * gtNormal);`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vGtWorld;\nvarying vec3 vGtT;\nvarying vec3 vGtN;\nuniform float gtPrivacy;')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        {
+          vec3 V = normalize(cameraPosition - vGtWorld);
+          float facing = dot(V, vGtN);
+          float h = abs(atan(dot(V, vGtT), max(facing, 1e-4)));
+          float film = (1.0 - smoothstep(radians(24.0), radians(33.0), h)) * mix(1.0, 0.78, smoothstep(0.0, radians(24.0), h));
+          float lit = step(0.0, facing) * mix(1.0, film, gtPrivacy);
+          totalEmissiveRadiance *= lit;
+        }`);
+  };
+  m.customProgramCacheKey = () => 'gt-screen';
+  return m;
+}
+
+// The object-space direction in which U grows across a mesh, and its face normal.
+export function screenFrame(geometry) {
+  const pos = geometry.attributes.position, uv = geometry.attributes.uv;
+  const idx = geometry.index ? geometry.index.array : null;
+  const at = (k) => (idx ? idx[k] : k);
+  const p = [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(pos, at(k)));
+  const t = [0, 1, 2].map((k) => new THREE.Vector2().fromBufferAttribute(uv, at(k)));
+  const e1 = p[1].clone().sub(p[0]), e2 = p[2].clone().sub(p[0]);
+  const d1 = t[1].clone().sub(t[0]), d2 = t[2].clone().sub(t[0]);
+  const r = 1 / (d1.x * d2.y - d2.x * d1.y || 1e-9);
+  const tangent = e1.clone().multiplyScalar(d2.y).sub(e2.clone().multiplyScalar(d1.y)).multiplyScalar(r).normalize();
+  let normal = e1.clone().cross(e2).normalize();
+  if (geometry.attributes.normal) {
+    const n0 = new THREE.Vector3().fromBufferAttribute(geometry.attributes.normal, at(0));
+    if (n0.dot(normal) < 0) normal.negate();
+  }
+  tangent.sub(normal.clone().multiplyScalar(tangent.dot(normal))).normalize();
+  return { tangent, normal };
+}

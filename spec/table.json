@@ -141,7 +141,7 @@
             70,
             22
           ],
-          "at_x": 663,
+          "at_x": 670,
           "material": "bronze"
         }
       }
@@ -267,7 +267,7 @@
           124,
           20
         ],
-        "near_edge_v": 30,
+        "near_edge_v": 26,
         "pocket_depth": 21,
         "pocket_lining": "leather",
         "open_angle_deg": 135,

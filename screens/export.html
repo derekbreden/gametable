@@ -1,0 +1,63 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Export game screens</title>
+<body style="background:#000;color:#ccc;font:14px -apple-system,sans-serif">
+<pre id="log"></pre>
+<script type="module">
+
+const q = new URLSearchParams(location.search);
+const only = q.get('games') ? q.get('games').split(',') : null;
+const sheets = q.get('sheets') === '1';
+const log = (s) => { document.getElementById('log').textContent += s + '\n'; };
+
+async function save(path, canvas) {
+  const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
+  const res = await fetch('/save?path=' + encodeURIComponent(path), { method: 'POST', body: blob });
+  if (!res.ok) throw new Error('save failed ' + path);
+  log('wrote ' + path);
+}
+
+function canvas(w, h) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  return c;
+}
+
+const SIZES = { center: [3840, 2160], bar: [1920, 550], slate: [1920, 1080] };
+
+try {
+  const { GAMES, drawCenter, drawSeat } = await import('../web/screens/index.js?v=' + Date.now());
+  const ids = [...GAMES.map((g) => g.id), 'idle'].filter((id) => !only || only.includes(id));
+  for (const id of ids) {
+    const gameId = id === 'idle' ? null : id;
+    const outs = [];
+    const c = canvas(...SIZES.center);
+    drawCenter(c.getContext('2d'), c.width, c.height, gameId, 0);
+    await save(`${id}/center.png`, c);
+    outs.push(['center', c]);
+    for (const kind of ['bar', 'slate']) {
+      for (let seat = 0; seat < 6; seat++) {
+        const s = canvas(...SIZES[kind]);
+        drawSeat(s.getContext('2d'), s.width, s.height, gameId, seat, kind, 0);
+        await save(`${id}/${kind}-${seat}.png`, s);
+        outs.push([`${kind}-${seat}`, s]);
+      }
+    }
+    if (sheets) {
+      // a contact sheet for review: center on top, then the bars, then the slates
+      const sw = 1920, sh = 1080 + 3 * 275 + 2 * 540 + 40;
+      const sc = canvas(sw, sh);
+      const x = sc.getContext('2d');
+      x.fillStyle = '#333'; x.fillRect(0, 0, sw, sh);
+      x.drawImage(outs[0][1], 0, 0, 1920, 1080);
+      outs.slice(1, 7).forEach(([, b], i) => x.drawImage(b, (i % 2) * 960, 1090 + Math.floor(i / 2) * 280, 955, 275));
+      outs.slice(7).forEach(([, b], i) => x.drawImage(b, (i % 3) * 640, 1090 + 3 * 280 + Math.floor(i / 3) * 365, 635, 357));
+      await save(`../sheets/${id}.png`, sc);
+    }
+  }
+  await fetch('/done', { method: 'POST' });
+} catch (e) {
+  log('ERROR ' + e.stack);
+  await fetch('/done?error=' + encodeURIComponent(String(e.stack || e)), { method: 'POST' });
+}
+</script>
