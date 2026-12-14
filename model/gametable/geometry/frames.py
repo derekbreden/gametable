@@ -31,9 +31,12 @@ class Dims:
         self.open_hy = top["opening"]["width"] / 2
         self.wood_hx = self.open_hx + self.trim          # the wood's own opening, outside the bronze trim
         self.wood_hy = self.open_hy + self.trim
-        self.stile_board = top["stile_width"] / top["stile_boards"]
+        self.stile_boards = top["stile_board_widths"]          # outer board first
+        self.rail_boards = top["end_rail_board_widths"]
+        self.stile_board = self.stile_boards[0]
+        self.rail_board = self.rail_boards[0]
         self.rail_setback = top.get("end_rail_setback", 0)
-        self.rail_board = (self.hx - self.rail_setback - self.wood_hx) / top["end_rail_boards"]
+        self.stile_inner = self.hy - sum(self.stile_boards)     # where the stiles meet the end rails
         legs = t["legs"]
         self.leg_top = legs["section_top"]
         self.leg_floor = legs["section_floor"]
@@ -78,7 +81,7 @@ def boards(d: Dims) -> dict[str, Board]:
     zc = (d.z_top + d.z_under) / 2
     big = d.hx + 50
     for side, s in (("south", -1), ("north", 1)):
-        edges = [d.hy, d.hy - d.stile_board, d.wood_hy]
+        edges = [d.hy, d.hy - d.stile_boards[0], d.hy - sum(d.stile_boards)]
         for k, suffix in enumerate("ab"):
             y0, y1 = sorted((s * edges[k], s * edges[k + 1]))
             if k == 0:
@@ -87,14 +90,15 @@ def boards(d: Dims) -> dict[str, Board]:
             out[f"stile_{side}_{suffix}"] = Board(f"stile_{side}_{suffix}", (-big, big, y0, y1),
                                                   frame_matrix((0, yc, zc)), k == 0, side)
     for side, s in (("east", 1), ("west", -1)):
-        edges = [d.hx - d.rail_setback, d.hx - d.rail_setback - d.rail_board, d.wood_hx]
+        x_out = d.hx - d.rail_setback
+        edges = [x_out, x_out - d.rail_boards[0], x_out - sum(d.rail_boards)]
         for k, suffix in enumerate("ab"):
             x0, x1 = sorted((s * edges[k], s * edges[k + 1]))
             if k == 0:
                 x0, x1 = (x0 - 50, x1) if s < 0 else (x0, x1 + 50)
             xc = s * (edges[k] + edges[k + 1]) / 2
             out[f"end_rail_{side}_{suffix}"] = Board(
-                f"end_rail_{side}_{suffix}", (x0, x1, -d.wood_hy, d.wood_hy),
+                f"end_rail_{side}_{suffix}", (x0, x1, -d.stile_inner, d.stile_inner),
                 frame_matrix((xc, 0, zc), *ROT_Z90), k == 0, side)
     return out
 

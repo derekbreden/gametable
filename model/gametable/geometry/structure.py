@@ -23,14 +23,39 @@ def top_solid(ctx: Ctx, setback=0.0):
     corners = [(40, d.z_under), (d.chamfer, d.z_under), (0, d.z_under + d.chamfer), (0, d.z_top), (40, d.z_top)]
     prof = prof_corners(corners, [0, 1.5, 1.5, d.roundover, 0], [0, 3, 3, 7, 0])
     ob = solid("_top", rbox(d.hx - setback, d.hy, d.corner_r, prof, seg=14), ctx.table)
-    cutters = [solid("_hole", box(-d.wood_hx, d.wood_hx, -d.wood_hy, d.wood_hy, d.z_under - 20, d.z_top + 20),
-                     ctx.table)]
+    if ctx.center == "leaf":
+        cutters = [solid("_hole", leaf_well(ctx, "cut"), ctx.table)]
+    else:
+        cutters = [solid("_hole", box(-d.wood_hx, d.wood_hx, -d.wood_hy, d.wood_hy, d.z_under - 20, d.z_top + 20),
+                         ctx.table)]
     if ctx.center == "turn":
         # the stiles' inner faces are arcs about the axle, so the slab's gap stays even as it turns
         r_out, z_axis = turn_opening(ctx)
         cutters.append(solid("_arc", axle_cyl(r_out + d.trim, -d.wood_hx, d.wood_hx, z_axis), ctx.table))
     kit.boolean(ob, cutters)
     return ob
+
+
+def leaf_well(ctx: Ctx, what):
+    """The Leaf well: every side slopes at 45 degrees from the top surface down to the glass, with the
+    bronze line in the last few millimetres of the slope. `cut` is the hole in the wood, `trim` the
+    bronze, `leaves` the solid the leaves are cut from (a hair inside the slopes)."""
+    d = ctx.d
+    lip = ctx.spec["center"]["variants"]["leaf"]["well_lip"]["chamfer"]
+    fx, fy = d.open_hx, d.open_hy                # the foot of the slope, beside the glass
+    z_foot = d.z_top - lip
+    tw = d.trim
+    if what == "cut":
+        sec = [(tw + 3, d.z_under - 5), (tw + 3, z_foot + tw), (tw, z_foot + tw), (lip + 18, d.z_top + 18)]
+        loops = [[(x, y, z) for x, y in rrect(fx + o, fy + o, 0, 0)] for o, z in sec]
+        return loft(loops)
+    if what == "trim":
+        return kit.ring_sweep([(0, z_foot - 6), (0, z_foot), (tw, z_foot + tw), (tw + 3, z_foot + tw),
+                               (tw + 3, z_foot - 6)], fx, fy)
+    gx, gy = 2.0, 1.0
+    loops = [[(x, y, z) for x, y in rrect(fx + (z - z_foot) - gx, fy + (z - z_foot) - gy, 0, 0)]
+             for z in (z_foot + 1, d.z_top + 2)]
+    return loft(loops)
 
 
 def turn_opening(ctx: Ctx):
@@ -53,9 +78,8 @@ def build_trim(ctx: Ctx):
                     "INTERSECT")
         kit.boolean(trim, [solid("_arc_i", axle_cyl(r_in, -d.open_hx, d.open_hx, z_axis), ctx.table)])
     else:
-        trim = solid("trim_opening", frame_prism(d.wood_hx, d.wood_hy, d.open_hx, d.open_hy, d.z_under, d.z_top),
-                     ctx.table)
-    kit.bevel(trim, 0.5, 2)
+        trim = solid("trim_opening", leaf_well(ctx, "trim"), ctx.table)
+    kit.bevel(trim, 0.4, 2)
     finish(trim, "bronze")
 
 
@@ -276,8 +300,9 @@ def build_hidden(ctx: Ctx):
         tray = solid("display_tray", frame_prism(d.open_hx - 2, d.open_hy - 2, d.open_hx - 40, d.open_hy - 40,
                                                  z_glass - 18, z_glass - 15), H)
         finish(tray, "steel", uv=False)
-        panel = solid("display_panel", box(-d.open_hx + 8, d.open_hx - 8, -d.open_hy + 8, d.open_hy - 8,
-                                           z_glass - 15, z_glass - 3), H)
+        # the panel's back is what a look under the table finds, so it is part of the visible table
+        panel = solid("display_panel", rbox(d.open_hx - 8, d.open_hy - 8, 4, prof_round(z_glass - 15, z_glass - 3,
+                                                                                         1, 1, 2), 3), ctx.table)
         finish(panel, "housing_black", uv=False)
 
 
@@ -312,5 +337,5 @@ def build_cables(ctx: Ctx, ends):
     for name, end in ends:
         end = Vector(end)
         mid = (src + end) / 2
-        mid.z = min(src.z, end.z) - 60
+        mid.z = min(src.z, end.z) - 15
         cable(f"cable_{name}", [tuple(src), tuple(src + Vector((0, 0, -20))), tuple(mid), tuple(end)], ctx.hidden)

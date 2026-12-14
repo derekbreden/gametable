@@ -67,28 +67,34 @@ def build_leaf(ctx: Ctx):
     plane("screen_center", corners, ctx.table, "screen_center")
     kit.tag(ctx.table.objects["screen_center"])
 
-    # a bronze ledge all round on the glass: the leaves rest on it and it covers the glass's clearance gap
-    lw, lt = v["ledge"]["width"], v["ledge"]["thickness"]
+    # the leaves: square joints between them, 45-degree bevels wherever they meet the well's slopes
+    from gametable.geometry.structure import leaf_well
     lv = v["leaves"]
-    leaf_l, leaf_w, leaf_t = lv["size"]
+    count = lv["count"]
+    sizes = lv.get("sizes_top") or [lv["size"]] * count
+    gap = lv["gap"]
+    leaf_w, leaf_t = sizes[0][1], sizes[0][2]
     z_leaf0 = d.z_top - leaf_t
-    ohx, ohy = d.open_hx - 0.3, d.open_hy - 0.3
-    ledge = solid("ledge", frame_prism(ohx, ohy, ohx - lw, ohy - lw, z_glass + 0.05, z_leaf0 - 0.05), ctx.table)
-    kit.bevel(ledge, 0.4, 2)
-    finish(ledge, "bronze")
+    total = sum(sz[0] for sz in sizes) + gap * (count - 1)
 
     # the caddy, and where each leaf stands in it
     caddy = v["caddy"]
     slots = build_caddy(ctx, caddy, leaf_t, leaf_w)
-    pitch = leaf_l + lv["gap"]
-    count = lv["count"]
     pull_r = lv["pull"]["diameter"] / 2
+    x_left = -total / 2
     for k in range(count):
         name = f"leaf_{k + 1}"
-        x0 = (k - (count - 1) / 2) * pitch
+        leaf_l = sizes[k][0]
+        x0 = x_left + leaf_l / 2
+        xa, xb = x_left, x_left + leaf_l
+        x_left += leaf_l + gap
+        if k == 0:
+            xa -= 20
+        if k == count - 1:
+            xb += 20
         z_rest = d.z_top - leaf_t / 2
-        mesh = rbox(leaf_l / 2, leaf_w / 2, 2.0, prof_round(z_leaf0, d.z_top, 0.8, 1.2, 3), seg=4, cx=x0)
-        leaf = solid(name, mesh, ctx.table)
+        leaf = solid(name, box(xa, xb, -leaf_w / 2 - 20, leaf_w / 2 + 20, z_leaf0, d.z_top), ctx.table)
+        kit.boolean(leaf, [solid("_well", leaf_well(ctx, "leaves"), ctx.table)], "INTERSECT")
         cup_cut = solid("_cup", cyl_z(pull_r + 0.15, d.z_top - 8, d.z_top + 3, 0, 0, 48, x0, 0), ctx.table)
         kit.boolean(leaf, [cup_cut])
         frame = frame_matrix((x0, 0, z_rest), *ROT_Z90)
@@ -107,7 +113,7 @@ def build_leaf(ctx: Ctx):
         for ob in (leaf, cup, ring):
             kit.parent(ob, mover)
         slot_x = slots[k]   # the east leaf goes first, to the slot nearest the wall
-        path = leaf_path(d, x0, slot_x[0], slot_x[1], z_rest, slot_x[2] + leaf_l / 2)
+        path = leaf_path(d, x0, slot_x[0], slot_x[1], z_rest, slot_x[2] + leaf_l / 2 + 0.5)
         start = (count - 1 - k) * 0.25
 
         def fn(t, path=path, start=start):

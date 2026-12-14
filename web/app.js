@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { upgrade, screenMaterial, screenFrame } from './materials.js';
+import { buildRoom } from './room.js';
 
 // What each variation is, in docs/design.md's own lines.
 const CENTERS = {
@@ -19,21 +20,6 @@ const FALLBACK_GAMES = [
   { id: 'tycoon', title: 'Tycoon' }, { id: 'words', title: 'Crosswords' },
 ];
 const SHORT = { pitch: 'Pitch' };
-
-// The parts of spec/table.json the explorer needs, used until web/models/table.json is there.
-const SPEC_FALLBACK = {
-  table: { length: 1930, width: 1372, height: 762, top: { thickness: 57, opening: { length: 1242, width: 712 } } },
-  center: { variants: { turn: { axis_z: 722 } } },
-  seats: {
-    positions: [
-      { id: 0, name: 'south-west', at: [-460, -686], in: [0, 1] }, { id: 1, name: 'south-east', at: [460, -686], in: [0, 1] },
-      { id: 2, name: 'east', at: [965, 0], in: [-1, 0] }, { id: 3, name: 'north-east', at: [460, 686], in: [0, -1] },
-      { id: 4, name: 'north-west', at: [-460, 686], in: [0, -1] }, { id: 5, name: 'west', at: [-965, 0], in: [1, 0] },
-    ],
-    displays: { bar: { active: [341.9, 97.9] }, slate: { active: [294.4, 165.6] } },
-  },
-  people: { eye: { outside_edge: 200, z: 1190 } },
-};
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const $ = (s, r = document) => r.querySelector(s);
@@ -54,7 +40,6 @@ const state = {
   xray: params.get('xray') === '1',
   cam: params.get('cam'),
 };
-const standin = params.get('standin') === '1';
 
 let urlTimer = 0;
 function writeURL() {
@@ -66,7 +51,6 @@ function writeURL() {
     q.set('c', +state.c.toFixed(2)); q.set('s', +state.s.toFixed(2));
     if (state.xray) q.set('xray', '1');
     if (state.view === 'free') q.set('cam', [...camera.position.toArray(), ...controls.target.toArray()].map((v) => v.toFixed(2)).join(','));
-    if (standin) q.set('standin', '1');
     history.replaceState(null, '', '?' + q.toString().replace(/%2C/g, ','));
   }, 250);
 }
@@ -86,82 +70,10 @@ renderer.shadowMap.type = THREE.PCFShadowMap;
 const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.42;
+scene.environmentIntensity = 0.3;
 
-const key = new THREE.DirectionalLight(new THREE.Color(1.0, 0.9, 0.78), 2.4);
-key.position.set(1.6, 4.2, 2.4);
-key.castShadow = true;
-key.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
-Object.assign(key.shadow.camera, { left: -2.4, right: 2.6, top: 2.0, bottom: -2.0, near: 1, far: 9 });
-key.shadow.bias = -0.0003;
-key.shadow.normalBias = 0.03;
-key.shadow.radius = 5;
-scene.add(key, key.target);
-const rim = new THREE.DirectionalLight(new THREE.Color(0.75, 0.82, 1.0), 0.5);
-rim.position.set(-3, 2.5, -2.5);
-scene.add(rim);
-
-function floor() {
-  const c = document.createElement('canvas');
-  c.width = 512; c.height = 1024;
-  const g = c.getContext('2d');
-  g.fillStyle = '#8f877d'; g.fillRect(0, 0, 512, 1024);
-  let seed = 7;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  for (let x = 0; x < 512; x += 64) {
-    let y = -rnd() * 1024;
-    while (y < 1024) {
-      const len = 300 + rnd() * 600;
-      const l = 128 + rnd() * 18 - 9;
-      g.fillStyle = `rgb(${l + 14},${l + 6},${l - 4})`;
-      g.fillRect(x + 1, y + 1, 62, len - 2);
-      for (let k = 0; k < 18; k++) {
-        g.fillStyle = `rgba(70,60,50,${0.03 + rnd() * 0.05})`;
-        g.fillRect(x + 2 + rnd() * 60, y, 1 + rnd() * 1.5, len);
-      }
-      g.fillStyle = 'rgba(40,34,28,0.55)';
-      g.fillRect(x, y, 64, 1.5);
-      y += len;
-    }
-    g.fillStyle = 'rgba(40,34,28,0.5)';
-    g.fillRect(x, 0, 1.5, 1024);
-  }
-  const map = new THREE.CanvasTexture(c);
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.wrapS = map.wrapT = THREE.RepeatWrapping;
-  map.anisotropy = 8;
-  const size = 14;
-  map.repeat.set(size / (8 * 0.18), size / 3.6);
-  const a = document.createElement('canvas');
-  a.width = a.height = 256;
-  const ag = a.getContext('2d');
-  const grad = ag.createRadialGradient(128, 128, 0, 128, 128, 128);
-  grad.addColorStop(0, '#fff'); grad.addColorStop(0.24, '#fff'); grad.addColorStop(0.5, '#555'); grad.addColorStop(0.72, '#000');
-  ag.fillStyle = grad; ag.fillRect(0, 0, 256, 256);
-  const alphaMap = new THREE.CanvasTexture(a);
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshStandardMaterial({
-    map, alphaMap, transparent: true, depthWrite: false, roughness: 0.62, color: new THREE.Color(0.62, 0.6, 0.58),
-  }));
-  mesh.rotation.x = -Math.PI / 2;
-  mesh.receiveShadow = true;
-  mesh.renderOrder = -2;
-  scene.add(mesh);
-
-  const s = document.createElement('canvas');
-  s.width = s.height = 128;
-  const sg = s.getContext('2d');
-  const sgrad = sg.createRadialGradient(64, 64, 0, 64, 64, 64);
-  sgrad.addColorStop(0, 'rgba(0,0,0,0.5)'); sgrad.addColorStop(0.55, 'rgba(0,0,0,0.32)'); sgrad.addColorStop(1, 'rgba(0,0,0,0)');
-  sg.fillStyle = sgrad; sg.fillRect(0, 0, 128, 128);
-  const contact = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 2.2), new THREE.MeshBasicMaterial({
-    map: new THREE.CanvasTexture(s), transparent: true, depthWrite: false, toneMapped: false,
-  }));
-  contact.rotation.x = -Math.PI / 2;
-  contact.position.y = 0.002;
-  contact.renderOrder = -1;
-  scene.add(contact);
-}
-floor();
+scene.fog = new THREE.Fog(0x120e0b, 9, 22);
+let room = null;
 
 // ---------- camera and controls ----------
 const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.02, 60);
@@ -170,7 +82,7 @@ controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 function orbitLimits() {
   Object.assign(controls, {
-    enableZoom: true, enablePan: true, rotateSpeed: 0.7, minDistance: 0.7, maxDistance: 6.5,
+    enableZoom: true, enablePan: true, rotateSpeed: 0.7, minDistance: 0.7, maxDistance: 12,
     minPolarAngle: 0.0001, maxPolarAngle: THREE.MathUtils.degToRad(84),
     minAzimuthAngle: -Infinity, maxAzimuthAngle: Infinity, screenSpacePanning: true,
   });
@@ -198,8 +110,13 @@ controls.addEventListener('end', () => {
 const seated = () => /^(seat|glance)-\d$/.test(state.view);
 
 // ---------- spec ----------
-let spec = SPEC_FALLBACK;
-const specReady = fetch('models/table.json').then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.seats) spec = j; }).catch(() => {});
+let spec = null;
+const specReady = fetch('models/table.json').then((r) => (r.ok ? r.json() : null)).then((j) => {
+  if (j && j.seats) spec = j;
+  room = buildRoom(scene, spec || {}, small);
+  for (const b of $$('[data-sit]')) b.disabled = !spec;
+  invalidate();
+}).catch(() => {});
 
 // ---------- screens ----------
 let screensModule = null;
@@ -239,8 +156,61 @@ function drawScreens(time) {
     }
     ctx.restore();
     s.texture.needsUpdate = true;
+    sampleColor(s);
   }
+  tintGlow(!!game);
   invalidate();
+}
+
+// Light from each screen onto the wood around it: a soft point light just in front of every
+// lit area, coloured by what the screen shows.
+const glowLights = Array.from({ length: 7 }, (_, i) => {
+  const l = new THREE.PointLight(0xffffff, 0, i === 0 ? 1.1 : 0.45, 2);
+  scene.add(l);
+  return l;
+});
+const tiny = document.createElement('canvas');
+tiny.width = tiny.height = 4;
+const tinyCtx = tiny.getContext('2d', { willReadFrequently: true });
+function sampleColor(s) {
+  tinyCtx.drawImage(s.canvas, 0, 0, 4, 4);
+  const d = tinyCtx.getImageData(0, 0, 4, 4).data;
+  let r = 0, g = 0, b = 0;
+  for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+  s.glow = new THREE.Color().setRGB(r / 16 / 255, g / 16 / 255, b / 16 / 255, THREE.SRGBColorSpace);
+}
+function placeGlow() {
+  glowLights.forEach((l, i) => {
+    const s = screens.find((k) => (i === 0 ? k.seat == null : k.seat === i - 1));
+    l.userData.screen = s || null;
+    if (!s) { l.intensity = 0; return; }
+    const u = s.material.userData.uniforms;
+    const n = u.gtNormal.value.clone().transformDirection(s.mesh.matrixWorld);
+    const c = new THREE.Box3().setFromObject(s.mesh).getCenter(new THREE.Vector3());
+    l.position.copy(c).addScaledVector(n, i === 0 ? 0.22 : 0.07);
+  });
+}
+function tintGlow(on) {
+  for (const [i, l] of glowLights.entries()) {
+    const s = l.userData.screen;
+    if (!s || !on || !s.glow) { l.intensity = 0; continue; }
+    l.color.copy(s.glow);
+    const lum = Math.max(0.15, s.glow.r * 0.3 + s.glow.g * 0.6 + s.glow.b * 0.1);
+    l.intensity = (i === 0 ? 1.6 : 0.22) / Math.sqrt(lum) * (state.xray ? 0 : 1);
+  }
+}
+
+// The seat screens' privacy film: full strength when someone sits; faded out for the overview
+// cameras, so the table shows all seven pictures.
+const privacy = { value: 0, target: 0 };
+function stepPrivacy(dt) {
+  privacy.target = seated() ? 1 : 0;
+  if (privacy.value === privacy.target) return false;
+  const k = reduced.matches ? 1 : Math.min(1, dt / 450);
+  privacy.value += Math.sign(privacy.target - privacy.value) * k;
+  if (Math.abs(privacy.value - privacy.target) < 1e-3 || (privacy.target === 1 ? privacy.value > 1 : privacy.value < 0)) privacy.value = privacy.target;
+  for (const s of screens) if (s.seat != null) s.material.userData.uniforms.gtPrivacy.value = privacy.value;
+  return true;
 }
 
 function setupScreens(root) {
@@ -264,8 +234,10 @@ function setupScreens(root) {
     const material = screenMaterial(texture, { privacy: seat != null, ...frame });
     if (ghostCache.has(o)) { ghostCache.get(o).dispose?.(); ghostCache.set(o, material); } else o.material = material;
     o.castShadow = false;
+    material.userData.uniforms.gtPrivacy.value = seat != null ? privacy.value : 0;
     screens.push({ mesh: o, canvas: c, ctx: c.getContext('2d'), texture, kind, seat, material });
   });
+  placeGlow();
   drawScreens(performance.now() / 1000);
 }
 
@@ -278,15 +250,7 @@ const status = $('#status');
 
 async function loadModel(key) {
   if (cache.has(key)) return cache.get(key);
-  const p = (async () => {
-    const [center, seat] = key.split('-');
-    if (standin) {
-      await specReady;
-      const { buildStandin } = await import('./dev/standin.js');
-      return buildStandin(spec, center, seat);
-    }
-    return loader.loadAsync(`models/${key}.glb`);
-  })();
+  const p = loader.loadAsync(`models/${key}.glb`);
   cache.set(key, p);
   p.catch(() => cache.delete(key));
   return p;
@@ -325,7 +289,31 @@ function prepare(gltf) {
     actions[name] = a;
   }
   gltf.prepared = { root, mixer, actions, hidden, ghostable };
+  gltf.prepared.bounds = measureBounds(gltf.prepared);
   return gltf.prepared;
+}
+
+// What the camera frames: the table alone, and everything the center ever touches (the Leaf
+// caddy by the east wall, the slab's swing), over the whole of both animations.
+function measureBounds(p) {
+  const box = (filter) => {
+    const b = new THREE.Box3();
+    p.root.updateMatrixWorld(true);
+    for (const o of p.ghostable) if (filter(o)) b.expandByObject(o);
+    return b;
+  };
+  const sample = (c, s) => {
+    for (const [name, a] of Object.entries(p.actions)) a.time = (name === 'center' ? c : s) * a.getClip().duration * 0.99999;
+    p.mixer.update(0);
+  };
+  const isCaddy = (o) => { for (let q = o; q; q = q.parent) if (/caddy/.test(q.name)) return true; return false; };
+  const table = new THREE.Box3(), all = new THREE.Box3();
+  for (const c of [0, 0.25, 0.5, 0.75, 1]) for (const s of [0, 1]) {
+    sample(c, s);
+    if (c === 0) table.union(box((o) => !isCaddy(o)));
+    all.union(box(() => true));
+  }
+  return { table, all };
 }
 
 async function showVariation() {
@@ -354,8 +342,13 @@ async function showVariation() {
   applyXray();
   syncTracks();
   invalidate();
-  if (seated()) setView(state.view, true);
+  if (!framedOnce) {
+    framedOnce = true;
+    lastKind = framedKind();
+    if (state.view !== 'free') setView(state.view, true);
+  } else if (seated()) setView(state.view, true);
 }
+let framedOnce = false;
 
 function applyPose() {
   if (!current) return;
@@ -365,6 +358,7 @@ function applyPose() {
   }
   current.mixer.update(0);
   current.root.updateMatrixWorld(true);
+  placeGlow();
   invalidate();
 }
 
@@ -392,12 +386,13 @@ function applyXray() {
       ghostCache.delete(o);
     }
   }
+  tintGlow(state.game !== 'off');
   invalidate();
 }
 
 // ---------- views ----------
 let tween = null; // { from: {pos, look, fov}, to: {...}, target, start, dur }
-const TABLE_TOP = 0.762;
+const topY = () => (spec?.table?.height ?? 762) / 1000;
 
 // The part of the screen the dock leaves free; the picture is centred in it.
 const free = { w: innerWidth, h: innerHeight, x: 0, y: 0 };
@@ -414,13 +409,43 @@ function applyOffset() {
   if (free.x || free.y) camera.setViewOffset(innerWidth, innerHeight, free.x, free.y, innerWidth, innerHeight);
   else camera.clearViewOffset();
 }
-function fitDistance(radius, fov) {
-  const v = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(fov) / 2) * free.h / innerHeight);
-  const h = 2 * Math.atan(Math.tan(v / 2) * free.w / free.h);
-  return radius / Math.sin(Math.min(v, h) / 2);
+// The distance at which the box fills the free part of the screen, seen along `dir`.
+const probe = new THREE.PerspectiveCamera();
+function fitBox(box, dir, fov, margin) {
+  const vfov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(fov) / 2) * free.h / innerHeight);
+  probe.fov = THREE.MathUtils.radToDeg(vfov);
+  probe.aspect = free.w / free.h;
+  probe.near = 0.01; probe.far = 100;
+  probe.updateProjectionMatrix();
+  const target = box.getCenter(new THREE.Vector3());
+  const corners = [];
+  for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) corners.push(new THREE.Vector3(x, y, z));
+  const fits = (d) => {
+    probe.position.copy(target).addScaledVector(dir, d);
+    probe.up.set(0, 1, 0);
+    if (Math.abs(dir.y) > 0.99) probe.up.set(-dir.x, 0, -dir.z).normalize();
+    probe.lookAt(target);
+    probe.updateMatrixWorld();
+    return corners.every((c) => { const p = c.clone().project(probe); return Math.abs(p.x) <= margin && Math.abs(p.y) <= margin && p.z < 1; });
+  };
+  let lo = 0.3, hi = 30;
+  for (let k = 0; k < 30; k++) { const mid = (lo + hi) / 2; if (fits(mid)) hi = mid; else lo = mid; }
+  return { target, d: hi };
+}
+// On a wide screen the leaf caddy stays in frame whenever the leaves are out; on a phone held
+// upright the camera takes it in only while the leaves are travelling.
+function framedKind(c = state.c) {
+  if (state.center !== 'leaf' || c <= 0.02) return 'table';
+  return free.w / free.h < 0.9 && c >= 0.98 ? 'table' : 'all';
+}
+function framed(c = state.c) {
+  const b = current?.bounds;
+  if (!b) return new THREE.Box3(new THREE.Vector3(-0.97, 0, -0.69), new THREE.Vector3(0.97, 0.78, 0.69));
+  return b[framedKind(c)];
 }
 
 function seatEye(i) {
+  if (!spec) return new THREE.Vector3(0, 1.19, 1.0);
   const s = spec.seats.positions[i];
   const e = spec.people.eye;
   const x = (s.at[0] - s.in[0] * e.outside_edge) / 1000;
@@ -432,18 +457,18 @@ function screenCenter(i) {
   const s = screens.find((k) => k.seat === i);
   if (s) return new THREE.Box3().setFromObject(s.mesh).getCenter(new THREE.Vector3());
   const p = spec.seats.positions[i];
-  return new THREE.Vector3((p.at[0] + p.in[0] * 90) / 1000, TABLE_TOP + 0.05, -(p.at[1] + p.in[1] * 90) / 1000);
+  return new THREE.Vector3((p.at[0] + p.in[0] * 90) / 1000, topY() + 0.05, -(p.at[1] + p.in[1] * 90) / 1000);
 }
 
 function pose(view) {
   const portrait = free.w / free.h < 0.9;
   if (view === 'top') {
     const fov = portrait ? 50 : 35;
-    const radius = portrait ? 1.0 : 1.12;
-    const target = new THREE.Vector3(state.center === 'leaf' && state.c > 0.5 && !portrait ? 0.35 : 0, TABLE_TOP, 0);
-    const d = fitDistance(radius, fov);
-    const off = portrait ? new THREE.Vector3(0.002, d, 0) : new THREE.Vector3(0, d, 0.002);
-    return { pos: target.clone().add(off), look: target, target, fov };
+    const box = framed();
+    const dir = portrait ? new THREE.Vector3(0.0015, 1, 0) : new THREE.Vector3(0, 1, 0.0015);
+    dir.normalize();
+    const { target, d } = fitBox(box, dir, fov, 0.9);
+    return { pos: target.clone().addScaledVector(dir, d), look: target, target, fov };
   }
   let m = /^(seat|glance)-(\d)$/.exec(view);
   if (m) {
@@ -454,7 +479,7 @@ function pose(view) {
       dir = screenCenter((i + 1) % 6).sub(eye).normalize();
       fov = portrait ? 62 : 46;
     } else {
-      const toC = new THREE.Vector3(0, TABLE_TOP, 0).sub(eye).normalize();
+      const toC = new THREE.Vector3(0, topY(), 0).sub(eye).normalize();
       const toS = screenCenter(i).sub(eye).normalize();
       dir = toC.clone().add(toS.clone().multiplyScalar(portrait ? 1.15 : 0.85)).normalize();
       const spread = THREE.MathUtils.radToDeg(toC.angleTo(toS));
@@ -462,11 +487,10 @@ function pose(view) {
     }
     return { pos: eye, look: eye.clone().add(dir), target: eye.clone().add(dir.multiplyScalar(0.05)), fov };
   }
-  const fov = portrait ? 52 : 35;
-  const target = new THREE.Vector3(state.center === 'leaf' ? 0.25 : 0.05, 0.5, 0);
-  const dir = new THREE.Vector3(0.95, 0.78, 1.25).normalize();
-  const d = fitDistance(portrait ? 1.45 : 1.42, fov);
-  return { pos: target.clone().add(dir.multiplyScalar(d)), look: target, target, fov };
+  const fov = portrait ? 52 : 34;
+  const dir = new THREE.Vector3(0.82, 0.74, 1.3).normalize();
+  const { target, d } = fitBox(framed(), dir, fov, portrait ? 0.94 : 0.86);
+  return { pos: target.clone().addScaledVector(dir, d), look: target, target, fov };
 }
 
 function setView(view, instant = false) {
@@ -513,13 +537,25 @@ function animateTo(which, to) {
   if (reduced.matches) { setT(which, to); return; }
   const full = which === 'center' ? (state.center === 'leaf' ? 3200 : 2600) : 1700;
   anims[which] = { from, to, start: performance.now(), dur: Math.max(300, full * Math.abs(to - from)) };
+  if (which === 'center') refit(0.5);
   invalidate();
+}
+// Preset cameras pull back to take in the leaf caddy while the leaves are out, and come in again.
+let lastKind = null;
+function refit(c = state.c) {
+  const kind = framedKind(c);
+  if (kind === lastKind) return;
+  lastKind = kind;
+  if (state.view === 'three-quarter' || state.view === 'top') {
+    const keep = state.c; state.c = c; setView(state.view); state.c = keep;
+  }
 }
 function setT(which, t) {
   if (which === 'center') state.c = t; else state.s = t;
   applyPose();
   syncTracks();
   writeURL();
+  if (which === 'center') refit();
 }
 function stepAnims(now) {
   let moving = false;
@@ -529,7 +565,7 @@ function stepAnims(now) {
     const k = Math.min(1, (now - a.start) / a.dur);
     const t = a.from + (a.to - a.from) * smooth(k);
     if (which === 'center') state.c = t; else state.s = t;
-    if (k >= 1) { anims[which] = null; writeURL(); }
+    if (k >= 1) { anims[which] = null; writeURL(); if (which === 'center') refit(); }
     moving = true;
   }
   if (moving) { applyPose(); syncTracks(); }
@@ -693,10 +729,14 @@ function resize() {
 }
 addEventListener('resize', resize);
 
-let lastScreens = 0;
+let lastScreens = 0, lastFrame = 0;
 function frame(now) {
   requestAnimationFrame(frame);
+  const dt = lastFrame ? now - lastFrame : 16;
+  lastFrame = now;
   const a = stepTween(now);
+  if (stepPrivacy(dt)) invalidate();
+  if (room && room.update(camera)) invalidate();
   const b = stepAnims(now);
   const c = !a && controls.update();
   if (state.game !== 'off' && !reduced.matches && screens.length && now - lastScreens > (small ? 200 : 120) && !document.hidden) {
@@ -722,7 +762,9 @@ function start() {
   } else {
     if (!['three-quarter', 'top', 'free'].includes(state.view) && !seated()) state.view = 'three-quarter';
     if (state.view === 'free') state.view = 'three-quarter';
-    setView(state.view, true);
+    const wanted = state.view;
+    setView('three-quarter', true);
+    state.view = wanted;
   }
   syncUI();
   requestAnimationFrame(frame);
@@ -730,4 +772,4 @@ function start() {
 }
 start();
 reduced.addEventListener?.('change', () => invalidate());
-if (params.has('debug')) window.__gt = { state, setView, setT, drawScreens, scene, camera, controls, THREE, get current() { return current; }, screens };
+if (params.has('debug')) window.__gt = { pose, fitBox, framed, free, probe, state, setView, setT, drawScreens, scene, camera, controls, THREE, get current() { return current; }, screens };

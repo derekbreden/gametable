@@ -62,10 +62,21 @@ function hashName(name) {
   return v / 0xffffffff;
 }
 
-const glassCover = () => new THREE.MeshPhysicalMaterial({
-  name: 'glass_cover', color: 0x000000, roughness: 0.12, metalness: 0, transparent: true,
-  blending: THREE.AdditiveBlending, depthWrite: false, envMapIntensity: 1.0,
-});
+// Etched low-iron cover glass: only its soft reflection is drawn, added over what lies beneath.
+// Lamps in the room are not drawn as hot spots on the glass: the etching spreads them out.
+const NO_DIRECT = (m) => {
+  const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (shader, r) => {
+    prev?.call(m, shader, r);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>',
+      '#include <lights_fragment_end>\n\treflectedLight.directSpecular *= 0.0;');
+  };
+  return m;
+};
+const glassCover = () => NO_DIRECT(new THREE.MeshPhysicalMaterial({
+  name: 'glass_cover', color: 0x000000, roughness: 0.3, metalness: 0, transparent: true,
+  blending: THREE.AdditiveBlending, depthWrite: false, envMapIntensity: 0.6, specularIntensity: 0.5,
+}));
 
 export function upgrade(source, mesh) {
   const name = (source.name || '').replace(/\.\d+$/, '');
@@ -95,8 +106,7 @@ export function upgrade(source, mesh) {
 // film: the picture fades to black beyond about 30 degrees either side of straight on.
 export function screenMaterial(texture, { privacy, tangent, normal }) {
   const m = new THREE.MeshPhysicalMaterial({
-    name: 'screen', color: 0x000000, roughness: privacy ? 0.25 : 0.3, metalness: 0,
-    clearcoat: privacy ? 0.6 : 0.3, clearcoatRoughness: privacy ? 0.2 : 0.35,
+    name: 'screen', color: 0x000000, roughness: 0.4, metalness: 0, specularIntensity: 0.3,
     emissive: 0xffffff, emissiveIntensity: 1.0, emissiveMap: texture,
   });
   m.userData.uniforms = {
@@ -125,7 +135,7 @@ export function screenMaterial(texture, { privacy, tangent, normal }) {
         }`);
   };
   m.customProgramCacheKey = () => 'gt-screen';
-  return m;
+  return NO_DIRECT(m);
 }
 
 // The object-space direction in which U grows across a mesh, and its face normal.

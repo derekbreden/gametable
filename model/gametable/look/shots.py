@@ -126,3 +126,13 @@ SHOTS["plan"] = Shot("15-plan", [
                light="studio", chairs=False),
           location=(0.0, 0.0, 6.0), target=(0.0, 0.0, 0.0), ortho=2.35)
     for t, g in ((0.0, None), (1.0, "words"))], aspect=2 * 1.45, samples=512)
+
+# Material studies on the real table in the studio (not part of the finished set).
+_STUDY = dict(center="leaf", seat="fold", center_t=0.0, seat_t=0.0, game=None, stage="studio",
+              light="studio", chairs=False)
+SHOTS["study-wide"] = Shot("study-wide", [Frame(_STUDY, location=(2.9, -2.7, 1.7), target=(0.0, 0.0, 0.5),
+                                                lens=40.0, fstop=8.0)], samples=256)
+SHOTS["study-top"] = Shot("study-top", [Frame(_STUDY, location=(1.25, -1.30, 1.22), target=(0.50, -0.40, TOP),
+                                              lens=85.0, fstop=8.0)], samples=256)
+SHOTS["study-macro"] = Shot("study-macro", [Frame(_STUDY, location=(1.22, -0.98, 0.93), target=(0.93, -0.66, TOP),
+                                                  lens=85.0, fstop=8.0)], samples=256)

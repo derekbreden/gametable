@@ -101,6 +101,8 @@ VIEWS = {
     "leg": ((1600, -1350, 480), (900, -620, 420), 45),
     "tenon": ((1300, 950, 720), (951, 640, 665), 50),
     "under": ((1300, -1500, 200), (300, -250, 640), 30),
+    "well": ((0, 0, 0), (0, 0, 0), 45),
+    "hinge": ((0, 0, 0), (0, 0, 0), 45),
 }
 
 
@@ -113,6 +115,12 @@ def _view(cam, name, center, seat):
         return
     cam.data.type = "PERSP"
     loc, target, lens = VIEWS[name]
+    if name == "well":
+        loc, target, lens = (760, -470, 860), (590, -330, 745), 45
+    if name == "hinge":
+        loc, target, lens = {"fold": ((600, -720, 850), (460, -535, 760), 55),
+                             "rise": ((600, -760, 860), (460, -540, 790), 50),
+                             "slide": ((620, -1000, 560), (460, -650, 640), 45)}[seat]
     if name == "seat" and seat == "slide":
         loc, target = (460, -1300, 980), (460, -720, 680)
     if name == "end" and center == "turn":

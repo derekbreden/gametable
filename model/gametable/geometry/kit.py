@@ -127,6 +127,21 @@ def loft(loops, cap0=True, cap1=True):
     return verts, faces
 
 
+def ring_sweep(section, hx, hy, cx=0.0, cy=0.0):
+    """A closed ring: a (d, z) section swept round a sharp rectangle offset outward by d."""
+    loops = [[(x, y, z) for x, y in rrect(hx + d, hy + d, 0, 0, cx, cy)] for d, z in section]
+    n = len(loops[0])
+    verts = [p for loop in loops for p in loop]
+    faces = []
+    m = len(loops)
+    for k in range(m):
+        a, b = k * n, ((k + 1) % m) * n
+        for i in range(n):
+            j = (i + 1) % n
+            faces.append((a + i, a + j, b + j, b + i))
+    return verts, faces
+
+
 def rbox(hx, hy, rc, profile, seg=6, cx=0.0, cy=0.0):
     """A rounded-rectangle solid: plan half extents hx, hy, plan corner radius rc, edge profile (inset, z)."""
     loops = []

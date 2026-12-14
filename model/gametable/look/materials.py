@@ -16,11 +16,11 @@ from gametable import mat, runtime
 from gametable.look.nodes import Tree, fresh
 
 # Linear-light colours (sRGB values in the comments).
-WALNUT_LIGHT = (0.150, 0.092, 0.060)   # 108, 84, 69   a pale streak of heartwood
-WALNUT_MID = (0.074, 0.045, 0.031)     # 77, 60, 50    the body of the board
-WALNUT_WARM = (0.105, 0.063, 0.041)    # 91, 71, 57
-WALNUT_DARK = (0.026, 0.016, 0.012)    # 45, 33, 28    deep chocolate
-WALNUT_PURPLE = (0.054, 0.040, 0.041)  # 65, 56, 57    the purple-grey cast
+WALNUT_LIGHT = (0.165, 0.084, 0.046)   # sRGB 113, 81, 60   the palest streaks
+WALNUT_WARM = (0.105, 0.052, 0.029)    # sRGB 91, 65, 48
+WALNUT_MID = (0.066, 0.033, 0.019)     # sRGB 73, 51, 37    the body of the board
+WALNUT_DARK = (0.019, 0.0095, 0.0062)  # sRGB 38, 25, 19    deep chocolate
+WALNUT_PURPLE = (0.050, 0.032, 0.033)  # sRGB 63, 50, 51    the grey-purple cast
 
 
 def _fract(t: Tree, x):
@@ -30,129 +30,133 @@ def _fract(t: Tree, x):
 def walnut_tree(t: Tree, figured: bool = False, palette=None, stain: float = 1.0):
     """Oiled black walnut as a solid texture in object space, grain along local +X.
 
-    Returns (base colour, roughness, normal, coat normal, end-grain mask).
+    Returns (base colour, roughness, normal, coat normal, end-grain mask, tangent).
     """
     light, mid, dark, purple = palette or (WALNUT_LIGHT, WALNUT_MID, WALNUT_DARK, WALNUT_PURPLE)
+    warm = tuple((a + b) / 2 for a, b in zip(mid, light))
     p = t.coords("Object")
     seed = t.obj_attr("gt_seed")
     s2 = _fract(t, t.mul(seed, 7.137))
     s3 = _fract(t, t.mul(seed, 13.71))
     s4 = _fract(t, t.mul(seed, 23.17))
+    s5 = _fract(t, t.mul(seed, 41.93))
     px, py, pz = t.xyz(p)
     if figured:
-        # book-matched about the panel's long centre line
-        py = t.math("ABSOLUTE", py)
-    # Where this board sat in the log: along it, and the pith below and to one side of it.
+        py = t.math("ABSOLUTE", py)          # book-matched about the panel's long centre line
     lx = t.add(px, t.mul(seed, 37.0))
-    # The log's axis is never quite parallel to the saw: rings cross the face in cathedrals.
-    yc = t.add(t.mul(t.sub(s2, 0.5), 0.30), t.mul(px, t.mul(t.sub(s3, 0.5), 0.05)))
-    zc = t.sub(-0.10, t.mul(s3, 0.22))
-    zc = t.add(zc, t.mul(px, t.mad(s4, 0.05, 0.025)))
+
+    # Where this board sat in the log. Most are flat-sawn, the pith a few cm under the board's
+    # middle (cathedrals); some are rift-sawn, the pith far to one side (straight tight lines).
+    rift = t.smooth(0.62, 0.66, s2)
+    flat_y = t.mul(t.sub(s3, 0.5), 0.06)
+    flat_z = t.sub(-0.05, t.mul(s4, 0.14))
+    side = t.sub(t.mul(t.math("GREATER_THAN", s3, 0.5), 2.0), 1.0)
+    rift_y = t.mul(side, t.mad(s4, 0.10, 0.16))
+    rift_z = t.sub(0.0, t.mul(s3, 0.04))
+    yc = t.lerp(flat_y, rift_y, rift)
+    zc = t.lerp(flat_z, rift_z, rift)
+    # The log's axis is never parallel to the saw: rings cross the face and close in arches.
+    s6 = _fract(t, t.mul(seed, 3.31))
+    sign = t.sub(t.mul(t.math("GREATER_THAN", s6, 0.5), 2.0), 1.0)
+    slope = t.mul(t.mad(s5, 0.06, 0.03), sign)
     if figured:
-        zc = t.sub(-0.06, t.mul(s3, 0.05))
+        slope = t.mad(s5, 0.05, 0.03)
+    zc = t.add(zc, t.mul(px, slope))
+    yc = t.add(yc, t.mul(px, t.mul(t.sub(s4, 0.5), 0.02)))
     log = t.vec(lx, t.sub(py, yc), t.sub(pz, zc))
 
     # Rings wander: slowly along the grain, faster across it.
-    wobble = t.noise(t.vmath("MULTIPLY", log, (0.9, 5.0, 5.0)), scale=1.0, detail=3.0,
-                     roughness=0.55, color=True)
-    wobble = t.vmath("SUBTRACT", wobble, (0.5, 0.5, 0.5))
-    amp = 0.030 if figured else 0.016
-    fine = t.noise(t.vmath("MULTIPLY", log, (6.0, 40.0, 40.0)), scale=1.0, detail=2.0, color=True)
+    wob = t.noise(t.vmath("MULTIPLY", log, (0.35, 6.0, 6.0)), scale=1.0, detail=3.0, roughness=0.55, color=True)
+    wob = t.vmath("SUBTRACT", wob, (0.5, 0.5, 0.5))
+    amp = 0.016 if figured else 0.006
+    fine = t.noise(t.vmath("MULTIPLY", log, (5.0, 45.0, 45.0)), scale=1.0, detail=2.0, color=True)
     fine = t.vmath("SUBTRACT", fine, (0.5, 0.5, 0.5))
-    warped = t.vmath("ADD", log, t.vmath("MULTIPLY", wobble, (0.0, amp, amp)))
-    warped = t.vmath("ADD", warped, t.vmath("MULTIPLY", fine, (0.0, 0.0018, 0.0018)))
+    warped = t.vmath("ADD", log, t.vmath("MULTIPLY", wob, (0.0, amp, amp)))
+    warped = t.vmath("ADD", warped, t.vmath("MULTIPLY", fine, (0.0, 0.0016, 0.0016)))
     _, wy, wz = t.xyz(warped)
     radius = t.vmath("LENGTH", t.vec(0.0, wy, wz))
 
-    # Rings a few millimetres apart, unevenly.
-    rings_per_m = t.mad(s4, 120.0, 230.0)
+    # Rings 3 to 8 mm apart, irregularly: fast years and slow years.
+    rings_per_m = t.mad(s4, 80.0, 150.0)
     phase = t.mul(radius, rings_per_m)
-    jitter = t.noise(t.vec(t.mul(radius, 9.0), t.mul(seed, 9.0), t.mul(lx, 0.25)), scale=1.0, detail=2.0)
-    phase = t.mad(jitter, 9.0, phase)
+    years = t.noise(t.vec(t.mul(radius, 7.0), t.mul(seed, 11.0), t.mul(lx, 0.15)), scale=1.0, detail=3.0)
+    phase = t.mad(years, 14.0, phase)
     f = _fract(t, phase)
-    late = t.smooth(0.6, 0.97, f)                        # latewood darkens toward the boundary
-    edge = t.sub(1.0, t.smooth(0.97, 1.0, f))             # and the next year's earlywood starts pale
-    ringline = t.mul(late, edge)
-    ring_strength = t.noise(t.vec(t.mul(phase, 0.11), t.mul(lx, 0.4), seed), scale=1.0, detail=1.0)
-    ring_strength = t.remap(ring_strength, 0.3, 0.7, 0.1, 1.0)
-    ringline = t.mul(ringline, ring_strength)
+    late = t.smooth(0.5, 0.93, f)                           # latewood darkens toward the boundary
+    ringline = t.mul(late, t.sub(1.0, t.smooth(0.93, 1.0, f)))
+    early = t.sub(1.0, t.smooth(0.0, 0.45, f))              # the porous earlywood just after it
+    year_strength = t.noise(t.vec(t.math("FLOOR", phase), seed, 0.0), scale=0.37, detail=0.0)
+    ringline = t.mul(ringline, t.remap(year_strength, 0.25, 0.75, 0.45, 1.0))
 
-    # Fibre streaks, long along the grain.
-    streak = t.noise(t.vmath("MULTIPLY", log, (4.0, 260.0, 260.0)), scale=1.0, detail=4.0, roughness=0.6)
-    streak2 = t.noise(t.vmath("MULTIPLY", log, (25.0, 1600.0, 1600.0)), scale=1.0, detail=2.0)
-    fibres = t.mad(t.sub(streak, 0.5), 0.9, t.mul(t.sub(streak2, 0.5), 0.5))
+    # Fibres: long streaks with the grain.
+    streak = t.noise(t.vmath("MULTIPLY", log, (3.0, 200.0, 200.0)), scale=1.0, detail=4.0, roughness=0.6)
+    streak2 = t.noise(t.vmath("MULTIPLY", log, (18.0, 1400.0, 1400.0)), scale=1.0, detail=2.0)
+    fibres = t.mad(t.sub(streak, 0.5), 0.9, t.mul(t.sub(streak2, 0.5), 0.6))
 
-    # Open pores: short dark dashes on the face, dots on the end grain.
-    pore_n = t.noise(t.vmath("MULTIPLY", log, (90.0, 3200.0, 3200.0)), scale=1.0, detail=0.0)
-    pores = t.smooth(0.66, 0.74, pore_n)
-    pore_band = t.smooth(0.05, 0.35, t.sub(1.0, f))      # most pores in the earlywood
-    pores = t.mul(pores, t.mad(pore_band, 0.6, 0.4))
+    # Pores: short dark dashes on the face (0.1-0.3 mm by 2-6 mm), dots on the end grain,
+    # crowded in the earlywood.
+    pore_n = t.noise(t.vmath("MULTIPLY", log, (230.0, 4800.0, 4800.0)), scale=1.0, detail=0.0)
+    pore_thresh = t.sub(0.71, t.mul(early, 0.06))
+    pores = t.smooth(pore_thresh, t.add(pore_thresh, 0.05), pore_n)
 
-    # Tone: each board its own, drifting slowly along it.
-    drift = t.noise(t.vmath("MULTIPLY", log, (0.35, 2.5, 2.5)), scale=1.0, detail=2.0, roughness=0.5)
-    band = t.noise(t.vmath("MULTIPLY", log, (0.8, 14.0, 14.0)), scale=1.0, detail=3.0, roughness=0.55)
-    tone = t.add(t.mad(t.sub(drift, 0.5), 1.4, 0.5), t.mul(t.sub(seed, 0.5), 0.7))
-    tone = t.mad(t.sub(band, 0.5), 1.2, tone)
-    tone = t.add(tone, t.mul(t.sub(radius, 0.18), 0.8))   # heartwood paler toward the bark side
-    tone = t.add(tone, t.mul(fibres, 0.22))
-    base = t.ramp(t.math("MINIMUM", t.math("MAXIMUM", tone, 0.0), 1.0),
-                  [(0.0, dark), (0.4, mid), (0.72, WALNUT_WARM), (1.0, light)])
-    cast = t.noise(t.vmath("MULTIPLY", log, (0.25, 1.2, 1.2)), scale=1.0, detail=1.0)
-    cast = t.mul(t.smooth(0.55, 0.75, cast), t.mad(s3, 0.5, 0.3))
+    # Tone: each board its own (about +-15 percent), drifting slowly along it.
+    drift = t.noise(t.vmath("MULTIPLY", log, (0.3, 3.0, 3.0)), scale=1.0, detail=2.0, roughness=0.5)
+    band = t.noise(t.vmath("MULTIPLY", log, (0.6, 16.0, 16.0)), scale=1.0, detail=3.0, roughness=0.55)
+    tone = t.mad(t.sub(drift, 0.5), 1.2, 0.45)
+    tone = t.mad(t.sub(band, 0.5), 0.9, tone)
+    tone = t.mad(fibres, 0.25, tone)
+    tone = t.math("MINIMUM", t.math("MAXIMUM", tone, 0.0), 1.0)
+    base = t.ramp(tone, [(0.0, dark), (0.42, mid), (0.75, warm), (1.0, light)])
+    cast = t.noise(t.vmath("MULTIPLY", log, (0.25, 1.5, 1.5)), scale=1.0, detail=1.0)
+    cast = t.mul(t.smooth(0.5, 0.72, cast), t.mad(s3, 0.35, 0.2))
     base = t.mix_rgb(cast, base, purple)
 
-    # dark mineral streaks running with the grain
-    streaky = t.noise(t.vmath("MULTIPLY", log, (0.6, 45.0, 45.0)), scale=1.0, detail=3.0, roughness=0.6)
-    streaky = t.smooth(0.58, 0.78, streaky)
-    darken = t.sub(1.0, t.mul(ringline, 0.3))
-    darken = t.mul(darken, t.sub(1.0, t.mul(streaky, 0.45)))
-    darken = t.mul(darken, t.sub(1.0, t.mul(pores, 0.55)))
-    base = t.mix_rgb(1.0, base, t.vec(darken, darken, darken), blend="MULTIPLY")
+    streaky = t.noise(t.vmath("MULTIPLY", log, (0.5, 40.0, 40.0)), scale=1.0, detail=3.0, roughness=0.6)
+    streaky = t.smooth(0.6, 0.78, streaky)
+    board = t.mad(t.sub(s5, 0.5), 0.32, 1.0)
+    k = t.mul(board, t.sub(1.0, t.mul(ringline, 0.5)))
+    k = t.mul(k, t.sub(1.0, t.mul(streaky, 0.4)))
+    k = t.mul(k, t.sub(1.0, t.mul(pores, 0.65)))
 
+    curl = None
     if figured:
-        # Curl: soft ripples across the grain that catch the light.
         curl_phase = t.mad(t.noise(t.vmath("MULTIPLY", log, (2.0, 30.0, 30.0)), scale=1.0, detail=2.0),
                            6.0, t.mul(lx, 2 * math.pi / 0.011))
         curl = t.mul(t.add(t.math("SINE", curl_phase), 1.0), 0.5)
-        curl_mask = t.smooth(0.4, 0.7, t.noise(t.vmath("MULTIPLY", log, (1.5, 6.0, 6.0)), scale=1.0))
-        curl = t.mul(curl, curl_mask)
-        lift = t.mad(curl, 0.22, 0.9)
-        base = t.mix_rgb(1.0, base, t.vec(lift, lift, lift), blend="MULTIPLY")
-    else:
-        curl = None
+        curl = t.mul(curl, t.smooth(0.4, 0.7, t.noise(t.vmath("MULTIPLY", log, (1.5, 6.0, 6.0)), scale=1.0)))
+        k = t.mul(k, t.mad(curl, 0.05, 0.975))
 
-    # End grain drinks more oil: darker, duller.
-    n = t.coords("Normal")
-    nx, _, _ = t.xyz(n)
+    # End grain drinks more oil: about a quarter darker, and duller.
+    nx, _, _ = t.xyz(t.coords("Normal"))
     endgrain = t.smooth(0.6, 0.9, t.math("ABSOLUTE", nx))
-    endf = t.sub(1.0, t.mul(endgrain, 0.45))
-    endf = t.mul(endf, t.sub(1.0, t.mul(t.mul(endgrain, ringline), 0.5)))
-    endf = t.mul(endf, t.sub(1.0, t.mul(t.mul(endgrain, pores), 0.5)))
-    base = t.mix_rgb(1.0, base, t.vec(endf, endf, endf), blend="MULTIPLY")
+    k = t.mul(k, t.sub(1.0, t.mul(endgrain, 0.28)))
     if stain != 1.0:
-        base = t.mix_rgb(1.0, base, (stain, stain, stain), blend="MULTIPLY")
+        k = t.mul(k, stain)
+    base = t.mix_rgb(1.0, base, t.vec(k, k, k), blend="MULTIPLY")
 
-    rough = t.add(0.42, t.mul(pores, 0.3))
-    rough = t.add(rough, t.mul(endgrain, 0.15))
-    rough = t.add(rough, t.mul(t.sub(streak2, 0.5), 0.08))
+    rough = t.mad(t.sub(streak2, 0.5), 0.12, 0.38)
+    rough = t.mad(pores, 0.3, rough)
+    rough = t.mad(endgrain, 0.2, rough)
 
-    height = t.add(t.mul(pores, -1.0), t.mul(ringline, 0.25))
-    height = t.add(height, t.mul(fibres, 0.25))
+    height = t.add(t.mul(pores, -1.0), t.mul(ringline, 0.12))
+    height = t.mad(fibres, 0.25, height)
     if curl is not None:
-        height = t.mad(curl, 0.4, height)
-    normal = t.bump(height, strength=0.35, distance=0.00025)
-    coat_normal = t.bump(height, strength=0.12, distance=0.00025)
-    return base, rough, normal, coat_normal, endgrain
+        height = t.mad(curl, 0.35, height)
+    normal = t.bump(height, strength=0.2, distance=0.0002)
+    coat_normal = t.bump(height, strength=0.05, distance=0.0002)
+    # world direction of the board's grain, for a touch of anisotropy along it
+    tangent = t.node("ShaderNodeVectorTransform", {"Vector": (1.0, 0.0, 0.0)}, vector_type="VECTOR",
+                     convert_from="OBJECT", convert_to="WORLD").outputs[0]
+    return base, rough, normal, coat_normal, endgrain, tangent
 
 
 def build_walnut(m: bpy.types.Material, figured: bool = False) -> None:
     t = fresh(m)
-    base, rough, normal, coat_normal, endgrain = walnut_tree(t, figured=figured)
-    bsdf = t.principled(Base_Color=base, Roughness=rough, Normal=normal,
-                        Specular_IOR_Level=0.5,
-                        Coat_Weight=t.sub(0.55, t.mul(endgrain, 0.35)), Coat_Roughness=0.24,
-                        Coat_IOR=1.48, Coat_Normal=coat_normal,
-                        Coat_Tint=(0.96, 0.92, 0.85))
+    base, rough, normal, coat_normal, endgrain, tangent = walnut_tree(t, figured=figured)
+    bsdf = t.principled(Base_Color=base, Roughness=rough, Normal=normal, Specular_IOR_Level=0.5,
+                        Anisotropic=0.25, Tangent=tangent,
+                        Coat_Weight=t.mad(endgrain, -0.2, 0.25), Coat_Roughness=0.22,
+                        Coat_IOR=1.48, Coat_Normal=coat_normal, Coat_Tint=(0.97, 0.94, 0.88))
     t.output(bsdf.outputs[0])
 
 
@@ -257,12 +261,7 @@ def build_plain(m, color, roughness=0.5, metallic=0.0, coat=0.0, bump=0.0, bump_
 
 
 def build_chair_wood(m):
-    t = fresh(m)
-    palette = ((0.040, 0.022, 0.014), (0.022, 0.012, 0.008), (0.010, 0.006, 0.004), (0.020, 0.013, 0.012))
-    base, rough, normal, coat_normal, endgrain = walnut_tree(t, palette=palette)
-    bsdf = t.principled(Base_Color=base, Roughness=t.add(rough, 0.05), Normal=normal,
-                        Coat_Weight=0.35, Coat_Roughness=0.3, Coat_Normal=coat_normal)
-    t.output(bsdf.outputs[0])
+    build_stained_wood(m, ESPRESSO, coat=0.35)
 
 
 def build_chair_fabric(m):
@@ -498,13 +497,13 @@ def build_leafy(m, color, translucency=0.35):
 
 def build_stained_wood(m, palette, coat=0.4):
     t = fresh(m)
-    base, rough, normal, coat_normal, endgrain = walnut_tree(t, palette=palette)
+    base, rough, normal, coat_normal, endgrain, _ = walnut_tree(t, palette=palette)
     bsdf = t.principled(Base_Color=base, Roughness=t.add(rough, 0.03), Normal=normal,
                         Coat_Weight=coat, Coat_Roughness=0.25, Coat_Normal=coat_normal)
     t.output(bsdf.outputs[0])
 
 
-ESPRESSO = ((0.040, 0.022, 0.014), (0.022, 0.012, 0.008), (0.010, 0.006, 0.004), (0.020, 0.013, 0.012))
+ESPRESSO = ((0.030, 0.017, 0.011), (0.014, 0.008, 0.0055), (0.006, 0.0038, 0.003), (0.012, 0.008, 0.008))
 
 # ---- the list ----------------------------------------------------------------------------------
 
@@ -543,7 +542,7 @@ BUILDERS = {
     "exterior_foliage": lambda m: build_leafy(m, mat.NAMES["exterior_foliage"], 0.35),
     "exterior_fence": lambda m: build_stained_wood(m, tuple(tuple(c * k for c in srgb(mat.NAMES["exterior_fence"])) for k in (1.3, 1.0, 0.6, 0.9)), coat=0.0),
     "sky": build_sky,
-    "studio_backdrop": lambda m: build_plain(m, (0.19, 0.185, 0.18), roughness=0.9),
+    "studio_backdrop": lambda m: build_plain(m, (0.055, 0.053, 0.051), roughness=0.9),
     "ceramic_white": lambda m: build_plain(m, srgb(mat.NAMES["ceramic_white"]), roughness=0.15, coat=0.6),
     "ceramic_glaze": lambda m: build_speckle(m, mat.NAMES["ceramic_glaze"], roughness=0.2, coat=0.8, scale=600.0, amount=0.25),
     "cutlery_steel": lambda m: build_plain(m, (0.62, 0.62, 0.61), roughness=0.12, metallic=1.0),

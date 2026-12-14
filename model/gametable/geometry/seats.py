@@ -181,18 +181,15 @@ def build_rise(ctx: Ctx, seat: Seat):
     motion.animate(lift, "seat", up)
     motion.animate(tilt, "seat", lean)
 
-    # the lift cassette under the top
-    z_low = -depth - 22
+    # the lift: guides and drive at the two ends of the slot, beside the screen, no lower than the housing
     for k, s in enumerate((-1, 1)):
-        plate = rbox(3, 28, 1, [(0, z_low), (0, -d.T - 0.5)], 2, cx=s * (su / 2 + 6), cy=vc + 2)
-        finish(solid(f"rise_cassette_{n}_{k + 1}", seat.map(plate), ctx.hidden), "steel", uv=False, seat=n,
-               part="rise_cassette")
-    base = rbox(su / 2 + 9, 28, 2, [(0, z_low - 6), (0, z_low)], 2, cy=vc + 2)
-    finish(solid(f"rise_cassette_base_{n}", seat.map(base), ctx.hidden), "steel", uv=False, seat=n,
-           part="rise_cassette")
-    motor = kit.cyl_z(14, z_low - 50, z_low - 6, 1, 1, 24)
-    finish(solid(f"rise_motor_{n}", seat.map(motor), ctx.hidden), "housing_black", uv=False, seat=n)
-    ctx.cable_ends.append((f"seat_{n}", seat.pt(0, vc, z_low - 50)))
+        guide = rbox(6, 16, 1, [(0, -depth), (0, -d.T - 0.5)], 2, cx=s * (su / 2 + 7), cy=vc)
+        finish(solid(f"rise_guide_{n}_{k + 1}", seat.map(guide), ctx.hidden), "steel", uv=False, seat=n,
+               part="rise_guide")
+        drive = kit.cyl_z(9, -depth, -d.T - 4, 1, 1, 24, s * (su / 2 + 24), vc)
+        finish(solid(f"rise_drive_{n}_{k + 1}", seat.map(drive), ctx.hidden), "housing_black", uv=False, seat=n,
+               part="rise_drive")
+    ctx.cable_ends.append((f"seat_{n}", seat.pt(su / 2 + 24, vc, -depth)))
 
 
 # ---------------------------------------------------------------- slide

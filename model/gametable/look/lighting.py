@@ -146,7 +146,7 @@ def clear() -> None:
                     bpy.data.meshes.remove(data)
 
 
-def backdrop(radius=1.2, width=24.0, depth=12.0, height=4.0, y_back=2.2, color=(0.20, 0.195, 0.19)):
+def backdrop(radius=1.2, width=24.0, depth=12.0, height=4.0, y_back=2.2, color=(0.055, 0.053, 0.051)):
     """A seamless paper sweep: floor curving up into a wall behind the table (+Y)."""
     import bmesh
 
@@ -185,12 +185,32 @@ def backdrop(radius=1.2, width=24.0, depth=12.0, height=4.0, y_back=2.2, color=(
     return ob
 
 
+def white_balance(kelvin_: float | None) -> None:
+    vs = bpy.context.scene.view_settings
+    if not hasattr(vs, "use_white_balance"):
+        return
+    vs.use_white_balance = kelvin_ is not None
+    if kelvin_ is not None:
+        vs.white_balance_temperature = kelvin_
+        vs.white_balance_tint = 0.0
+
+
+def lamp_in(name: str):
+    """The centre of an object's bounding box in world space, or None."""
+    ob = bpy.data.objects.get(name)
+    if ob is None:
+        return None
+    pts = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
+    return sum(pts, Vector()) / 8
+
+
 def build(light: str = "evening", stage: str | None = "room") -> dict:
     clear()
     scene = bpy.context.scene
     vs = scene.view_settings
     vs.view_transform = "AgX"
     vs.look = "AgX - Medium High Contrast"
+    white_balance(None)
     table_top = 0.762
     target = (0.0, 0.0, table_top)
 
@@ -200,14 +220,15 @@ def build(light: str = "evening", stage: str | None = "room") -> dict:
             ob.type == "MESH" for ob in stage_col.all_objects)
         if not has_stage:
             backdrop()
-        world(color=(0.01, 0.01, 0.01), strength=1.0, exr="studio.exr", exr_strength=0.12,
-              background_visible=(0.05, 0.05, 0.048))
-        area("key", (-2.4, -2.6, 2.9), target, 1.8, 420.0, k=5000.0, size_y=1.2)
-        area("fill", (3.2, -1.8, 1.3), target, 2.5, 70.0, k=5600.0)
-        area("top", (0.3, 0.4, 3.0), target, 2.6, 260.0, k=5400.0, size_y=1.4)
-        area("rim", (1.2, 3.2, 1.6), target, 1.5, 160.0, k=5200.0, size_y=0.6)
-        vs.exposure = -0.7
-        set_gain("screen_", 4.0)
+        world(color=(0.004, 0.004, 0.004), strength=1.0, exr="studio.exr", exr_strength=0.05,
+              background_visible=(0.02, 0.02, 0.02))
+        # a large soft key raking low across the top from behind, a side light, a faint fill
+        area("key", (2.3, 2.7, 1.45), (-0.2, -0.2, table_top), 2.6, 380.0, k=5600.0, size_y=1.0)
+        area("side", (-3.0, -1.6, 1.7), target, 1.5, 110.0, k=5400.0, size_y=1.0)
+        area("fill", (1.8, -3.6, 1.9), target, 2.5, 45.0, k=5800.0)
+        area("top", (0.3, 0.2, 3.2), target, 2.0, 90.0, k=5600.0, size_y=1.2)
+        vs.exposure = 0.0
+        set_gain("screen_", 2.5)
         set_gain("bulb", 2.0)
 
     elif light == "day":
@@ -221,8 +242,10 @@ def build(light: str = "evening", stage: str | None = "room") -> dict:
         area("living_room", (0.0, -4.5, 1.8), (0.0, 0.0, 0.9), 4.0, 900.0, k=5200.0, size_y=2.2)
         area("kitchen_bounce", (-3.5, -0.5, 2.0), target, 2.0, 150.0, k=4500.0)
         vs.exposure = 0.3
+        white_balance(6000.0)
         set_gain("screen_", 2.2)
         set_gain("bulb", 0.0)
+        set_gain("sky", 3.0)
 
     elif light == "evening":
         world(color=(0.004, 0.006, 0.012), strength=1.0, background_visible=(0.004, 0.006, 0.012))
@@ -236,7 +259,11 @@ def build(light: str = "evening", stage: str | None = "room") -> dict:
             point("chandelier", (0.0, 0.0, 1.78), 55.0, k=2300.0, radius=0.12)
         set_gain("bulb", 6.0)
         area("kitchen_glow", (-3.2, -1.0, 2.1), (0.0, 0.0, 0.5), 1.2, 30.0, k=2900.0)
-        area("living_lamp", (1.5, -4.2, 1.4), (0.0, 0.0, 0.7), 0.6, 25.0, k=2700.0)
+        floor_lamp = lamp_in("floor_lamp_shade")
+        if floor_lamp is not None:
+            point("floor_lamp", floor_lamp, 40.0, k=2700.0, radius=0.06)
+        set_gain("sky", 0.004)
+        white_balance(3400.0)
         vs.exposure = 0.9
         set_gain("screen_center", 1.0)
         set_gain("screen_seat", 1.1)

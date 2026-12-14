@@ -16,7 +16,7 @@
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden; }
+html, body { margin: 0; height: 100%; background: radial-gradient(120% 90% at 50% 38%, #2b2018 0%, #17120e 58%, #0e0b09 100%) fixed var(--bg); color: var(--ink); overflow: hidden; }
 body { font: 14px/1.35 var(--sans); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
 button { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
