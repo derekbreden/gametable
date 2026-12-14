@@ -185,14 +185,14 @@ def backdrop(radius=1.2, width=24.0, depth=12.0, height=4.0, y_back=2.2, color=(
     return ob
 
 
-def white_balance(kelvin_: float | None) -> None:
+def white_balance(kelvin_: float | None, tint: float = 0.0) -> None:
     vs = bpy.context.scene.view_settings
     if not hasattr(vs, "use_white_balance"):
         return
     vs.use_white_balance = kelvin_ is not None
     if kelvin_ is not None:
         vs.white_balance_temperature = kelvin_
-        vs.white_balance_tint = 0.0
+        vs.white_balance_tint = tint
 
 
 def lamp_in(name: str):
@@ -272,8 +272,8 @@ def build(light: str = "evening", stage: str | None = "room") -> dict:
         area("room_bounce", (0.0, -1.0, 2.6), (0.0, 0.0, 0.0), 3.0, 45.0, k=3000.0)
         set_gain("bulb", 6.0)
         set_gain("sky", 0.004)
-        white_balance(3100.0)
-        vs.exposure = -0.05
+        white_balance(2600.0, tint=-14.0)
+        vs.exposure = -0.35
         set_gain("screen_center", 4.0)
         set_gain("screen_seat", 3.8)
 
