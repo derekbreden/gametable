@@ -104,6 +104,7 @@ def dinner(spec: dict, seat_variant: str | None = None, center_covered: bool = T
     their feet off the seam round the covered center."""
     items = []
     hl, hw = center_hole(spec, center)
+    zones = seam_lines(spec, center)
     seam = {True: spec["table"]["width"] / 2 - hw, False: spec["table"]["length"] / 2 - hl}
     ko = keepout(spec, seat_variant, "stowed")
     pr = FOOTPRINT["plate"][1]
@@ -119,7 +120,7 @@ def dinner(spec: dict, seat_variant: str | None = None, center_covered: bool = T
         for kind, u, v, r, extra in (("wine_glass", 176.0, vp + 152, 45.0, dict(liquid="wine_red", level=0.38)),
                                      ("water_glass", 62.0, vp + 206, 41.0, dict(liquid="water", level=0.72))):
             v = _off_seam(v, r, vb)
-            items.append(_side_seams(_item(kind, s, u, v, **extra), s, r, hl, hw))
+            items.append(_step_aside(_side_seams(_item(kind, s, u, v, **extra), s, r, hl, hw), s, zones))
     if center_covered:
         items.append(dict(kind="centerpiece", seat=None, x=0.0, y=0.0, turn=12.0))
     return items
@@ -130,6 +131,23 @@ def _off_seam(v, r, vb, gap=6.0):
     if abs(v - vb) >= r + gap:
         return v
     return vb + r + gap
+
+
+def _step_aside(item, seat, zones):
+    """If a glass stands on a joint or a pull, step it along its seat's edge until it is clear."""
+    def clear():
+        pg = polygon(item)
+        return not any(_overlap(pg, z) for z in zones)
+
+    if clear():
+        return item
+    x0, y0 = item["x"], item["y"]
+    for du in (22, -22, 44, -44, 66, -66):
+        item["x"], item["y"] = x0 + seat.rx * du, y0 + seat.ry * du
+        if clear():
+            return item
+    item["x"], item["y"] = x0, y0
+    return item
 
 
 def _side_seams(item, seat, r, hl, hw, gap=6.0):
@@ -254,9 +272,21 @@ def seam_lines(spec, center, margin=4.0):
              [(-hl - m, -hw - m), (-hl + m, -hw - m), (-hl + m, hw + m), (-hl - m, hw + m)]]
     if center != "turn":
         leaves = spec["center"]["variants"]["leaf"]["leaves"]
-        jx = leaves["size"][0] / 2 + leaves["gap"] / 2
-        for x in (-jx, jx):
-            rects.append([(x - m, -hw), (x + m, -hw), (x + m, hw), (x - m, hw)])
+        sizes = [s[0] for s in leaves.get("sizes_top", [leaves["size"]] * leaves["count"])]
+        gap = leaves["gap"]
+        x = -(sum(sizes) + gap * (len(sizes) - 1)) / 2
+        pull = leaves.get("pull", {})
+        pl, pw = pull.get("plate", (0, 0))
+        py = -(leaves["size"][1] / 2 - pull.get("from_end", 0))
+        for k, size in enumerate(sizes):
+            if k:
+                rects.append([(x - gap / 2 - m, -hw), (x - gap / 2 + m, -hw), (x - gap / 2 + m, hw),
+                              (x - gap / 2 - m, hw)])
+            cx = x + size / 2
+            if pl:  # the leaf's flush pull and the bail in its recess
+                rects.append([(cx - pl / 2 - m, py - pw / 2 - m), (cx + pl / 2 + m, py - pw / 2 - m),
+                              (cx + pl / 2 + m, py + pw / 2 + m), (cx - pl / 2 - m, py + pw / 2 + m)])
+            x += size + gap
     return rects
 
 

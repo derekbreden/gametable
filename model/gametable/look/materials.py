@@ -178,14 +178,14 @@ def build_ebony(m):
     t.output(bsdf.outputs[0])
 
 
-def _wear(t: Tree, radius=0.002, gain=40.0):
-    """1 on worn convex edges, 0 on flat faces."""
-    bevel = t.node("ShaderNodeBevel", {"Radius": radius}, samples=8)
+def _wear(t: Tree, radius=0.0025, gain=14.0):
+    """A continuous soft band of worn metal along convex edges, gently varying in width."""
+    bevel = t.node("ShaderNodeBevel", {"Radius": radius}, samples=16)
     geo = t.nodes.new("ShaderNodeNewGeometry")
     d = t.vmath("DOT_PRODUCT", bevel.outputs[0], geo.outputs["Normal"])
-    edge = t.math("MINIMUM", t.math("MAXIMUM", t.mul(t.sub(1.0, d), gain), 0.0), 1.0)
-    mottle = t.noise(t.coords("Object"), scale=260.0, detail=3.0)
-    return t.mul(edge, t.smooth(0.42, 0.68, mottle))
+    width = t.remap(t.noise(t.coords("Object"), scale=18.0, detail=2.0), 0.3, 0.7, 0.6, 1.4)
+    edge = t.smooth(0.0, 1.0, t.mul(t.mul(t.sub(1.0, d), gain), width))
+    return t.mul(edge, 0.85)
 
 
 def build_bronze(m, worn: bool = True, darker: float = 1.0):
@@ -219,11 +219,12 @@ def build_leather(m):
     cells = t.voronoi(p, scale=900.0, feature="DISTANCE_TO_EDGE")
     crease = t.sub(1.0, t.smooth(0.0, 0.08, cells))
     tone = t.noise(p, scale=12.0, detail=3.0)
-    base = t.ramp(tone, [(0.3, (0.030, 0.014, 0.008)), (0.75, (0.055, 0.026, 0.013))])
-    base = t.mix_rgb(t.mul(crease, 0.4), base, (0.012, 0.006, 0.004))
-    bsdf = t.principled(Base_Color=base, Roughness=t.mad(crease, 0.15, 0.38), Coat_Weight=0.25,
-                        Coat_Roughness=0.3,
-                        Normal=t.bump(t.sub(0.0, crease), strength=0.3, distance=0.0003),
+    # saddle brown, sRGB about (120, 75, 45)
+    base = t.ramp(tone, [(0.3, (0.135, 0.058, 0.024)), (0.75, (0.20, 0.090, 0.036))])
+    base = t.mix_rgb(t.mul(crease, 0.45), base, (0.05, 0.022, 0.010))
+    bsdf = t.principled(Base_Color=base, Roughness=t.mad(crease, 0.2, 0.42), Coat_Weight=0.2,
+                        Coat_Roughness=0.35,
+                        Normal=t.bump(t.sub(0.0, crease), strength=0.45, distance=0.0003),
                         Sheen_Weight=0.2, Sheen_Roughness=0.4)
     t.output(bsdf.outputs[0])
 
@@ -548,7 +549,7 @@ BUILDERS = {
     "steel": build_steel,
     "leather": build_leather,
     "felt": build_felt,
-    "glass_cover": lambda m: build_glass(m, roughness=0.07, reflect=0.25),   # AR coated: ~1 %
+    "glass_cover": lambda m: build_glass(m, roughness=0.13, reflect=0.6),   # etched AR glass: ~2.5 %
     "frit_black": lambda m: build_plain(m, (0.006, 0.006, 0.006), roughness=0.35, coat=0.0),
     "housing_black": lambda m: build_plain(m, (0.012, 0.012, 0.013), roughness=0.5, bump=0.05),
     "chair_wood": build_chair_wood,
@@ -558,7 +559,14 @@ BUILDERS = {
     "trim_paint": lambda m: build_plain(m, (0.72, 0.72, 0.70), roughness=0.42, bump=0.03, bump_scale=300.0),
     "ceiling_paint": lambda m: build_plain(m, (0.75, 0.75, 0.73), roughness=0.92),
     "window_glass": lambda m: build_glass(m, roughness=0.0, tint=(0.96, 0.975, 0.97)),
-    "metal_dark": lambda m: build_bronze(m, worn=False, darker=0.8),
+    "metal_dark": lambda m: build_speckle(m, (0.055, 0.053, 0.05), roughness=0.62, coat=0.0, scale=400.0,
+                                          amount=0.3),
+    "fruit_pear": lambda m: build_speckle(m, mat.NAMES["fruit_pear"], roughness=0.35, coat=0.3, scale=900.0, amount=0.25),
+    "snack_nuts": lambda m: build_speckle(m, mat.NAMES["snack_nuts"], roughness=0.6, coat=0.0, scale=1500.0, amount=0.3),
+    "snack_cashew": lambda m: build_speckle(m, mat.NAMES["snack_cashew"], roughness=0.6, coat=0.0, scale=1500.0, amount=0.2),
+    "snack_almond": lambda m: build_speckle(m, mat.NAMES["snack_almond"], roughness=0.65, coat=0.0, scale=2500.0, amount=0.35),
+    "snack_pretzel": lambda m: build_speckle(m, mat.NAMES["snack_pretzel"], roughness=0.35, coat=0.4, scale=1200.0, amount=0.25),
+    "paper": lambda m: build_plain(m, srgb(mat.NAMES["paper"]), roughness=0.85, bump=0.03, bump_scale=2000.0),
     "bulb": build_bulb,
     "chandelier_bronze": lambda m: build_bronze(m, worn=False, darker=0.75),
     "lamp_shade": lambda m: build_shade(m, mat.NAMES["lamp_shade"]),

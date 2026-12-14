@@ -132,8 +132,18 @@ def _frame_png(frame, width, height, samples, path):
     bpy.ops.render.render(write_still=True)
 
 
+def _quick(scene_args: dict) -> dict:
+    """For test renders: the same scene with a lighter garden beyond the door."""
+    args = dict(scene_args)
+    if args.get("stage") == "room":
+        args["stage_options"] = {**(args.get("stage_options") or {}), "exterior_detail": 0.15}
+    return args
+
+
 def main(shot: str = "hero-evening", width: int | None = None, samples: int | None = None,
-         name: str | None = None, frame_width: int = 2400):
+         name: str | None = None, frame_width: int = 2400, quick: bool = False):
+    import dataclasses
+
     import numpy as np
 
     from gametable.look import camera
@@ -142,19 +152,28 @@ def main(shot: str = "hero-evening", width: int | None = None, samples: int | No
     started = time.monotonic()
     s = SHOTS[shot]
     n = len(s.frames)
+    column = s.stack == "column"
     gap = s.gap if n > 1 else 0
-    if width is None:
-        width = 3840 if n == 1 else n * frame_width + gap * (n - 1)
+    if column:
+        width = width or 3840
+        gap = round(gap * width / 3840)
+        fw, fh = width, round(width / s.aspect)
+        height = fh * n + gap * (n - 1)
     else:
-        gap = round(gap * width / max(3840, n * frame_width))
-    fw = (width - gap * (n - 1)) // n
-    height = round(fw * n / s.aspect)
+        if width is None:
+            width = 3840 if n == 1 else n * frame_width + gap * (n - 1)
+        else:
+            gap = round(gap * width / max(3840, n * frame_width))
+        fw = (width - gap * (n - 1)) // n
+        height = fh = round(fw * n / s.aspect)
     samples = samples or s.samples
     stem = name or s.file
     paths = []
     for i, frame in enumerate(s.frames):
+        if quick:
+            frame = dataclasses.replace(frame, scene=_quick(frame.scene))
         p = runtime.out(f"renders/frames/{stem}-{i}.png") if n > 1 else runtime.out(f"renders/{stem}.png")
-        _frame_png(frame, fw, height, samples, p)
+        _frame_png(frame, fw, fh, samples, p)
         paths.append(p)
     if n > 1:
         tiles = []
@@ -165,16 +184,26 @@ def main(shot: str = "hero-evening", width: int | None = None, samples: int | No
             img.pixels.foreach_get(a)
             tiles.append(a.reshape(img.size[1], img.size[0], 4))
             bpy.data.images.remove(img)
-        sep = np.ones((height, gap, 4), np.float32)
-        sep[..., :3] = 0.93
-        row = []
-        for i, tile in enumerate(tiles):
-            if i:
-                row.append(sep)
-            row.append(tile)
-        strip = np.concatenate(row, 1)
-        if strip.shape[1] < width:
-            strip = np.concatenate([strip, np.repeat(strip[:, -1:], width - strip.shape[1], 1)], 1)
+        if column:
+            sep = np.ones((gap, fw, 4), np.float32)
+            sep[..., :3] = 0.93
+            parts = []
+            for i, tile in enumerate(reversed(tiles)):     # Blender's rows run bottom-up
+                if i:
+                    parts.append(sep)
+                parts.append(tile)
+            strip = np.concatenate(parts, 0)
+        else:
+            sep = np.ones((fh, gap, 4), np.float32)
+            sep[..., :3] = 0.93
+            parts = []
+            for i, tile in enumerate(tiles):
+                if i:
+                    parts.append(sep)
+                parts.append(tile)
+            strip = np.concatenate(parts, 1)
+            if strip.shape[1] < width:
+                strip = np.concatenate([strip, np.repeat(strip[:, -1:], width - strip.shape[1], 1)], 1)
         out = bpy.data.images.new(stem, strip.shape[1], strip.shape[0], float_buffer=True)
         out.colorspace_settings.name = "Non-Color"
         out.pixels.foreach_set(strip.ravel())
@@ -187,3 +216,41 @@ def main(shot: str = "hero-evening", width: int | None = None, samples: int | No
     camera.finish(path, path[:-4] + ".jpg", vignette=s.vignette, bloom=s.bloom)
     return {"shot": shot, "file": stem, "frames": n, "size": [width, height], "samples": samples,
             "seconds": round(time.monotonic() - started, 1)}
+
+
+def loop(shot: str, frames: int = 40, hold: int = 5, width: int = 960, samples: int = 64,
+         name: str | None = None):
+    """A short there-and-back loop of a variation's motion, from its still's camera.
+
+    Writes out/loops/<name>/0000.png ... ; encode on the Mac with ffmpeg (see look/publish.py).
+    The shot's `motion` says which track moves ("center" or "seat").
+    """
+    import math
+
+    from gametable import geometry
+    from gametable.look import camera
+    from gametable.look.shots import SHOTS
+
+    started = time.monotonic()
+    s = SHOTS[shot]
+    frame = s.frames[0]
+    args = dict(frame.scene)
+    key = "center_t" if s.motion == "center" else "seat_t"
+    args[key] = 0.0
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    build_scene(args)
+    camera.place(frame.location, frame.target, lens=frame.lens, fstop=frame.fstop, focus=frame.focus)
+    camera.settings(width=width, height=round(width * 9 / 16), samples=samples)
+    move = (frames - 2 * hold) // 2
+    ts = [0.0] * hold
+    ts += [0.5 - 0.5 * math.cos(math.pi * (i + 1) / move) for i in range(move)]
+    ts += [1.0] * hold
+    ts += [0.5 + 0.5 * math.cos(math.pi * (i + 1) / move) for i in range(move)]
+    stem = name or s.motion_name or shot
+    for i, t in enumerate(ts):
+        ct = t if key == "center_t" else args["center_t"]
+        st = t if key == "seat_t" else args["seat_t"]
+        geometry.pose(ct, st)
+        bpy.context.scene.render.filepath = runtime.out(f"loops/{stem}/{i:04d}.png")
+        bpy.ops.render.render(write_still=True)
+    return {"shot": shot, "frames": len(ts), "seconds": round(time.monotonic() - started, 1)}

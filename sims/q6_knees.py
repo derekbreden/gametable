@@ -102,8 +102,10 @@ def turn_clearances(bd, seat_long):
 
 
 def sweep_radius():
-    """The largest radius that turns with the slab: its long edges, or the guard pan under it."""
-    pan = gt.TURN.get("guard_pan", {}).get("radius", 0)
+    """The outer radius of what sits about the axle under the table: the guard pan just outside the
+    slab's swing, or the slab's long edges if there were no pan."""
+    gd = gt.TURN.get("guard")
+    pan = slab_radius() + gd["clearance"] + gd["thickness"] if gd else 0
     return max(slab_radius(), pan)
 
 
@@ -145,7 +147,7 @@ def run():
                     st, note = "ACCEPTED", "the drawer is a dock: the slate lifts out and is held"
                 R.add("over the thigh: %s (underside z %.0f)" % (name, zb), variant if name != "apron" else "all", vals, st, note)
     worst = min(turn_clearances(body(p), long) for p in PEOPLE for long in (True, False))
-    R.add("Turn slab's sweep vs knees and toes, every seat", "turn", "%.0f mm at the nearest knee or toe" % worst, gt.status(worst, lambda c: c >= 50))
+    R.add("Turn guard pan (r %.0f) vs knees and toes, every seat" % sweep_radius(), "turn", "%.0f mm at the nearest knee or toe" % worst, gt.status(worst, lambda c: c >= 50))
     c = slab_vs_opening()
     R.add("Turn slab's long edge vs the opening's face, whole turn", "turn",
           "%.1f mm (arcs of %.1f and %.1f about the axle)" % (c, slab_radius(), gt.TURN["opening_face"]["radius"]),
