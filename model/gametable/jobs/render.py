@@ -32,6 +32,7 @@ def build_scene(args: dict) -> None:
     options = args.pop("stage_options", None) or {}
     materials.POLARIZER = args.pop("polarizer", 0.5 if args.get("stage") == "room" else 0.0)
     lights_off = args.pop("lights_off", None)
+    flag_glass = args.pop("flag_glass", ())
     extra_lights = args.pop("extra_lights", None)
     off_seats = args.pop("props_off_seats", None)
     off_center = args.pop("props_off_center", False)
@@ -55,7 +56,7 @@ def build_scene(args: dict) -> None:
             bpy.data.objects.remove(ob)
     for spec_ in extra_lights or []:
         lighting.area(**spec_)
-    _matte_slates()
+    _matte_slates(("slide_glass",) + tuple(flag_glass))
     _hide_inner_parts()
 
 
@@ -75,15 +76,15 @@ def _hide_inner_parts() -> None:
         ob.visible_glossy = False
 
 
-def _matte_slates() -> None:
-    """A Slide slate lies face up under the lamp; a photographer flags the lamp off its glass."""
+def _matte_slates(prefixes=("slide_glass",)) -> None:
+    """A screen lying back under the lamp mirrors it; a photographer flags the lamp off its glass."""
     from gametable.look import materials
 
-    slates = [ob for ob in bpy.data.objects if ob.name.startswith("slide_glass")]
+    slates = [ob for ob in bpy.data.objects if ob.name.startswith(tuple(prefixes))]
     if not slates:
         return
     m = bpy.data.materials.get("glass_cover_flagged") or bpy.data.materials.new("glass_cover_flagged")
-    materials.build_glass(m, roughness=0.07, reflect=0.0)
+    materials.build_glass(m, roughness=0.15, reflect=0.15)
     for ob in slates:
         for slot in ob.material_slots:
             slot.material = m

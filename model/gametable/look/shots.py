@@ -109,7 +109,7 @@ add("room-night", Shot("04-room-night", [Frame(
 _VAR = dict(stage="room", light="evening", **BARE, stage_options=dict(door_cover="sheer"))
 add("leaf", Shot("05-leaf", [Frame(
     dict(center="leaf", seat="fold", center_t=0.66, seat_t=0.0, game="conquest", **_VAR),
-    location=(-1.20, -2.25, 1.75), target=(0.90, 0.30, 0.52), lens=32.0, fstop=8.0)],
+    location=(-0.55, -2.15, 1.95), target=(1.25, 0.35, 0.45), lens=32.0, fstop=8.0)],
     title="Leaf center: the leaves lift out into their case", motion="center", motion_name="leaf",
     motion_states=(0.0, 0.32, 0.66, 1.0), lift_to=58.0))
 add("turn", Shot("06-turn", [Frame(
@@ -120,7 +120,8 @@ add("turn", Shot("06-turn", [Frame(
 _SIDE = dict(location=(0.76, -1.26, 1.00), target=(0.40, -0.55, 0.80), lens=50.0, fstop=5.6,
              focus=(0.46, -0.60, 0.80))
 add("fold", Shot("07-fold", [Frame(
-    dict(center="leaf", seat="fold", center_t=1.0, seat_t=1.0, game="tycoon", **_VAR), **_SIDE)],
+    dict(center="leaf", seat="fold", center_t=1.0, seat_t=1.0, game="tycoon", flag_glass=["fold_glass"],
+         **_VAR), **_SIDE)],
     title="Fold seat: the lid hinges back over a leather pad", motion="seat", motion_name="fold",
     lift_to=58.0))
 add("rise", Shot("08-rise", [Frame(

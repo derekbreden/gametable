@@ -409,7 +409,8 @@ def _screen_image(name: str, game: str | None):
 def build_screen(m, game, privacy: bool):
     """An OLED panel under cover glass. Seat screens add a louvre film: dark beyond ~30 degrees."""
     t = fresh(m)
-    black = t.principled(Base_Color=(0.002, 0.002, 0.0022), Roughness=0.25, Specular_IOR_Level=0.3)
+    # the panel under the cover glass: its own surface reflects almost nothing (the glass does that)
+    black = t.principled(Base_Color=(0.002, 0.002, 0.0022), Roughness=0.4, Specular_IOR_Level=0.03)
     img = _screen_image(m.name, game)
     if img is None:
         t.output(black.outputs[0])
