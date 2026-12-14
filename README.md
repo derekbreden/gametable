@@ -1,6 +1,6 @@
 # gametable
 
-> **Start here:** [`BRIEF.md`](BRIEF.md), Derek's words. **Then turn it over in your hands:** the [3D explorer](https://derekbreden.github.io/gametable/).
+> **Start here:** [`BRIEF.md`](BRIEF.md), Derek's words. **Then turn it over in your hands:** the [3D explorer](https://gametable.derekbreden.com/).
 
 ![Game night: Conquest on the center screen](web/renders/11-conquest.jpg)
 
@@ -22,7 +22,7 @@ six seats. Set for dinner it shows no glass at all. One camera, the same table t
 
 ## The 3D explorer
 
-**[derekbreden.github.io/gametable](https://derekbreden.github.io/gametable/)** works on a
+**[gametable.derekbreden.com](https://gametable.derekbreden.com/)** works on a
 phone, a tablet and a laptop. Switch the center and the seat screens, slide the table from
 dinner to game and stop it anywhere, put any of the four games on the screens, sit in any of
 the six chairs and glance at your neighbor's screen, and look inside with the x-ray.
