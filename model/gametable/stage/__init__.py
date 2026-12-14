@@ -31,7 +31,8 @@ def seat_variant() -> str | None:
 
 def build(spec: dict, stage: str | None, chairs=True, center: str = "leaf", center_t: float = 1.0, *,
           seat: str | None = None, chair_pose="tucked", chair_jitter: float = 1.0, props: str | None = "auto",
-          ceiling: bool = True, exterior_detail: float = 1.0) -> dict:
+          ceiling: bool = True, exterior_detail: float = 1.0, stools: int = 3,
+          door_cover: str | None = None, door_cover_open: float = 0.0) -> dict:
     """Build the stage into the `stage` collection.
 
     stage: "room" or "studio" (None builds nothing).
@@ -45,7 +46,10 @@ def build(spec: dict, stage: str | None, chairs=True, center: str = "leaf", cent
     props: "dinner", "game", None, or "auto" (in the room: dinner when the center is covered,
         game night when it is not; none in the studio).
     ceiling: False leaves the ceiling out (for a plan view from above).
-    exterior_detail: 0..1, how many shrubs and tree blobs beyond the door.
+    exterior_detail: 0..1, how much planting beyond the door (1 for pictures, lower for quick checks).
+    stools: how many counter stools at the island (0 to 3).
+    door_cover: None, "sheer" (a gathered sheer on a rod) or "blinds" (vertical vanes) over the door.
+    door_cover_open: 0..1; the sheer drawn aside, or the vanes turned edge-on.
     """
     if stage is None:
         return {}
@@ -55,7 +59,8 @@ def build(spec: dict, stage: str | None, chairs=True, center: str = "leaf", cent
 
     out: dict = {"stage": stage}
     if stage == "room":
-        made = room.build(spec, ceiling=ceiling, exterior_detail=exterior_detail)
+        made = room.build(spec, ceiling=ceiling, exterior_detail=exterior_detail, stool_count=stools,
+                          door_cover=door_cover, door_cover_open=door_cover_open)
         out["lamps_m"] = [tuple(round(c * 0.001, 4) for c in p) for p in made["bulbs"]]
     elif stage == "studio":
         out.update(studio.build(spec))

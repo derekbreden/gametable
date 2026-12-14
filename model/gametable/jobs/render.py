@@ -14,12 +14,38 @@ import bpy
 from gametable import runtime
 
 
+def build_scene(args: dict) -> None:
+    """`scene.build`, plus stage options it does not pass on (chair pose, curtain, ...)."""
+    import inspect
+
+    from gametable import geometry, scene
+    from gametable import stage as stage_package
+    from gametable.look import lighting, materials
+
+    args = dict(args)
+    options = args.pop("stage_options", None)
+    if not options:
+        scene.build(**args)
+        return
+    accepted = inspect.signature(stage_package.build).parameters
+    options = {k: v for k, v in options.items() if k in accepted}
+    spec = runtime.spec()
+    for name in scene.COLLECTIONS:
+        scene.collection(name)
+    geometry.build(spec, center=args["center"], seat=args["seat"])
+    geometry.pose(args["center_t"], args["seat_t"])
+    if args.get("stage") is not None:
+        stage_package.build(spec, args["stage"], chairs=args.get("chairs", True), center=args["center"],
+                            center_t=args["center_t"], **options)
+    materials.build(game=args.get("game"))
+    lighting.build(args.get("light", "evening"), args.get("stage"))
+
+
 def _frame_png(frame, width, height, samples, path):
-    from gametable import scene
     from gametable.look import camera
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    scene.build(**frame.scene)
+    build_scene(frame.scene)
     hidden = bpy.data.collections.get("hidden")
     if hidden is not None:
         for layer_col in bpy.context.view_layer.layer_collection.children:

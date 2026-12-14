@@ -232,41 +232,44 @@ def build(light: str = "evening", stage: str | None = "room") -> dict:
         set_gain("bulb", 2.0)
 
     elif light == "day":
-        # North light through the 1830 x 2032 sliding door, a bright overcast sky beyond it.
-        world(color=(0.55, 0.62, 0.75), strength=1.2, exr="courtyard.exr", exr_strength=0.15,
+        # North light through the 1830 x 2032 sliding door: the door is the key, the outdoors far
+        # brighter than the room, a little soft fill from the room behind the camera.
+        world(color=(0.55, 0.62, 0.75), strength=2.5, exr="courtyard.exr", exr_strength=0.3,
               background_visible=(0.85, 0.88, 0.92))
-        area("door_sky", (0.0, 1.95 + 0.25, 1.016), (0.0, -2.0, 0.6), 1.83, 1300.0, k=6800.0,
+        area("door_sky", (0.0, 1.95 + 0.25, 1.016), (0.0, -2.0, 0.6), 1.83, 2600.0, k=6800.0,
              size_y=2.03, spread=120.0)
-        area("door_sky_soft", (0.0, 1.95 + 0.6, 1.4), (0.0, -2.0, 0.2), 3.0, 600.0, k=7500.0,
+        area("door_sky_soft", (0.0, 1.95 + 0.6, 1.4), (0.0, -2.0, 0.2), 3.0, 1000.0, k=7500.0,
              size_y=2.4, spread=160.0)
-        area("living_room", (0.0, -4.5, 1.8), (0.0, 0.0, 0.9), 4.0, 450.0, k=5200.0, size_y=2.2)
-        area("kitchen_bounce", (-3.5, -0.5, 2.0), target, 2.0, 150.0, k=4500.0)
+        area("living_room", (0.0, -6.0, 1.8), (0.0, 0.0, 0.9), 4.0, 110.0, k=5600.0, size_y=2.2)
+        area("kitchen_bounce", (-3.5, -0.5, 2.0), target, 2.0, 60.0, k=5000.0)
         vs.exposure = -1.3
-        white_balance(6200.0)
+        white_balance(6300.0)
         set_gain("screen_", 2.2)
         set_gain("bulb", 0.0)
-        set_gain("sky", 3.0)
+        set_gain("sky", 9.0)
 
     elif light == "evening":
         world(color=(0.004, 0.006, 0.012), strength=1.0, background_visible=(0.004, 0.006, 0.012))
-        bulbs = objects_with("bulb")
-        if bulbs:
-            each = 22.0
-            for i, ob in enumerate(bulbs):
-                loc = ob.matrix_world @ Vector(ob.bound_box[0]).lerp(Vector(ob.bound_box[6]), 0.5)
-                point(f"bulb_{i}", loc, each, k=2300.0, radius=0.015)
-        else:
-            point("chandelier", (0.0, 0.0, 1.78), 55.0, k=2300.0, radius=0.12)
-        set_gain("bulb", 6.0)
-        area("kitchen_glow", (-3.2, -1.0, 2.1), (0.0, 0.0, 0.5), 1.2, 30.0, k=2900.0)
+        has_floor_bulb = False
+        for i, ob in enumerate(objects_with("bulb")):
+            loc = ob.matrix_world @ Vector(ob.bound_box[0]).lerp(Vector(ob.bound_box[6]), 0.5)
+            if ob.name.startswith("chandelier"):
+                point(f"bulb_{i}", loc, 32.0, k=2500.0, radius=0.015)
+            else:
+                has_floor_bulb = True
+                point(f"bulb_{i}", loc, 45.0, k=2700.0, radius=0.03)
+        if not objects_with("bulb"):
+            point("chandelier", (0.0, 0.0, 1.78), 120.0, k=2500.0, radius=0.12)
         floor_lamp = lamp_in("floor_lamp_shade")
-        if floor_lamp is not None:
-            point("floor_lamp", floor_lamp, 40.0, k=2700.0, radius=0.06)
+        if floor_lamp is not None and not has_floor_bulb:
+            point("floor_lamp", floor_lamp, 45.0, k=2700.0, radius=0.06)
+        set_gain("bulb", 6.0)
+        area("kitchen_glow", (-3.2, -1.0, 2.1), (-1.5, 0.0, 0.5), 1.2, 70.0, k=3000.0)
         set_gain("sky", 0.004)
-        white_balance(3400.0)
-        vs.exposure = 1.4
-        set_gain("screen_center", 1.0)
-        set_gain("screen_seat", 1.1)
+        white_balance(2950.0)
+        vs.exposure = 1.3
+        set_gain("screen_center", 1.7)
+        set_gain("screen_seat", 1.6)
 
     else:
         raise ValueError(f"unknown light {light!r}")

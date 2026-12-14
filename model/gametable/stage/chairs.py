@@ -1,12 +1,13 @@
-"""Six espresso ladder-back chairs with light beige upholstered seats.
+"""Six espresso ladder-back chairs with light beige upholstered seats, and counter stools to match.
 
 Each chair is an empty `chair_<seat>` on the floor under its seat's center, local +Y toward the
 table, with its parts as children. Every wooden part has its grain along its own local +X.
-Chair coordinates below are millimetres: X to the sitter's right, Y forward, Z up.
+Design coordinates are millimetres: X to the sitter's right, Y forward, Z up.
 """
 from __future__ import annotations
 
 import math
+from dataclasses import dataclass
 
 from mathutils import Matrix, Vector
 
@@ -16,70 +17,102 @@ from gametable.stage.mesh import box, frame, loft, make
 WOOD = "chair_wood"
 FABRIC = "chair_fabric"
 
-HALF_W = 230.0      # half the seat frame's width
-FRONT_Y = 211.0     # the front legs' front face
-REAR_Y = -188.0     # the rear posts' centerline at the seat
-RAIL_TOP = 398.0    # top of the seat rails, under the cushion
-SEAT_TOP = 457.0    # spec: seat height
-BACK_TOP = 1016.0   # spec: back height
-KNEE = 430.0        # where the rear post turns back
-LEAN = 13.0         # the back's lean from vertical, degrees
-POST_X = 205.0      # rear posts' center, either side
+
+@dataclass(frozen=True)
+class Design:
+    half_w: float = 230.0      # half the seat frame's width
+    front_y: float = 211.0     # the front legs' front face
+    rear_y: float = -188.0     # the rear posts' centerline at the seat
+    rail_bottom: float = 330.0
+    rail_top: float = 398.0    # top of the seat rails, under the cushion
+    seat_top: float = 457.0    # spec: seat height
+    back_top: float = 1016.0   # spec: back height
+    knee: float = 430.0        # where the rear post turns back
+    lean: float = 13.0         # the back's lean from vertical, degrees
+    splay: float = 8.0         # how far the rear foot steps back
+    post_x: float = 205.0      # rear posts' center, either side
+    stretcher_z: float = 139.0
+    front_stretcher_z: float = 199.0
+    foot_ring_z: float = 0.0   # a second, lower ring of stretchers (stools)
+    slats: int = 3
+    top_h: float = 84.0
+    slat_h: float = 56.0
+    gap: float = 46.0
+
+    def post_y(self, z: float) -> float:
+        """The rear post's centerline (y) at height z."""
+        if z <= self.knee:
+            return self.rear_y - self.splay * (1.0 - z / self.knee)
+        return self.rear_y - (z - self.knee) * math.tan(math.radians(self.lean))
+
+    def post_depth(self, z: float) -> float:
+        if z < self.rail_bottom:
+            return 36.0 + 10.0 * z / self.rail_bottom
+        if z < self.knee + 40:
+            return 46.0
+        return 46.0 - 8.0 * (z - self.knee - 40) / (self.back_top - self.knee - 40)
 
 
-def post_y(z: float) -> float:
-    """The rear post's centerline (y) at height z."""
-    if z <= KNEE:
-        return REAR_Y - 8.0 * (1.0 - z / KNEE)
-    return REAR_Y - (z - KNEE) * math.tan(math.radians(LEAN))
+CHAIR = Design()
+STOOL = Design(half_w=210.0, front_y=192.0, rear_y=-168.0, rail_bottom=520.0, rail_top=584.0,
+               seat_top=640.0, back_top=905.0, knee=612.0, lean=9.0, splay=16.0, post_x=187.0,
+               stretcher_z=250.0, front_stretcher_z=250.0, foot_ring_z=120.0, slats=1, top_h=76.0,
+               slat_h=50.0, gap=42.0)
 
 
-def _post_depth(z: float) -> float:
-    if z < 330:
-        return 36.0 + 10.0 * z / 330
-    if z < 470:
-        return 46.0
-    return 46.0 - 8.0 * (z - 470) / (BACK_TOP - 470)
+@dataclass(frozen=True)
+class Detail:
+    bevel_segs: int = 3
+    slat_steps: int = 12
+    welt_sides: int = 10
+    fillet: int = 6
+    crown_rings: int = 3
 
 
-def front_leg(sx: int) -> tuple[mesh.Shape, Matrix]:
-    xo, yo = 226.0 * sx, FRONT_Y
+FULL = Detail()
+LIGHT = Detail(bevel_segs=1, slat_steps=6, welt_sides=6, fillet=3, crown_rings=1)
+
+
+def front_leg(d: Design, sx: int) -> tuple[mesh.Shape, Matrix]:
+    xo, yo = (d.half_w - 4) * sx, d.front_y
 
     def ring(z, s):
         xi, yi = xo - s * sx, yo - s
         return [(xo, yo, z), (xi, yo, z), (xi, yi, z), (xo, yi, z)]
 
-    shape = loft([ring(0.0, 33.0), ring(300.0, 41.0), ring(RAIL_TOP, 42.0)])
+    shape = loft([ring(0.0, 33.0), ring(d.rail_bottom - 30, 41.0), ring(d.rail_top, 42.0)])
     return shape, frame((xo - 21 * sx, yo - 21, 0), (0, 0, 1), (0, 1, 0))
 
 
-def rear_post(sx: int) -> tuple[mesh.Shape, Matrix]:
-    zs = [0, 120, 260, 360, 410, 450, 500, 620, 760, 900, BACK_TOP]
+def rear_post(d: Design, sx: int) -> tuple[mesh.Shape, Matrix]:
+    zs = sorted({0.0, d.rail_bottom * 0.35, d.rail_bottom * 0.8, d.rail_bottom + 30, d.knee - 20, d.knee + 20,
+                 d.knee + 70, d.knee + (d.back_top - d.knee) * 0.4, d.knee + (d.back_top - d.knee) * 0.7,
+                 d.back_top})
     width = 36.0
     rings = []
     for i, z in enumerate(zs):
         za, zb = zs[max(i - 1, 0)], zs[min(i + 1, len(zs) - 1)]
-        t = Vector((0, post_y(zb) - post_y(za), zb - za)).normalized()
+        t = Vector((0, d.post_y(zb) - d.post_y(za), zb - za)).normalized()
         n = Vector((0, t.z, -t.y))
-        p = Vector((POST_X * sx, post_y(z), z))
-        d = _post_depth(z)
+        p = Vector((d.post_x * sx, d.post_y(z), z))
+        dep = d.post_depth(z)
         x = Vector((width / 2, 0, 0))
-        rings.append([p + n * d / 2 + x, p - n * d / 2 + x, p - n * d / 2 - x, p + n * d / 2 - x])
-    origin = (POST_X * sx, post_y(0), 0)
-    axis = Vector((0, post_y(BACK_TOP) - post_y(0), BACK_TOP))
+        rings.append([p + n * dep / 2 + x, p - n * dep / 2 + x, p - n * dep / 2 - x, p + n * dep / 2 - x])
+    origin = (d.post_x * sx, d.post_y(0), 0)
+    axis = Vector((0, d.post_y(d.back_top) - d.post_y(0), d.back_top))
     return loft(rings), frame(origin, axis, (0, 1, 0))
 
 
-def back_bar(zc: float, height: float, thick: float = 19.0, sag: float = 22.0,
-             span: float = 2 * (POST_X - 8)) -> tuple[mesh.Shape, Matrix]:
+def back_bar(d: Design, zc: float, height: float, thick: float = 19.0, sag: float = 22.0,
+             steps: int = 12) -> tuple[mesh.Shape, Matrix]:
     """A curved slat between the posts, following the back's lean, its middle set back by `sag`."""
-    a = math.radians(LEAN)
+    span = 2 * (d.post_x - 8)
+    a = math.radians(d.lean)
     up = Vector((0, -math.sin(a), math.cos(a)))
     back = Vector((0, -math.cos(a), -math.sin(a)))
-    center = Vector((0, post_y(zc), zc))
+    center = Vector((0, d.post_y(zc), zc))
     half = span / 2
     rings = []
-    steps = 12
     for i in range(steps + 1):
         x = -half + span * i / steps
         c = center + Vector((x, 0, 0)) + back * sag * (1 - (x / half) ** 2)
@@ -88,18 +121,18 @@ def back_bar(zc: float, height: float, thick: float = 19.0, sag: float = 22.0,
     return loft(rings), frame(tuple(center), (1, 0, 0), tuple(up))
 
 
-def cushion_outline():
-    hx = 228.0
-    front, rear, notch_y = 224.0, -206.0, -163.0
-    notch_x = POST_X - 20.0
+def cushion_outline(d: Design, n: int = 6):
+    hx = d.half_w - 2
+    front, rear, notch_y = d.front_y + 13, d.rear_y - 18, d.rear_y + 25
+    notch_x = d.post_x - 20.0
     pts = [(hx, front), (-hx, front), (-hx, notch_y), (-notch_x, notch_y), (-notch_x, rear),
            (notch_x, rear), (notch_x, notch_y), (hx, notch_y)]
     radii = [34, 34, 16, 5, 16, 16, 5, 16]
-    return mesh.fillet(pts, radii, n=6)
+    return mesh.fillet(pts, radii, n=n)
 
 
-def _offset(poly, d):
-    """Move each vertex of a CCW polygon outward by d along its averaged normal."""
+def _offset(poly, dist):
+    """Move each vertex of a CCW polygon outward by dist along its averaged normal."""
     out = []
     n = len(poly)
     for i in range(n):
@@ -110,7 +143,7 @@ def _offset(poly, d):
         if nrm.length < 1e-6:
             nrm = Vector((e1.y, -e1.x))
         nrm.normalize()
-        out.append((p1.x + nrm.x * d, p1.y + nrm.y * d))
+        out.append((p1.x + nrm.x * dist, p1.y + nrm.y * dist))
     return out
 
 
@@ -119,75 +152,23 @@ def _ccw(poly):
     return poly if area > 0 else poly[::-1]
 
 
-def build_chair(seat: int, matrix_mm: Matrix):
-    """One chair at `matrix_mm` (floor, seat center; local +Y toward the table)."""
-    root = mesh.empty(f"chair_{seat}", matrix_mm, gt_part="chair", gt_seat=seat)
-
-    def wood(name, shape_frame, bevel=2.0, segs=3):
-        shape, fr = shape_frame
-        return make(f"chair_{name}_{seat}", shape, WOOD, frame_mm=fr, parent=root, bevel=bevel,
-                    segments=segs, wood=True, seat=seat)
-
-    for sx, side in ((1, "right"), (-1, "left")):
-        wood(f"leg_front_{side}", front_leg(sx), bevel=3.0)
-        wood(f"post_{side}", rear_post(sx), bevel=3.0)
-        # side seat rail and low side stretcher, grain front to back
-        x = 212.0 * sx
-        y0, y1 = post_y(RAIL_TOP) + 12, FRONT_Y - 32
-        wood(f"rail_side_{side}", _along_y(box(x - 11, x + 11, y0, y1, 330, RAIL_TOP), x, 367))
-        ys0, ys1 = post_y(140) + 10, FRONT_Y - 30
-        wood(f"stretcher_side_{side}", _along_y(box(x - 10, x + 10, ys0, ys1, 125, 153), x, 139),
-             bevel=2.5)
-
-    wood("rail_front", (box(-196, 196, FRONT_Y - 25, FRONT_Y - 3, 330, RAIL_TOP),
-                        frame((0, FRONT_Y - 14, 367))))
-    wood("rail_back", (box(-POST_X + 8, POST_X - 8, REAR_Y - 11, REAR_Y + 11, 345, RAIL_TOP - 2),
-                       frame((0, REAR_Y, 375))))
-    wood("stretcher_front", (box(-198, 198, FRONT_Y - 32, FRONT_Y - 12, 185, 213),
-                             frame((0, FRONT_Y - 22, 199))))
-    yb = post_y(140)
-    wood("stretcher_back", (box(-POST_X + 8, POST_X - 8, yb - 9, yb + 9, 128, 152),
-                            frame((0, yb, 140))))
-
-    a = math.cos(math.radians(LEAN))
-    top_h = 84.0
-    top_c = BACK_TOP - 2 - top_h / 2 * a
-    wood("back_top", back_bar(top_c, top_h, thick=21.0), bevel=3.0)
-    slat_h, gap = 56.0, 46.0
-    zc = top_c - (top_h / 2 + gap + slat_h / 2) * a
-    for k in range(3):
-        wood(f"back_slat_{'abc'[k]}", back_bar(zc, slat_h), bevel=2.5)
-        zc -= (slat_h + gap) * a
-
-    outline = _ccw(cushion_outline())
-    make(f"chair_cushion_{seat}", cushion_shape(outline), FABRIC, parent=root, bevel=0,
-         seat=seat)
-    welt_path = [(x, y, SEAT_TOP - 4.5) for x, y in _offset(outline, -3.5)]
-    make(f"chair_welt_{seat}", mesh.tube(welt_path, 3.6, sides=10), FABRIC, parent=root, bevel=0,
-         seat=seat)
-    low_path = [(x, y, RAIL_TOP + 5.0) for x, y in _offset(outline, -2.5)]
-    make(f"chair_welt_low_{seat}", mesh.tube(low_path, 3.2, sides=10), FABRIC, parent=root,
-         bevel=0, seat=seat)
-    return root
-
-
-def cushion_shape(outline):
+def cushion_shape(d: Design, outline, det: Detail = FULL):
     """The upholstered pad: straight sides, a soft roll over the top edge, a slight crown."""
-    profile = [(5.0, RAIL_TOP), (1.5, RAIL_TOP + 4), (0.0, RAIL_TOP + 12), (0.0, SEAT_TOP - 16)]
-    for k in range(1, 8):
-        a = math.pi / 2 * k / 7
-        profile.append((14.0 * (1 - math.cos(a)), SEAT_TOP - 16 + 15.0 * math.sin(a)))
+    profile = [(5.0, d.rail_top), (1.5, d.rail_top + 4), (0.0, d.rail_top + 12), (0.0, d.seat_top - 16)]
+    steps = 7 if det is FULL else 3
+    for k in range(1, steps + 1):
+        a = math.pi / 2 * k / steps
+        profile.append((14.0 * (1 - math.cos(a)), d.seat_top - 16 + 15.0 * math.sin(a)))
     rings = [[(x, y, z) for x, y in _offset(outline, -inset)] for inset, z in profile]
     shape = loft(rings)
-    # the top cap rises a little toward the middle
     top = rings[-1]
     n = len(top)
     cx = sum(p[0] for p in top) / n
     cy = sum(p[1] for p in top) / n
-    for k in range(1, 4):
-        f = k / 4
+    for k in range(1, det.crown_rings + 1):
+        f = k / (det.crown_rings + 1)
         crown = 6.0 * math.sin(math.pi / 2 * f)
-        ring = [(cx + (x - cx) * (1 - f), cy + (y - cy) * (1 - f), SEAT_TOP - 1 + crown) for x, y, _ in top]
+        ring = [(cx + (x - cx) * (1 - f), cy + (y - cy) * (1 - f), d.seat_top - 1 + crown) for x, y, _ in top]
         shape = _append_ring(shape, ring, n)
     return shape
 
@@ -210,6 +191,63 @@ def _append_ring(shape, ring, n):
 def _along_y(shape, x, z):
     ys = [v[1] for v in shape.verts]
     return shape, frame((x, (min(ys) + max(ys)) / 2, z), (0, 1, 0), (0, 0, 1))
+
+
+def build_chair(seat, matrix_mm: Matrix, d: Design = CHAIR, det: Detail = FULL, prefix: str = "chair"):
+    """One chair (or stool) at `matrix_mm` (floor, seat center; local +Y forward)."""
+    tag = "" if seat is None else f"_{seat}"
+    root = mesh.empty(f"{prefix}{tag}", matrix_mm, gt_part=prefix, **({} if seat is None else {"gt_seat": seat}))
+
+    def wood(name, shape_frame, bevel=2.0):
+        shape, fr = shape_frame
+        return make(f"{prefix}_{name}{tag}", shape, WOOD, frame_mm=fr, parent=root, bevel=bevel,
+                    segments=det.bevel_segs, wood=True, seat=seat)
+
+    rail_mid = (d.rail_bottom + d.rail_top) / 2
+    for sx, side in ((1, "right"), (-1, "left")):
+        wood(f"leg_front_{side}", front_leg(d, sx), bevel=3.0)
+        wood(f"post_{side}", rear_post(d, sx), bevel=3.0)
+        x = (d.half_w - 18) * sx
+        y0, y1 = d.post_y(d.rail_top) + 12, d.front_y - 32
+        wood(f"rail_side_{side}", _along_y(box(x - 11, x + 11, y0, y1, d.rail_bottom, d.rail_top), x, rail_mid))
+        for key, z in (("", d.stretcher_z), ("_low", d.foot_ring_z)):
+            if z <= 0:
+                continue
+            ys0, ys1 = d.post_y(z) + 10, d.front_y - 30
+            wood(f"stretcher_side{key}_{side}", _along_y(box(x - 10, x + 10, ys0, ys1, z - 14, z + 14), x, z),
+                 bevel=2.5)
+
+    inner = d.half_w - 34
+    wood("rail_front", (box(-inner, inner, d.front_y - 25, d.front_y - 3, d.rail_bottom, d.rail_top),
+                        frame((0, d.front_y - 14, rail_mid))))
+    wood("rail_back", (box(-d.post_x + 8, d.post_x + -8, d.rear_y - 11, d.rear_y + 11, d.rail_bottom + 15,
+                           d.rail_top - 2), frame((0, d.rear_y, rail_mid))))
+    for key, z in (("", d.front_stretcher_z), ("_low", d.foot_ring_z)):
+        if z <= 0:
+            continue
+        wood(f"stretcher_front{key}", (box(-inner - 2, inner + 2, d.front_y - 32, d.front_y - 12, z - 14, z + 14),
+                                       frame((0, d.front_y - 22, z))))
+        yb = d.post_y(z)
+        wood(f"stretcher_back{key}", (box(-d.post_x + 8, d.post_x - 8, yb - 9, yb + 9, z - 12, z + 12),
+                                      frame((0, yb, z))))
+
+    a = math.cos(math.radians(d.lean))
+    top_c = d.back_top - 2 - d.top_h / 2 * a
+    wood("back_top", back_bar(d, top_c, d.top_h, thick=21.0, steps=det.slat_steps), bevel=3.0)
+    zc = top_c - (d.top_h / 2 + d.gap + d.slat_h / 2) * a
+    for k in range(d.slats):
+        wood(f"back_slat_{'abc'[k]}", back_bar(d, zc, d.slat_h, steps=det.slat_steps), bevel=2.5)
+        zc -= (d.slat_h + d.gap) * a
+
+    outline = _ccw(cushion_outline(d, det.fillet))
+    make(f"{prefix}_cushion{tag}", cushion_shape(d, outline, det), FABRIC, parent=root, bevel=0, seat=seat)
+    welt_path = [(x, y, d.seat_top - 4.5) for x, y in _offset(outline, -3.5)]
+    make(f"{prefix}_welt{tag}", mesh.tube(welt_path, 3.6, sides=det.welt_sides), FABRIC, parent=root, bevel=0,
+         seat=seat)
+    low_path = [(x, y, d.rail_top + 5.0) for x, y in _offset(outline, -2.5)]
+    make(f"{prefix}_welt_low{tag}", mesh.tube(low_path, 3.2, sides=det.welt_sides), FABRIC, parent=root,
+         bevel=0, seat=seat)
+    return root
 
 
 def placements(spec: dict, pose="tucked", jitter: float = 1.0, seats=None):
@@ -250,3 +288,8 @@ def build(spec: dict, pose="tucked", jitter: float = 1.0, seats=None):
     for sid, (x, y, rz) in placements(spec, pose, jitter, seats).items():
         made.append(build_chair(sid, mesh.place(x, y, 0.0, rz)))
     return made
+
+
+def build_stools(spots):
+    """Counter stools: spots are (x, y, heading_deg) in mm."""
+    return [build_chair(k, mesh.place(x, y, 0.0, rz), STOOL, prefix="stool") for k, (x, y, rz) in enumerate(spots)]

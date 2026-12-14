@@ -51,20 +51,28 @@ class Shot:
     note: str = ""
 
 
-# The two key pictures share one camera: standing in the living room, looking north-west
-# across the table toward the patio door.
-HERO = dict(location=(1.70, -2.85, 1.48), target=(-0.15, 0.25, 0.80), lens=30.0, fstop=5.6,
-            focus=(0.0, -0.3, 0.76))
+# The two key pictures share one camera: three-quarter from the south, within about 10 degrees
+# of the table's cross axis so both south seat screens face the lens, at a seated-to-standing eye.
+# The near side's two chairs are left out so the table is the subject.
+HERO = dict(location=(0.72, -4.45, 1.32), target=(0.02, 0.0, 0.66), lens=50.0, fstop=4.0,
+            focus=(0.25, -0.686, 0.76))
 
 LEG_NE = (0.886, 0.607)
+FAR_CHAIRS = [2, 3, 4, 5]
 
 SHOTS: dict[str, Shot] = {
     "hero-evening": Shot("01-game-night", [Frame(
-        dict(center="leaf", seat="fold", center_t=1.0, seat_t=1.0, game="pitch", stage="room",
-             light="evening", chairs=True), **HERO)]),
+        dict(center="leaf", seat="fold", center_t=1.0, seat_t=1.0, game="conquest", stage="room",
+             light="evening", chairs=FAR_CHAIRS, stage_options=dict(chair_pose="seated", curtain=True)),
+        **HERO)]),
     "dinner-day": Shot("02-dinner", [Frame(
         dict(center="turn", seat="fold", center_t=0.0, seat_t=0.0, game=None, stage="room",
-             light="day", chairs=True), **HERO)]),
+             light="day", chairs=FAR_CHAIRS, stage_options=dict(chair_pose="tucked")), **HERO)]),
+    "leg-detail": Shot("16-leg-detail", [Frame(
+        dict(center="turn", seat="fold", center_t=0.0, seat_t=0.0, game=None, stage="room",
+             light="day", chairs=FAR_CHAIRS),
+        location=(1.42, -1.38, 0.52), target=(0.90, -0.64, 0.36), lens=70.0, fstop=5.6,
+        focus=(0.951, -0.672, 0.40))], vignette=0.12),
 }
 
 _STRIP_CAM = dict(location=(1.95, -2.15, 1.75), target=(0.0, 0.0, 0.70), lens=40.0, fstop=8.0)

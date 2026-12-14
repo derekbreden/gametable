@@ -31,6 +31,10 @@ VIEWS = {
     "table": ((-1.7, -2.1, 1.45), (0.0, 0.0, 0.76), 35),
     "island": ((1.2, -1.6, 1.5), (-2.6, 0.2, 0.9), 24),
     "living": ((-2.6, -2.6, 1.5), (1.6, -5.2, 1.3), 22),
+    "stools": ((-0.2, -2.6, 1.35), (-2.1, -0.7, 0.6), 30),
+    "outside": ((0.0, -0.6, 1.35), (0.0, 8.0, 1.1), 35),
+    "outside_angle": ((-1.5, 0.2, 1.4), (1.2, 6.0, 1.0), 30),
+    "lamp": ((1.2, -4.0, 1.5), (-0.3, -7.0, 1.2), 30),
 }
 
 
@@ -181,7 +185,7 @@ def camera(name, loc, target, lens):
 
 def main(views="sw,se,eye_s,eye_e,eye_n,eye_w,top", stage="room", props="auto", center="leaf",
          seat="fold", center_t=0.0, seat_t=0.0, chair_pose="tucked", samples=64, width=1280, height=720,
-         tag=""):
+         tag="", door_cover=None, door_cover_open=0.0, exterior_detail=1.0, views_extra=None):
     started = time.time()
     sc = bpy.context.scene
     backend = runtime.use_gpu(sc)
@@ -192,7 +196,8 @@ def main(views="sw,se,eye_s,eye_e,eye_n,eye_w,top", stage="room", props="auto", 
     from gametable import stage as stage_pkg
 
     result = stage_pkg.build(spec, stage, chairs=True, center=center, center_t=center_t, seat=seat,
-                             props=props, chair_pose=chair_pose)
+                             props=props, chair_pose=chair_pose, door_cover=door_cover,
+                             door_cover_open=door_cover_open, exterior_detail=exterior_detail)
     used = quick_look()
     lamps = stage_pkg.LAYOUT["chandelier"]["lamps"]
     simple_light(lamps)

@@ -57,6 +57,11 @@ NAMES: dict[str, tuple[float, float, float]] = {
     "exterior_fence": (0.40, 0.28, 0.18),
     "sky": (0.70, 0.80, 0.95),              # the far backdrop beyond the door; should emit
     "studio_backdrop": (0.55, 0.55, 0.55),
+    "curtain_sheer": (0.88, 0.86, 0.80),    # a thin single surface: translucent, no thickness
+    "blind_vane": (0.86, 0.85, 0.82),
+    "exterior_foliage_light": (0.14, 0.24, 0.07),
+    "exterior_foliage_dark": (0.04, 0.09, 0.03),
+    "exterior_grass_dry": (0.26, 0.28, 0.12),
     # the stage: props
     "ceramic_white": (0.86, 0.85, 0.82),
     "ceramic_glaze": (0.55, 0.50, 0.43),    # stoneware bowls

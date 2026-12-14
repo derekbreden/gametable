@@ -82,8 +82,8 @@ def walnut_tree(t: Tree, figured: bool = False, palette=None, stain: float = 1.0
     years = t.noise(t.vec(t.mul(radius, 7.0), t.mul(seed, 11.0), t.mul(lx, 0.15)), scale=1.0, detail=3.0)
     phase = t.mad(years, 14.0, phase)
     f = _fract(t, phase)
-    late = t.smooth(0.5, 0.93, f)                           # latewood darkens toward the boundary
-    ringline = t.mul(late, t.sub(1.0, t.smooth(0.93, 1.0, f)))
+    late = t.smooth(0.80, 0.95, f)                          # a fine dark line where the year closed
+    ringline = t.mul(late, t.sub(1.0, t.smooth(0.95, 1.0, f)))
     early = t.sub(1.0, t.smooth(0.0, 0.45, f))              # the porous earlywood just after it
     year_strength = t.noise(t.vec(t.math("FLOOR", phase), seed, 0.0), scale=0.37, detail=0.0)
     ringline = t.mul(ringline, t.remap(year_strength, 0.25, 0.75, 0.45, 1.0))
@@ -102,8 +102,8 @@ def walnut_tree(t: Tree, figured: bool = False, palette=None, stain: float = 1.0
     # Tone: each board its own (about +-15 percent), drifting slowly along it.
     drift = t.noise(t.vmath("MULTIPLY", log, (0.3, 3.0, 3.0)), scale=1.0, detail=2.0, roughness=0.5)
     band = t.noise(t.vmath("MULTIPLY", log, (0.6, 16.0, 16.0)), scale=1.0, detail=3.0, roughness=0.55)
-    tone = t.mad(t.sub(drift, 0.5), 1.6, 0.45)
-    tone = t.mad(t.sub(band, 0.5), 1.2, tone)
+    tone = t.mad(t.sub(drift, 0.5), 2.1, 0.45)
+    tone = t.mad(t.sub(band, 0.5), 1.6, tone)
     tone = t.mad(fibres, 0.25, tone)
     tone = t.math("MINIMUM", t.math("MAXIMUM", tone, 0.0), 1.0)
     base = t.ramp(tone, [(0.0, dark), (0.42, mid), (0.75, warm), (1.0, light)])
@@ -114,7 +114,7 @@ def walnut_tree(t: Tree, figured: bool = False, palette=None, stain: float = 1.0
     streaky = t.noise(t.vmath("MULTIPLY", log, (0.5, 40.0, 40.0)), scale=1.0, detail=3.0, roughness=0.6)
     streaky = t.smooth(0.6, 0.78, streaky)
     board = t.mad(t.sub(s5, 0.5), 0.32, 1.45)   # 1.45 restores what lines, pores and streaks take
-    k = t.mul(board, t.sub(1.0, t.mul(ringline, 0.6)))
+    k = t.mul(board, t.sub(1.0, t.mul(ringline, 0.38)))
     k = t.mul(k, t.sub(1.0, t.mul(streaky, 0.4)))
     k = t.mul(k, t.sub(1.0, t.mul(pores, 0.65)))
 
@@ -135,9 +135,9 @@ def walnut_tree(t: Tree, figured: bool = False, palette=None, stain: float = 1.0
     base = t.mix_rgb(1.0, base, t.vec(k, k, k), blend="MULTIPLY")
 
     # The sheen carries the figure: dense latewood burnishes, porous earlywood stays duller.
-    rough = t.mad(t.sub(streak2, 0.5), 0.12, 0.30)
-    rough = t.mad(early, 0.16, rough)
-    rough = t.mad(ringline, -0.08, rough)
+    rough = t.mad(t.sub(streak2, 0.5), 0.1, 0.44)
+    rough = t.mad(early, 0.12, rough)
+    rough = t.mad(ringline, -0.06, rough)
     rough = t.mad(pores, 0.3, rough)
     rough = t.mad(endgrain, 0.2, rough)
 
@@ -158,7 +158,7 @@ def build_walnut(m: bpy.types.Material, figured: bool = False) -> None:
     base, rough, normal, coat_normal, endgrain, tangent = walnut_tree(t, figured=figured)
     bsdf = t.principled(Base_Color=base, Roughness=rough, Normal=normal, Specular_IOR_Level=0.3,
                         Anisotropic=0.25, Tangent=tangent,
-                        Coat_Weight=t.mad(endgrain, -0.15, 0.18), Coat_Roughness=0.25,
+                        Coat_Weight=t.mad(endgrain, -0.07, 0.08), Coat_Roughness=0.3,
                         Coat_IOR=1.48, Coat_Normal=coat_normal, Coat_Tint=(0.97, 0.94, 0.88))
     t.output(bsdf.outputs[0])
 
@@ -236,20 +236,34 @@ def build_felt(m):
     t.output(bsdf.outputs[0])
 
 
-def build_glass(m, roughness=0.17, tint=(0.985, 0.99, 0.987)):
-    """A flat cover plate: rays pass straight through; the reflection is soft, as on etched glass."""
+def build_glass(m, roughness=0.17, tint=(0.985, 0.99, 0.987), reflect=1.15):
+    """A flat plate: rays pass straight through; `reflect` scales its Fresnel reflection.
+
+    Display cover glass is anti-reflection treated and etched: a faint, soft reflection.
+    """
     t = fresh(m)
     clear = t.node("ShaderNodeBsdfTransparent", {"Color": tint})
     gloss = t.node("ShaderNodeBsdfGlossy", {"Roughness": roughness, "Color": (1.0, 1.0, 1.0)},
                    distribution="GGX")
     fres = t.node("ShaderNodeFresnel", {"IOR": 1.52})
-    # The far face adds a little to the near face's reflection.
-    f = t.math("MINIMUM", t.mul(fres.outputs[0], 1.15), 1.0)
+    f = t.math("MINIMUM", t.mul(fres.outputs[0], reflect), 1.0)
     # Rays leaving through the far face are not bent here, so only the near face reflects.
     geo = t.nodes.new("ShaderNodeNewGeometry")
     f = t.mul(f, t.sub(1.0, geo.outputs["Backfacing"]))
-    shader = t.mix_shader(f, clear.outputs[0], gloss.outputs[0])
-    t.output(shader)
+    t.output(t.mix_shader(f, clear.outputs[0], gloss.outputs[0]))
+
+
+def build_espresso(m, coat=0.2):
+    """Espresso-stained hardwood: nearly uniform, a whisper of grain."""
+    t = fresh(m)
+    p = t.coords("Object")
+    streak = t.noise(t.vmath("MULTIPLY", p, (3.0, 250.0, 250.0)), scale=1.0, detail=3.0)
+    drift = t.noise(t.vmath("MULTIPLY", p, (0.5, 4.0, 4.0)), scale=1.0, detail=2.0)
+    base = t.ramp(t.mad(streak, 0.5, t.mul(drift, 0.5)),
+                  [(0.25, (0.0125, 0.0080, 0.0060)), (0.75, (0.0175, 0.0110, 0.0080))])
+    bsdf = t.principled(Base_Color=base, Roughness=t.mad(streak, 0.08, 0.4), Coat_Weight=coat,
+                        Coat_Roughness=0.3, Normal=t.bump(streak, strength=0.05, distance=0.0003))
+    t.output(bsdf.outputs[0])
 
 
 def build_plain(m, color, roughness=0.5, metallic=0.0, coat=0.0, bump=0.0, bump_scale=800.0):
@@ -264,7 +278,7 @@ def build_plain(m, color, roughness=0.5, metallic=0.0, coat=0.0, bump=0.0, bump_
 
 
 def build_chair_wood(m):
-    build_stained_wood(m, ESPRESSO, coat=0.35, stain=0.6)
+    build_espresso(m, coat=0.15)
 
 
 def build_chair_fabric(m):
@@ -409,7 +423,7 @@ def build_screen(m, game, privacy: bool):
         side = t.vmath("DOT_PRODUCT", incoming, tan.outputs[0])
         front = t.vmath("DOT_PRODUCT", incoming, geo.outputs["Normal"])
         angle = t.math("ABSOLUTE", t.math("ARCTAN2", side, t.math("MAXIMUM", front, 1e-4)))
-        louvre = t.sub(1.0, t.smooth(math.radians(18), math.radians(31), angle))
+        louvre = t.sub(1.0, t.smooth(math.radians(22), math.radians(33), angle))
         louvre = t.mad(louvre, 0.995, 0.005)
         strength = t.mul(gain, louvre)
     em = t.node("ShaderNodeEmission")
@@ -517,7 +531,7 @@ BUILDERS = {
     "steel": build_steel,
     "leather": build_leather,
     "felt": build_felt,
-    "glass_cover": build_glass,
+    "glass_cover": lambda m: build_glass(m, roughness=0.22, reflect=0.3),
     "frit_black": lambda m: build_plain(m, (0.006, 0.006, 0.006), roughness=0.35, coat=0.0),
     "housing_black": lambda m: build_plain(m, (0.012, 0.012, 0.013), roughness=0.5, bump=0.05),
     "chair_wood": build_chair_wood,
@@ -532,7 +546,7 @@ BUILDERS = {
     "chandelier_bronze": lambda m: build_bronze(m, worn=False, darker=0.75),
     "lamp_shade": lambda m: build_shade(m, mat.NAMES["lamp_shade"]),
     "candle_sleeve": lambda m: build_shade(m, mat.NAMES["candle_sleeve"]),
-    "cabinet_espresso": lambda m: build_stained_wood(m, ESPRESSO, coat=0.5, stain=0.6),
+    "cabinet_espresso": lambda m: build_espresso(m, coat=0.3),
     "counter_stone": lambda m: build_speckle(m, mat.NAMES["counter_stone"], roughness=0.18, coat=0.5, scale=900.0),
     "appliance_steel": lambda m: build_plain(m, (0.55, 0.55, 0.54), roughness=0.28, metallic=1.0, bump=0.02),
     "sofa_fabric": lambda m: build_fabric(m, mat.NAMES["sofa_fabric"], pitch=0.0025),

@@ -553,6 +553,14 @@ def kitchen(rm: Room):
 
 # ---- the living room to the south -------------------------------------------------------------
 
+FLOOR_LAMP_BULB_Z = 1530.0
+
+
+def floor_lamp_at(rm: Room):
+    """The floor lamp's base center (mm), at the sofa's east end."""
+    return -500.0 + 260.0, rm.south + 40.0 + 330.0
+
+
 def living(rm: Room):
     rug_y0, rug_y1 = rm.south + 1300.0, rm.south + 4100.0
     rug = mesh.extrude(mesh.rounded_rect(3400, rug_y1 - rug_y0, 20, cx=-1300, cy=(rug_y0 + rug_y1) / 2), 0, 9)
@@ -583,13 +591,20 @@ def living(rm: Room):
     make("sofa_feet", feet, "metal_dark", bevel=1.5)
 
     # a floor lamp at the sofa's east end (no bulb object: the look places any light it wants)
-    lx, ly = sx1 + 260.0, by + 330.0
+    lx, ly = floor_lamp_at(rm)
     lamp = Shape()
     lamp.add(lathe([(0, 0), (150, 0), (152, 6), (146, 16), (40, 24), (12, 30), (0, 30)], segs=48), matrix=_tr(lx, ly))
     lamp.add(lathe([(0, 28), (11, 28), (11, 1480), (0, 1480)], segs=20), matrix=_tr(lx, ly))
     make("floor_lamp", lamp, "metal_dark", bevel=0.8, angle=40)
     shade = lathe([(210, 1380), (175, 1700), (172.5, 1700), (207.5, 1380)], segs=64, closed=True)
     make("floor_lamp_shade", Shape().add(shade, matrix=_tr(lx, ly)), "lamp_shade", bevel=0.5, angle=40)
+    socket = lathe([(0, 1440), (16, 1440), (16, 1478), (0, 1478)], segs=24)
+    make("floor_lamp_socket", Shape().add(socket, matrix=_tr(lx, ly)), "metal_dark", bevel=0.6, angle=40)
+    bz = FLOOR_LAMP_BULB_Z
+    bulb = lathe([(0, 1478), (12, 1480), (14, 1492), (28, bz - 10), (31, bz + 6), (26, bz + 24), (14, bz + 34),
+                  (0, bz + 37)], segs=32)
+    ob = make("floor_lamp_bulb", Shape().add(bulb, matrix=_tr(lx, ly)), "bulb", bevel=0, part="floor_lamp_bulb")
+    ob.visible_shadow = False
 
     # a low walnut-dark coffee table on the rug, to give the far room a center
     ct = Shape()
@@ -701,7 +716,21 @@ def _canopy(ceiling):
     return m
 
 
-def build(spec: dict, ceiling: bool = True, exterior_detail: float = 1.0) -> dict:
+def stools(rm: Room, count: int = 3):
+    """Counter stools at the island's overhang, facing the island, backs to the dining table."""
+    from gametable.stage import chairs
+
+    x0, x1, y0, y1 = rm.island
+    rng = mesh.jitter_rng("stools")
+    ys = [-1300.0, -820.0, -340.0][:count]
+    spots = [(x1 + chairs.STOOL.front_y + 13 - 105 + rng.uniform(-15, 25), y + rng.uniform(-20, 20), 90 + rng.uniform(-4, 4))
+             for y in ys]
+    chairs.build_stools(spots)
+    return spots
+
+
+def build(spec: dict, ceiling: bool = True, exterior_detail: float = 1.0, stool_count: int = 3,
+          door_cover: str | None = None, door_cover_open: float = 0.0) -> dict:
     rm = Room(spec)
     shell(rm, ceiling=ceiling)
     trim(rm)
@@ -712,5 +741,97 @@ def build(spec: dict, ceiling: bool = True, exterior_detail: float = 1.0) -> dic
     kitchen(rm)
     living(rm)
     window(rm)
+    if stool_count:
+        stools(rm, stool_count)
+    if door_cover:
+        cover(rm, door_cover, door_cover_open)
     bulbs = chandelier(rm, spec)
     return {"room": rm, "bulbs": bulbs}
+
+
+# ---- a sheer curtain or vertical blinds over the sliding door (off by default) ------------------
+
+def cover(rm: Room, kind: str, open_frac: float = 0.0):
+    """kind "sheer": two gathered panels on a rod, drawn aside by open_frac (0 closed, 1 stacked).
+    kind "blinds": vertical vanes on a headrail, turned by open_frac (0 closed flat, 1 edge-on)."""
+    half = rm.door_w / 2
+    cx = rm.door_x
+    reach = half + CASING_W + 180.0
+    top = rm.door_h + CASING_W + 70.0
+    wall = rm.north
+    rng = mesh.jitter_rng("cover", kind)
+    if kind == "sheer":
+        rod_y = wall - 95.0
+        hw = Shape()
+        hw.add(mesh.tube([(cx - reach - 40, rod_y, top), (cx + reach + 40, rod_y, top)], 12.0, sides=20, closed=False))
+        for sx in (-1, 1):
+            hw.add(lathe([(0, 0), (20, 0), (24, 18), (18, 40), (0, 46)], segs=24),
+                   matrix=_tr(cx + sx * (reach + 40), rod_y, top) @ _rot_y(sx * 90))
+            bx = cx + sx * (reach - 40)
+            hw.add(box(bx - 12, bx + 12, rod_y - 10, wall, top - 14, top + 14))
+            hw.add(box(bx - 30, bx + 30, wall - 8, wall, top - 45, top + 45))
+        make("curtain_rod", hw, "metal_dark", bevel=1.5)
+        open_frac = max(0.0, min(1.0, open_frac))
+        cloth = Shape()
+        z_top, z_bot = top - 20.0, 18.0
+        for side in (-1, 1):
+            outer = cx + side * reach
+            closed_w = reach + 40.0            # panels meet and overlap a little at the middle
+            stack = 260.0
+            width = closed_w - (closed_w - stack) * open_frac
+            fabric = closed_w * 2.1            # fullness: cloth length across the panel
+            nx, nz = max(24, int(width / 12)), 26
+            folds = max(6, int(fabric / 150))
+            amp = min(70.0, 0.5 * math.sqrt(max((fabric / folds) ** 2 - (width / folds) ** 2, 0)) * 0.55)
+            phase = rng.uniform(0, math.pi)
+            verts, faces = [], []
+            for j in range(nz + 1):
+                z = z_bot + (z_top - z_bot) * j / nz
+                hang = 1.0 - j / nz            # 1 at the hem, 0 at the rod
+                for i in range(nx + 1):
+                    t = i / nx
+                    x = outer - side * width * t
+                    w = 2 * math.pi * folds * t + phase + 0.4 * math.sin(3.1 * t + side)
+                    a = amp * (0.75 + 0.25 * math.sin(7.0 * t + side)) * (1.0 + 0.25 * hang)
+                    y = rod_y + 2.0 - a * (0.5 + 0.5 * math.sin(w)) - (14.0 if side > 0 else 0.0)
+                    verts.append((x, y, z))
+            for j in range(nz):
+                for i in range(nx):
+                    a0 = j * (nx + 1) + i
+                    faces.append((a0, a0 + 1, a0 + nx + 2, a0 + nx + 1))
+            cloth.add(verts, faces)
+        make("curtain_sheer", cloth, "curtain_sheer", bevel=0, smooth=True, recalc=False)
+    elif kind == "blinds":
+        rail_y = wall - 70.0
+        make("blind_headrail", box(cx - reach, cx + reach, rail_y - 40, rail_y + 40, top - 60, top), "trim_paint",
+             bevel=2.0)
+        vane_w, pitch = 89.0, 80.0
+        count = int(2 * reach / pitch)
+        angle = math.radians(6.0 + 84.0 * max(0.0, min(1.0, open_frac)))
+        vanes = Shape()
+        for k in range(count):
+            x = cx - reach + pitch * (k + 0.5)
+            prof = []
+            for i in range(7):
+                u = -vane_w / 2 + vane_w * i / 6
+                prof.append((u, 4.0 * (1 - (2 * u / vane_w) ** 2)))
+            # a thin curved vane, 1.5 thick: outline (u, bulge) extruded down
+            outline = [(u, b) for u, b in prof] + [(u, b - 1.5) for u, b in reversed(prof)]
+            vane = mesh.extrude(outline, 20.0 + rng.uniform(0, 4), top - 66)
+            turn = _rot_z(angle + rng.uniform(-0.03, 0.03))
+            vanes.add(vane, matrix=_tr(x, rail_y, 0) @ turn)
+        make("blind_vanes", vanes, "blind_vane", bevel=0.4, segments=1)
+    else:
+        raise ValueError(f"unknown door cover {kind!r}")
+
+
+def _rot_y(deg):
+    from mathutils import Matrix
+
+    return Matrix.Rotation(math.radians(deg), 4, "Y")
+
+
+def _rot_z(rad):
+    from mathutils import Matrix
+
+    return Matrix.Rotation(rad, 4, "Z")
