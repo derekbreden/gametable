@@ -11,9 +11,7 @@
       "plan_corner_radius": 38,
       "top_edge_roundover": 4,
       "stile_width": 330,
-      "stile_boards": 2,
       "end_rail_length": 344,
-      "end_rail_boards": 2,
       "opening": {
         "length": 1242,
         "width": 712
@@ -25,7 +23,16 @@
       "bottom_edge_chamfer": 10,
       "fixing": "Each top member is screwed tight to the steel ring along the opening only and floats everywhere else, so the seasons move its outer edge (about 2 mm either way) and never the opening.",
       "end_rail_setback": 3,
-      "end_rail_note": "An end rail's outer face sits 3 mm inside the stiles' ends, a shadow line that hides the rail's seasonal movement."
+      "end_rail_note": "An end rail's outer face sits 3 mm inside the stiles' ends, a shadow line that hides the rail's seasonal movement.",
+      "stile_board_widths": [
+        190,
+        140
+      ],
+      "end_rail_board_widths": [
+        190,
+        151
+      ],
+      "boards_note": "Outer board first. The outer board is wide enough to hold a Fold lid or a Rise slot whole, so neither crosses a glue line."
     },
     "legs": {
       "section_top": 130,
@@ -109,7 +116,7 @@
           "count": 3,
           "size": [
             412,
-            710,
+            760,
             22
           ],
           "gap": 1,
@@ -118,12 +125,26 @@
             "kind": "flush bronze ring",
             "diameter": 34
           },
-          "construction": "6 mm sawn walnut both faces on a cross-banded core with solid walnut edges, so a leaf does not change size with the seasons"
-        },
-        "ledge": {
-          "width": 10,
-          "thickness": 3,
-          "material": "bronze"
+          "construction": "6 mm sawn walnut both faces on a cross-banded core with solid walnut edges, so a leaf does not change size with the seasons",
+          "edges": "Bevelled at 45 degrees wherever a leaf meets the frame, so the leaves seat on the well's slopes and sit flush; leaf-to-leaf joints are square.",
+          "note": "Three leaves cover 1292 along the table: the two outer leaves are 437 at the top surface, the middle one 412, with 1 mm between.",
+          "sizes_top": [
+            [
+              437,
+              760,
+              22
+            ],
+            [
+              412,
+              760,
+              22
+            ],
+            [
+              437,
+              760,
+              22
+            ]
+          ]
         },
         "caddy": {
           "slots": 3,
@@ -138,7 +159,13 @@
             1150
           ],
           "note": "A matching walnut stand against the east wall. During a game the three leaves stand in it on their long edges, faces toward the room. It is part of the Leaf variant, built with the table."
-        }
+        },
+        "well_lip": {
+          "chamfer": 25,
+          "angle_deg": 45,
+          "note": "All four sides of the well slope at 45 degrees from the top surface down to the glass, like the rebate of a picture frame, so the lip hides almost none of the picture from a seated eye. At the top surface the Leaf opening is 1292 x 762."
+        },
+        "trim": "The bronze line runs around the foot of the slope, beside the glass."
       },
       "turn": {
         "summary": "The whole center is one slab on a lengthwise axle: walnut on one face, the screen on the other. Half a turn changes the table.",
@@ -317,11 +344,12 @@
           376,
           30
         ],
-        "slot_center_v": 112,
+        "slot_center_v": 151,
         "cap_thickness": 12,
-        "travel": 115,
+        "travel": 123,
         "recline_deg": 32,
-        "depth_below_top_surface": 127
+        "depth_below_top_surface": 135,
+        "mechanism": "The lift's guides and drive sit at the two ends of the slot, beside the screen, so nothing hangs lower than the housing itself."
       },
       "slide": {
         "summary": "A drawer in the apron carries a larger slate that tilts up as it comes out and lifts out to be held like a hand of cards. The tabletop stays uncut.",

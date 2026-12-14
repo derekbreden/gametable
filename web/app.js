@@ -730,3 +730,4 @@ function start() {
 }
 start();
 reduced.addEventListener?.('change', () => invalidate());
+if (params.has('debug')) window.__gt = { state, setView, setT, drawScreens, scene, camera, controls, THREE, get current() { return current; }, screens };
