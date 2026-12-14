@@ -34,8 +34,8 @@
 <rect x="240.4" y="529.2" width="103.2" height="110.4" fill="none" stroke="#57606a" stroke-width="1" stroke-dasharray="4 3"/>
 <rect x="193.6" y="529.2" width="103.2" height="110.4" rx="0.0" fill="#e6dccb" stroke="#1f2328" stroke-width="1.00"/>
 <line x1="327.3" y1="511.2" x2="327.3" y2="657.6" fill="none" stroke="#1a7f37" stroke-width="4.00" stroke-linecap="round"/>
-<rect x="986.8" y="349.2" width="50.4" height="182.4" rx="0.0" fill="#8a6a4a" stroke="#1f2328" stroke-width="1.00"/>
-<text x="979.6" y="337.2" font-size="12.0" text-anchor="end" fill="#1f2328" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">leaf caddy</text>
+<rect x="986.8" y="217.2" width="50.4" height="182.4" rx="0.0" fill="#8a6a4a" stroke="#1f2328" stroke-width="1.00"/>
+<text x="979.6" y="205.2" font-size="12.0" text-anchor="end" fill="#1f2328" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">leaf caddy</text>
 <line x1="628.0" y1="419.8" x2="628.0" y2="116.4" fill="none" stroke="#1a7f37" stroke-width="1.20" stroke-linecap="round"/>
 <circle cx="628.0" cy="419.8" r="2.5" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.00"/>
 <circle cx="628.0" cy="116.4" r="2.5" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.00"/>

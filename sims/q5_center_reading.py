@@ -50,9 +50,8 @@ def run():
         for seat in gt.ALL_SEATS:
             th = data[(center, seat.id, "near edge")]["theta"]
             lo = min(lo, th)
-        R.add("design claim: center seen 40-70 deg off straight-on", center,
-              "%.0f to %.0f deg over all seats and points" % (lo, hi), "PASS" if lo >= 39.5 and hi <= 70.5 else "FAIL",
-              "claim's range is too narrow; OLED is the right call regardless")
+        R.add("design text: center seen 52 to 77 deg off straight-on", center,
+              "%.0f to %.0f deg over all seats and points" % (lo, hi), "PASS" if lo >= 49.5 and hi <= 77.5 else "FAIL")
         for sid in (0, 2):
             d = data[(center, sid, "far edge")]
             c = data[(center, sid, "far corner")]

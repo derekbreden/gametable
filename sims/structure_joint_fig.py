@@ -2,6 +2,7 @@
 steel ring, the leg core, the outrigger as drawn and the braced corner recommended in
 docs/structure.md, and where the wood is fixed to the steel. Writes docs/figures/structure-corner.svg.
 """
+from structure_check import leg_fit
 from structure_lib import SPEC, Card, INK, MUTED, FAINT, RED, GREEN
 
 T = SPEC["table"]
@@ -52,38 +53,41 @@ def main():
     c.text(*P(745, 205), "grain across", 13, fill="#6b4f33")
     # Ring.
     poly(c, [(X0, riy), (rix, riy), (rix, 150), (rox, 150), (rox, roy), (X0, roy)], "#8c959f", "#57606a")
-    c.text(*P(250, riy + 19), "steel ring 40 x 80 under the top", 12, fill="#ffffff")
+    c.text(*P(250, riy + 17), "steel ring %d x %d under the top" % tuple(SF["tube"]), 12, fill="#ffffff")
     # Fixed line: the stile and end rail are screwed tight along the opening edge only.
-    seg(c, (X0, oy + 18), (rix + 20, oy + 18), GREEN, 3.0)
-    seg(c, (ox + 18, 150), (ox + 18, oy + 18), GREEN, 3.0)
+    seg(c, (X0, riy + 8), (rix + 20, riy + 8), GREEN, 3.0)
+    seg(c, (rix + 8, 150), (rix + 8, riy + 8), GREEN, 3.0)
     # Slotted screws elsewhere.
     for x in (330, 480):
         for y in (500, 620):
             xa, ya = P(x, y)
             c.rect(xa - 3, ya - 9, 6, 18, "#ffffff", stroke=INK, rx=3)
-    # Leg and core.
-    poly(c, [(lcx - s, lcy - s), (lcx + s, lcy - s), (lcx + s, lcy + s), (lcx - s, lcy + s)], "#c8a97e", "#6b4f33")
-    poly(c, [(lcx - 30, lcy - 30), (lcx + 30, lcy - 30), (lcx + 30, lcy + 30), (lcx - 30, lcy + 30)], "#57606a", "#24292f")
-    # Outrigger as drawn: one tube from the ring corner to the leg.
-    seg(c, (rox, roy), (lcx, lcy), RED, 7, dash="10 6")
-    # Recommended second member and gusset.
-    poly(c, [(rox, roy), (lcx - 30, lcy - 30), (rox, roy - 150)], "#1a7f3733", GREEN, 1.5)
-    seg(c, (rox, roy - 150), (lcx, lcy), GREEN, 7)
+    # Leg, its two apron through-tenons, and the core set in from the outer faces.
+    fit = leg_fit()
+    xo, yo = lcx + s, lcy + s                      # the leg's outer faces
+    poly(c, [(lcx - s, lcy - s), (xo, lcy - s), (xo, yo), (lcx - s, yo)], "#c8a97e", "#6b4f33")
+    t0, t1 = fit["t_far"] - LEG["apron_tenons"]["size"][0], fit["t_far"]
+    poly(c, [(lcx - s, yo - t1), (xo, yo - t1), (xo, yo - t0), (lcx - s, yo - t0)], "#6b4f33", "#3d2b1a", 0.8)
+    poly(c, [(xo - t1, lcy - s), (xo - t0, lcy - s), (xo - t0, yo), (xo - t1, yo)], "#6b4f33", "#3d2b1a", 0.8)
+    c0, c1 = fit["off"] + 1, fit["off"] + 1 + LEG["steel_core"][0]
+    poly(c, [(xo - c1, yo - c1), (xo - c0, yo - c1), (xo - c0, yo - c0), (xo - c1, yo - c0)], "#57606a", "#24292f")
+    cc = (xo - (c0 + c1) / 2, yo - (c0 + c1) / 2)
+    # Braced corner: two tubes and a gusset from the ring to the core.
+    poly(c, [(rox, roy), (cc[0] - 20, cc[1] - 20), (rox, roy - 150)], "#1a7f3733", GREEN, 1.5)
+    seg(c, (rox, roy), cc, GREEN, 7)
+    seg(c, (rox, roy - 150), cc, GREEN, 7)
     # Labels in the side panel.
     px = 720
     y = 100
     items = [
-        (RED, "dash", "As drawn: one tube from ring corner to leg. Half the leg's moment twists it, and a tube twisting is soft."),
-        (GREEN, "bar", "Add: a second tube to the ring's end member and an 8 mm gusset between them. Every load is then carried in bending: about twice as stiff."),
-        ("#57606a", "box", "Leg core 60 x 60 x 5 tube, flanged to the bracket with four preloaded M10 bolts, so the legs come off to move the table."),
+        (GREEN, "bar", "Braced corner: two %d x %d tubes and an 8 mm gusset from the ring to the leg core. Every load is carried in bending." % tuple(SF["tube"])),
+        ("#57606a", "box", "Leg core 60 x 60 x 5, set %d mm in from the leg's outer faces so it clears the tenons, bolted to the bracket through a flange with four M10." % fit["off"]),
+        ("#6b4f33", "box", "The two aprons' through-tenons, stacked, %d to %d mm in from the outer faces: %d mm of wood between them and the core's bore." % (t0, t1, fit["off"] - t1)),
         (GREEN, "line", "The only line where wood is screwed tight to steel: the opening edge. The opening never changes size."),
         (INK, "slot", "Everywhere else, screws in slots across the grain, so the outer 300 mm of each stile can move 3 to 4 mm a year."),
-        ("#c8a97e", "box", "The wedged through-tenon cannot fix the stile to the leg: its mortise is cut 4 mm long across the table and the wedges are driven lengthwise."),
     ]
     for col, kind, txt in items:
-        if kind == "dash":
-            c.line(px, y + 2, px + 34, y + 2, stroke=col, sw=6, dash="8 5")
-        elif kind == "bar":
+        if kind == "bar":
             c.line(px, y + 2, px + 34, y + 2, stroke=col, sw=6)
         elif kind == "line":
             c.line(px, y + 2, px + 34, y + 2, stroke=col, sw=3)

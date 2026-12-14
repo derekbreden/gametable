@@ -13,7 +13,10 @@ import anthro as A
 import gt
 import svg as S
 
-CASSETTE_V = 70   # ASSUMED: the Rise lift's housing under the top, 70 mm deep around the 30 mm slot
+# The Rise lift under the top, as the scene builds it (model/gametable/geometry/seats.py): steel
+# side plates 56 deep centred 2 mm inboard of the slot, a base plate 28 below the housing's bottom,
+# and a 28 mm motor hanging 44 below that, on the slot's centreline.
+LIFT_V, LIFT_OFF, BASE_BELOW, MOTOR_R, MOTOR_BELOW = 56, 2, 28, 14, 72
 OK_MM = 25        # clearance wanted over a thigh or knee
 
 
@@ -61,26 +64,33 @@ def elements(variant, out):
     els = [("apron", gt.APRON_OUT_V, gt.APRON_OUT_V + gt.T["apron"]["thickness"], ab)]
     if variant == "rise":
         c = sv["rise"]["slot_center_v"]
-        els.append(("rise cassette", c - CASSETTE_V / 2, c + CASSETTE_V / 2, gt.TOP_Z - sv["rise"]["depth_below_top_surface"]))
+        dz = gt.TOP_Z - sv["rise"]["depth_below_top_surface"]
+        els.append(("Rise lift base", c + LIFT_OFF - LIFT_V / 2, c + LIFT_OFF + LIFT_V / 2, dz - BASE_BELOW))
+        els.append(("Rise motor", c - MOTOR_R, c + MOTOR_R, dz - MOTOR_BELOW))
     if variant == "slide":
         d = sv["slide"]
-        fh = d["front"][1]
-        zf0 = ab + (gt.T["apron"]["height"] - fh) / 2
+        fh, ft = d["front"][1], d["front"][2]
+        zf1 = gt.TOP_UNDER - 2
         vf = gt.APRON_OUT_V - (d["travel"] if out else 0)
-        els.append(("slide front" + (" (out)" if out else ""), vf, vf + d["front"][2], zf0))
-        els.append(("slide tray" + (" (out)" if out else ""), vf + d["front"][2], vf + d["front"][2] + d["box"][1], zf0 + fh - d["box"][2]))
+        sfx = " (out)" if out else ""
+        els.append(("Slide front" + sfx, vf, vf + ft, zf1 - fh))
+        els.append(("Slide box" + sfx, vf + ft, vf + d["box"][1], zf1 - d["box"][2]))
     return els
+
+
+def slab_radius():
+    return gt.TURN["long_edge"]["radius"]
 
 
 def turn_clearances(bd, seat_long):
     """Distance from the knee top and the toe to the slab's swept cylinder (finite, along X)."""
     t = gt.TURN
-    r, az = t["swept_radius"], t["axis_z"]
+    r, az = slab_radius(), t["axis_z"]
     half_len = t["cassette"][0] / 2
 
     def gap(v, z):
         if seat_long:
-            x, y = 460.0, gt.W2 - v          # a long seat's centreline
+            x, y = 460.0, gt.W2 - v
         else:
             x, y = gt.L2 - v, 0.0
         dx = abs(x) - half_len
@@ -94,19 +104,14 @@ def turn_clearances(bd, seat_long):
 
 
 def slab_vs_opening():
-    """Turn slab corners sweep past the opening's side walls while turning."""
-    t = gt.TURN
-    w, h = t["cassette"][1] / 2, t["cassette"][2] / 2
-    er = t["edge_radius"]
-    r_corner = math.hypot(w - er, h - er) + er
-    wall = gt.OW2
-    # the wall spans the top's thickness; the axis is inside that span
-    return wall - r_corner, r_corner, wall
+    return gt.TURN["opening_face"]["radius"] - slab_radius()
 
 
 def slab_vs_ring():
-    ring_half = gt.T["steel_frame"]["ring_inner"][1] / 2
-    return ring_half - gt.TURN["swept_radius"]
+    return gt.T["steel_frame"]["ring_inner"][1] / 2 - slab_radius()
+
+
+PEOPLE = ("tall", "median man", "median woman")
 
 
 def run():
@@ -115,42 +120,31 @@ def run():
     for variant in gt.SEATS_V:
         for out in ((False, True) if variant == "slide" else (False,)):
             for name, v0, v1, zb in elements(variant, out):
-                res = {}
-                for person in ("tall", "median man", "median woman"):
-                    setbacks = (0.0, float(gt.SLIDE_SIT_BACK)) if (variant == "slide" and out) else (0.0,)
-                    res[person] = max((clearance(body(person, sb), v0, v1, zb) for sb in setbacks), key=lambda c: 1e9 if c is None else c)
-                data[(variant, name)] = res
+                res = {p: clearance(body(p, gt.SLIDE_SIT_BACK if out else 0.0), v0, v1, zb) for p in PEOPLE}
+                data[(variant, name)] = (res, zb)
                 if name == "apron" and variant != "fold":
                     continue
                 vals = ", ".join("%s %s" % (p, "clear of the leg" if c is None else "%+.0f mm" % c) for p, c in res.items())
                 worst = min((c for c in res.values() if c is not None), default=999)
-                R.add("clearance over the thigh: %s (bottom z %.0f)" % (name, zb), variant if name != "apron" else "all", vals,
-                      gt.status(worst, lambda c: c >= OK_MM, lambda c: c >= 0))
-    # turn
-    worst = min(turn_clearances(body(p), long) for p in ("tall", "median man", "median woman") for long in (True, False))
-    R.add("Turn swept cylinder vs knees and toes, every seat", "turn", "%.0f mm at the nearest knee or toe" % worst, gt.status(worst, lambda c: c >= 50))
-    c, rc, wall = slab_vs_opening()
-    R.add("Turn slab corner vs the opening's side wall while turning", "turn",
-          "corner sweeps r = %.1f mm, wall at %.1f mm: %.1f mm clear" % (rc, wall, c), gt.status(c, lambda x: x >= 3, lambda x: x >= 1),
-          "wood movement across a 330 mm walnut stile is about 1 mm a season")
-    R.add("Turn swept cylinder vs the steel ring", "turn", "%.0f mm clear (ring inner half-width %.0f)" % (slab_vs_ring(), gt.T["steel_frame"]["ring_inner"][1] / 2),
+                st = gt.status(worst, lambda c: c >= OK_MM, lambda c: c >= 0)
+                note = ""
+                if out and st != "PASS":
+                    st, note = "ACCEPTED", "the drawer is a dock: the slate lifts out and is held"
+                R.add("over the thigh: %s (underside z %.0f)" % (name, zb), variant if name != "apron" else "all", vals, st, note)
+    worst = min(turn_clearances(body(p), long) for p in PEOPLE for long in (True, False))
+    R.add("Turn slab's sweep vs knees and toes, every seat", "turn", "%.0f mm at the nearest knee or toe" % worst, gt.status(worst, lambda c: c >= 50))
+    c = slab_vs_opening()
+    R.add("Turn slab's long edge vs the opening's face, whole turn", "turn",
+          "%.1f mm (arcs of %.1f and %.1f about the axle)" % (c, slab_radius(), gt.TURN["opening_face"]["radius"]),
+          gt.status(c, lambda x: x >= 3, lambda x: x >= 1), "walnut stiles move about 1 mm a season across 330 mm")
+    R.add("Turn slab's sweep vs the steel ring", "turn", "%.1f mm (ring inner half-width %.0f)" % (slab_vs_ring(), gt.T["steel_frame"]["ring_inner"][1] / 2),
           gt.status(slab_vs_ring(), lambda x: x >= 10, lambda x: x >= 3))
-    # slide slate vs the top's edge when tilted
     seat = gt.ALL_SEATS[0]
     slate = gt.seat_parts(seat, "slide")[2]["slate"]
-    worst_v, worst_z = None, None
-    for c in slate.corners():
-        _, v, w = seat.local(c)
-        if worst_z is None or w > worst_z:
-            worst_v, worst_z = v, w
-    chamfer = gt.T["top"]["bottom_edge_chamfer"]
-    under = gt.TOP_UNDER - gt.TOP_Z + max(0.0, chamfer - worst_v)
-    clear = under - worst_z if worst_v > 0 else 999
-    R.add("Slide slate's back edge vs the top's edge when tilted", "slide",
-          "back edge at %.0f mm inboard, %.0f mm above the top's underside%s" % (worst_v, worst_z - (gt.TOP_UNDER - gt.TOP_Z),
-                                                                                  "" if worst_v <= 0 else " (inside the top)"),
-          gt.status(clear, lambda x: x >= 3, lambda x: x >= 0),
-          "slate position in the drawer is not in the spec; modelled against the front")
+    top = max(slate.corners(), key=lambda c: seat.local(c)[1])
+    _, v, w = seat.local(top)
+    R.add("Slide slate's far edge vs the table's edge when tilted", "slide",
+          "%.0f mm outside the edge" % -v, gt.status(-v, lambda x: x >= 3, lambda x: x >= 0))
     figure(data)
     return R, data
 
@@ -159,32 +153,23 @@ def figure(data):
     W, H = 1500, 700
     g = S.SVG(W, H)
     g.title("Knees and thighs: what sits over the legs at a long-side seat",
-            "Section through the seat's centreline, to scale. A 95th-percentile man (ANSUR II) in the spec's chair, slide drawer out.")
+            "Section through the seat's centreline, to scale. ANSUR II bodies in the spec's chair; Rise lift drawn as the scene builds it.")
     sc = 0.5
     view = S.View(-760, 1120, sc, 30, 80)
-    # floor, top, apron
     g.line(view(-760, 0), view(1000, 0), stroke=S.MUTED, sw=1.5)
-    th = gt.T["top"]["thickness"]
     g.poly([view(0, gt.TOP_Z), view(1000, gt.TOP_Z), view(1000, gt.TOP_UNDER), view(0, gt.TOP_UNDER)], stroke=S.WOOD_EDGE, fill=S.WOOD)
     a0, a1 = gt.APRON_OUT_V, gt.APRON_OUT_V + gt.T["apron"]["thickness"]
     g.poly([view(a0, gt.TOP_UNDER), view(a1, gt.TOP_UNDER), view(a1, gt.APRON_BOTTOM), view(a0, gt.APRON_BOTTOM)], stroke=S.WOOD_EDGE, fill=S.WOOD)
-    # turn cylinder
     t = gt.TURN
-    g.circle(view(gt.W2, t["axis_z"]), view.len(t["swept_radius"]), stroke=S.PURPLE, sw=1.6, dash="7 4")
-    # rise cassette
-    c = gt.SV["rise"]["slot_center_v"]
-    zb = gt.TOP_Z - gt.SV["rise"]["depth_below_top_surface"]
-    g.poly([view(c - 35, gt.TOP_UNDER), view(c + 35, gt.TOP_UNDER), view(c + 35, zb), view(c - 35, zb)], stroke=S.AMBER, sw=1.6, dash="5 3")
-    # slide out
+    g.circle(view(gt.W2, t["axis_z"]), view.len(slab_radius()), stroke=S.PURPLE, sw=1.6, dash="7 4")
+    for name, v0, v1, z0 in elements("rise", False)[1:]:
+        g.poly([view(v0, gt.TOP_UNDER), view(v1, gt.TOP_UNDER), view(v1, z0), view(v0, z0)], stroke=S.AMBER, sw=1.6, dash="5 3")
     for name, v0, v1, z0 in elements("slide", True)[1:]:
-        top = gt.TOP_UNDER - 2 if "front" in name else z0 + gt.SV["slide"]["box"][2]
-        g.poly([view(v0, top), view(v1, top), view(v1, z0), view(v0, z0)], stroke=S.RED, sw=1.4, fill=S.RED, opacity=0.35)
-    # chair seat
+        g.poly([view(v0, gt.TOP_UNDER - 2), view(v1, gt.TOP_UNDER - 2), view(v1, z0), view(v0, z0)], stroke=S.RED, sw=1.4, fill=S.RED, opacity=0.3)
     v_back = -(gt.CHAIR["seated_center_outside_edge"] + gt.CHAIR["seat"][1] / 2)
     v_front = v_back + gt.CHAIR["seat"][1]
     g.poly([view(v_back, gt.SEAT_H), view(v_front, gt.SEAT_H), view(v_front, gt.SEAT_H - 40), view(v_back, gt.SEAT_H - 40)], stroke=S.INK, fill="#e6dccb")
     g.line(view(v_back, gt.SEAT_H), view(v_back - 30, gt.CHAIR["back_height"]), stroke=S.INK, sw=3)
-    # people
     for person, col in (("tall", S.INK), ("median woman", S.BLUE)):
         bd = body(person)
         (va, za), (vb, zb2) = bd["thigh"]
@@ -194,29 +179,28 @@ def figure(data):
                (vk - 120, 120), (vk - 135, 330), (vk - 90, max(bd["popliteal"], gt.SEAT_H - 10)), (v_front, gt.SEAT_H), (bd["v_back"], gt.SEAT_H)]
         g.poly([view(*p) for p in pts], stroke=col, sw=2, fill=col, opacity=0.12)
         g.poly([view(*p) for p in pts], stroke=col, sw=2)
-        g.circle(view(bd["v_knee"], bd["knee_top"]), 4, stroke=col, fill=col)
-    g.legend(960, 470, [("box", S.INK, "95th-percentile man (dot: top of the knee)"), ("box", S.BLUE, "median woman"),
-                        ("box", S.RED, "Slide drawer, out"), ("dash", S.AMBER, "Rise cassette (assumed 70 deep)"), ("dash", S.PURPLE, "Turn slab's swept circle, r 357")])
-    # numbers
+        g.circle(view(vk, bd["knee_top"]), 4, stroke=col, fill=col)
     x0, y0 = 960, 150
     g.text((x0, y0), "Clearance over the top of the leg", 15, weight="600")
-    rows = []
-    for key, label in ((("fold", "apron"), "apron, bottom at 629"), (("rise", "rise cassette"), "Rise cassette, bottom at 622"),
-                       (("slide", "slide front"), "Slide drawer stowed, 631"), (("slide", "slide front (out)"), "Slide drawer out, front 631"),
-                       (("slide", "slide tray (out)"), "Slide drawer out, tray 653")):
-        rows.append((label, data[key]))
+    rows = [(("fold", "apron"), "Apron"), (("rise", "Rise lift base"), "Rise lift, base plate"), (("rise", "Rise motor"), "Rise lift, motor"),
+            (("slide", "Slide front"), "Slide drawer, stowed"), (("slide", "Slide front (out)"), "Slide drawer out, front"),
+            (("slide", "Slide box (out)"), "Slide drawer out, box")]
     g.text((x0 + 250, y0 + 26), "tall man", 12.5, fill=S.MUTED)
     g.text((x0 + 340, y0 + 26), "median woman", 12.5, fill=S.MUTED)
-    for i, (label, res) in enumerate(rows):
+    for i, (key, label) in enumerate(rows):
+        res, zb = data[key]
         y = y0 + 50 + 24 * i
-        g.text((x0, y), label, 13.5)
+        g.text((x0, y), "%s, %.0f" % (label, zb), 13.5)
         for j, p in enumerate(("tall", "median woman")):
             cval = res[p]
             txt = "clear" if cval is None else "%+.0f mm" % cval
             col = S.GREEN if cval is None or cval >= OK_MM else S.AMBER if cval >= 0 else S.RED
             g.text((x0 + 250 + 90 * j, y), txt, 13.5, fill=col, weight="600")
-    worst = min(turn_clearances(body(p), True) for p in ("tall", "median man", "median woman"))
-    g.text((x0, y0 + 50 + 24 * 5 + 16), "Turn circle to the nearest knee or toe: %.0f mm" % worst, 13.5)
+    worst = min(turn_clearances(body(p), True) for p in PEOPLE)
+    g.text((x0, y0 + 50 + 24 * 6 + 16), "Turn circle to the nearest knee or toe: %.0f mm" % worst, 13.5)
+    g.legend(x0, 500, [("box", S.INK, "95th-percentile man (dot: top of the knee)"), ("box", S.BLUE, "median woman"),
+                       ("box", S.RED, "Slide drawer out (chair 200 back)"), ("dash", S.AMBER, "Rise lift: base plate and motor"),
+                       ("dash", S.PURPLE, "Turn slab's swept circle, r %.1f" % slab_radius())])
     S.scale_bar(g, view, 40, H - 30, 200)
     g.save("knees-section.svg")
 

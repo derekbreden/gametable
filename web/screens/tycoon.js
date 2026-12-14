@@ -6,7 +6,7 @@ import {
   INK, SANS, SERIF, PLAYERS, rr, text, label, hexA, mix, pulse, ground, centerSpace,
   seatSpace, seatGround, button, inkOn, die, disc,
 } from './style.js';
-import { plate } from './plate.js';
+import { plate, plateStat } from './plate.js';
 import { street, scene, corner } from './tycoon-art.js';
 
 const GROUPS = {
@@ -68,7 +68,7 @@ const DICE = [4, 3];
 const OFFER = { from: 3, to: 5, space: 16, cash: 240 };
 
 // Board geometry, mm on the center screen.
-const B = { x: 527, y: 258, corner: 94 };
+const B = { x: 520, y: 250, corner: 92 };
 const LONG = (2 * B.x - 2 * B.corner) / 11;
 const SHORT = (2 * B.y - 2 * B.corner) / 5;
 
@@ -250,8 +250,9 @@ function drawSpace(ctx, sp, t) {
     ctx.fillStyle = PLAYERS[owner].colour;
     ctx.fillRect(-w / 2 + 6, d / 2 - 6, w - 12, 3.2);
   }
-  if (sp.i === RENT.space) {
+  if (sp.i === RENT.space && rentVisible(t) > 0) {
     ctx.save();
+    ctx.globalAlpha = rentVisible(t);
     ctx.strokeStyle = hexA('#ffd98a', 0.6 + 0.4 * pulse(t, 1.4)); ctx.lineWidth = 2.4;
     ctx.shadowColor = '#ffc35a'; ctx.shadowBlur = 10;
     ctx.strokeRect(-w / 2 + 1.2, -d / 2 + 1.2, w - 2.4, d - 2.4);
@@ -260,23 +261,73 @@ function drawSpace(ctx, sp, t) {
   ctx.restore();
 }
 
-function tokensOn(ctx) {
+// Ben's token over time: at t = 0 it rests on Ropewalk. Every fourteen seconds it fades back
+// to where his roll began and walks the seven spaces again, one calm hop at a time.
+const LOOP = 14;
+function benAt(t) {
+  const p = ((t % LOOP) + LOOP) % LOOP;
+  const to = TOKENS[TURN], from = to - (DICE[0] + DICE[1]);
+  if (p < 8) return { i: to, u: 0, alpha: 1, rest: true };
+  if (p < 8.4) return { i: to, u: 0, alpha: 1 - (p - 8) / 0.4, rest: false };
+  if (p < 8.8) return { i: from, u: 0, alpha: (p - 8.4) / 0.4, rest: false };
+  const k = (p - 8.8) / 0.45;
+  if (k < DICE[0] + DICE[1]) return { i: from + Math.floor(k), u: k - Math.floor(k), alpha: 1, rest: false };
+  return { i: to, u: 0, alpha: 1, rest: p > 12.6 };
+}
+function rentVisible(t) {
+  const p = ((t % LOOP) + LOOP) % LOOP;
+  if (p < 8) return 1;
+  if (p > 12.2) return Math.min(1, (p - 12.2) / 0.6);
+  return 0;
+}
+
+function anchor(i, k, n) {
+  const p = place(i);
+  const lx = (k - (n - 1) / 2) * 24, ly = p.corner ? 0 : -B.corner / 2 - 15;
+  const c = Math.cos(p.rot), s_ = Math.sin(p.rot);
+  return { x: p.x + lx * c - ly * s_, y: p.y + lx * s_ + ly * c, rot: p.rot, lx, ly, p };
+}
+
+function tokenDisc(ctx, seat, x, y, rot, scale = 1, alpha = 1) {
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  ctx.translate(x, y); ctx.rotate(rot); ctx.scale(scale, scale);
+  ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 8 * scale; ctx.shadowOffsetY = 3 * (scale - 1) * 6;
+  disc(ctx, 0, 0, 12, PLAYERS[seat].colour, { ringW: 1.6 });
+  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  text(ctx, PLAYERS[seat].name[0], 0, 0.8, { size: 14, weight: 700, align: 'center', baseline: 'middle', color: inkOn(PLAYERS[seat].colour) });
+  ctx.restore();
+}
+
+function tokensOn(ctx, t = 0) {
+  const ben = benAt(t);
   const by = {};
-  for (const [seat, i] of Object.entries(TOKENS)) (by[i] = by[i] || []).push(+seat);
+  for (const [seat, i] of Object.entries(TOKENS)) {
+    if (+seat === TURN) continue;
+    (by[i] = by[i] || []).push(+seat);
+  }
   for (const [i, seats] of Object.entries(by)) {
-    const p = place(+i);
     seats.forEach((s, k) => {
+      const a = anchor(+i, k, seats.length);
       ctx.save();
-      ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-      const x = (k - (seats.length - 1) / 2) * 24, y = p.corner ? 0 : -B.corner / 2 - 15;
-      ctx.save(); ctx.strokeStyle = PLAYERS[s].colour; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x, y + 12); ctx.lineTo(x, -B.corner / 2); ctx.stroke(); ctx.restore();
-      ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 8;
-      disc(ctx, x, y, 12, PLAYERS[s].colour, { ringW: 1.6 });
-      ctx.shadowBlur = 0;
-      text(ctx, PLAYERS[s].name[0], x, y + 0.8, { size: 14, weight: 700, align: 'center', baseline: 'middle', color: inkOn(PLAYERS[s].colour) });
+      ctx.translate(a.p.x, a.p.y); ctx.rotate(a.p.rot);
+      if (!a.p.corner) { ctx.strokeStyle = PLAYERS[s].colour; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(a.lx, a.ly + 12); ctx.lineTo(a.lx, -B.corner / 2); ctx.stroke(); }
       ctx.restore();
+      tokenDisc(ctx, s, a.x, a.y, a.rot);
     });
   }
+  // the moving token
+  const A = anchor(ben.i, 0, 1), Bn = anchor(ben.i + 1, 0, 1);
+  const u = ben.u, e = u * u * (3 - 2 * u);
+  const x = A.x + (Bn.x - A.x) * e, y = A.y + (Bn.y - A.y) * e;
+  let rot = A.rot;
+  if (u > 0) { let d = Bn.rot - A.rot; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; rot = A.rot + d * e; }
+  if (ben.rest && !A.p.corner) {
+    ctx.save(); ctx.translate(A.p.x, A.p.y); ctx.rotate(A.p.rot);
+    ctx.strokeStyle = PLAYERS[TURN].colour; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(0, A.ly + 12); ctx.lineTo(0, -B.corner / 2); ctx.stroke();
+    ctx.restore();
+  }
+  tokenDisc(ctx, TURN, x, y, rot, 1 + 0.3 * Math.sin(Math.PI * u), ben.alpha);
 }
 
 // Coins along an arc from the space where rent was paid to the owner's plate.
@@ -321,18 +372,18 @@ function coin(ctx, x, y, r) {
 function news(ctx, y, rot) {
   ctx.save();
   ctx.translate(0, y); ctx.rotate(rot);
-  label(ctx, 'rent paid', 0, -22, { size: 9, align: 'center', color: INK.brass });
+  label(ctx, 'rent paid', 0, -24, { size: 9, align: 'center', color: INK.brass });
   const a = PLAYERS[RENT.from], b = PLAYERS[RENT.to];
   const str1 = `${a.name} paid ${b.name} `;
   const str2 = money(RENT.amount);
   const w1 = ctx.measureText ? null : null;
   void w1;
-  ctx.font = `400 24px ${SERIF}`;
-  const total = ctx.measureText(str1).width + (() => { ctx.font = `700 24px ${SANS}`; return ctx.measureText(str2).width; })();
+  ctx.font = `400 31px ${SERIF}`;
+  const total = ctx.measureText(str1).width + (() => { ctx.font = `700 31px ${SANS}`; return ctx.measureText(str2).width; })();
   let x = -total / 2;
-  x += text(ctx, str1, x, 4, { size: 24, color: INK.parchment });
-  text(ctx, str2, x, 4, { size: 24, family: SANS, weight: 700, color: '#f0cf7e' });
-  text(ctx, 'Ropewalk · two houses', 0, 24, { size: 12, italic: true, align: 'center', color: INK.parchmentDim });
+  x += text(ctx, str1, x, 6, { size: 31, color: INK.parchment });
+  text(ctx, str2, x, 6, { size: 31, family: SANS, weight: 700, color: '#f0cf7e' });
+  text(ctx, 'Ropewalk · two houses', 0, 27, { size: 12, italic: true, align: 'center', color: INK.parchmentDim });
   ctx.restore();
 }
 
@@ -389,8 +440,9 @@ export function drawCenter(ctx, w, h, t = 0) {
     label(ctx, ttl, 0, 27, { size: 9, align: 'center', color: INK.brassHi });
     ctx.restore();
   }
-  tokensOn(ctx);
-  rentTrail(ctx, t);
+  tokensOn(ctx, t);
+  const rv = rentVisible(t);
+  if (rv > 0) { ctx.save(); ctx.globalAlpha = rv; rentTrail(ctx, t); ctx.restore(); }
   for (let s = 0; s < 6; s++) {
     const deeds = SPACES.filter((sp) => sp.owner === s).length;
     plate(ctx, s, {
@@ -398,8 +450,7 @@ export function drawCenter(ctx, w, h, t = 0) {
       sub: `${deeds} deeds`,
       tag: s === TURN ? 'paid rent' : s === RENT.to ? '+$300' : s === OFFER.to ? 'offer waiting' : null,
       right: (c, pw, ph) => {
-        label(c, 'cash', pw - 14, 17, { size: 8.5, align: 'right', color: INK.muted });
-        text(c, money(CASH[s]), pw - 14, ph - 12, { size: 24, weight: 600, align: 'right', family: SANS });
+        plateStat(c, pw, ph, money(CASH[s]), 'cash');
       },
     });
   }

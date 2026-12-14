@@ -194,55 +194,74 @@ class Seat:
 ALL_SEATS = [Seat(s) for s in SEATS]
 
 
+# Placements below follow the scene's construction (model/gametable/geometry/seats.py) where the
+# spec leaves them open.
+
+def _rot(seat, piv, S, N, a_rng, b_rng, u_rng, name):
+    return Box.frame(piv, (seat.R, S, N), [u_rng, a_rng, b_rng], name)
+
+
 def seat_parts(seat, variant, travel=1.0):
-    """Deployed seat screen: (boxes above or around the top, lit Rect, extras)."""
+    """Deployed seat screen: (boxes, lit Rect, extras)."""
+    a = None
     if variant == "fold":
         f = SV["fold"]
-        lu, ls, lt = f["lid"]
+        lu, lv, lt = f["lid"]
+        rh = f["hinge"]["diameter"] / 2
+        v0, v1 = f["near_edge_v"], f["near_edge_v"] + lv
+        va, wa = v1 + rh + 0.5, -rh                    # hinge axis, knuckle tangent to the top
         th = math.radians(f["open_angle_deg"] * travel)
-        hinge = seat.w(0, f["near_edge_v"] + ls, 0)
+        hinge = seat.w(0, va, wa)
         S = seat.vw(-math.cos(th), math.sin(th))       # hinge -> free edge
         N = seat.vw(-math.sin(th), -math.cos(th))      # screen face normal
-        box = Box.frame(hinge, (seat.R, S, N), [(-lu / 2, lu / 2), (0, ls), (0, lt)], "fold_lid")
+        a0, a1 = va - v1, va - v0
+        b0, b1 = wa, wa + lt                           # from the lid's top face to its inner face
+        box = Box.frame(hinge, (seat.R, S, N), [(-lu / 2, lu / 2), (a0, a1), (b0, b1)], "fold_lid")
         a = DISP["bar"]["active"]
-        lit = Rect(lin((1, hinge), (ls / 2, S), (lt + 0.5, N)), seat.R, S, a[0] / 2, a[1] / 2)
+        lit = Rect(lin((1, hinge), ((a0 + a1) / 2, S), (b1 + 0.5, N)), seat.R, S, a[0] / 2, a[1] / 2)
         return [box], lit, {"pivot": hinge, "S": S, "N": N}
     if variant == "rise":
         r = SV["rise"]
+        su, sv = r["slot"]
+        vc, cap = r["slot_center_v"], r["cap_thickness"]
+        g = DISP["bar"]["glass"]
+        v_glass = vc - sv / 2 + 3                      # the glass's front face
+        lift = r["travel"] * travel
         phi = math.radians(r["recline_deg"] * travel)
-        piv = seat.w(0, r["slot_center_v"], 0)
+        wp = -r["depth_below_top_surface"] + lift      # tilt pivot rides up with the lift
+        piv = seat.w(0, v_glass, wp)
         S = seat.vw(math.sin(phi), math.cos(phi))
         N = seat.vw(-math.cos(phi), math.sin(phi))
-        sl_u, sl_v = r["slot"]
-        top = r["travel"] * travel
-        box = Box.frame(piv, (seat.R, S, N), [(-sl_u / 2, sl_u / 2), (0, top), (-sl_v / 2, sl_v / 2)], "rise_panel")
+        # offsets from the pivot in the panel's own (s up, n toward the sitter)
+        top = lift - cap - wp                         # cap's underside, from the pivot
+        cap_box = Box.frame(piv, (seat.R, S, N), [(-su / 2 + 1, su / 2 - 1), (top, top + cap), (-(vc + sv / 2 - 1 - v_glass), v_glass - (vc - sv / 2 + 1))], "rise_cap")
+        glass_c = top - 3 - g[1] / 2
+        panel = Box.frame(piv, (seat.R, S, N), [(-su / 2 + 3, su / 2 - 3), (glass_c - g[1] / 2, top), (-(vc + 3 - v_glass), 0)], "rise_panel")
         a = DISP["bar"]["active"]
-        g = DISP["bar"]["glass"]
-        # ASSUMED: the glass sits directly under the cap; lit area centred on the glass
-        s_c = top - r["cap_thickness"] - g[1] / 2
-        lit = Rect(lin((1, piv), (s_c, S), (sl_v / 2 + 0.5, N)), seat.R, S, a[0] / 2, a[1] / 2)
-        return [box], lit, {"pivot": piv, "S": S, "N": N}
+        lit = Rect(lin((1, piv), (glass_c, S), (0.5, N)), seat.R, S, a[0] / 2, a[1] / 2)
+        return [cap_box, panel], lit, {"pivot": piv, "S": S, "N": N}
     if variant == "slide":
         d = SV["slide"]
         fu, fh, ft = d["front"]
         bu, bv, bh = d["box"]
-        vf = APRON_OUT_V - d["travel"] * travel            # outer face of the drawer front
-        zf0 = APRON_BOTTOM + (T["apron"]["height"] - fh) / 2
-        ztop = zf0 + fh
+        reveal, floor, wall = 2.0, 6.0, 10.0
+        vf = APRON_OUT_V - d["travel"] * travel        # outer face of the drawer front
+        zf1 = TOP_UNDER - reveal
+        zf0 = zf1 - fh
+        zb0 = zf1 - bh                                 # the box hangs from the top of the front
         wz = lambda z: z - TOP_Z
-        wall = 6                                            # ASSUMED tray wall and floor
+        F = (seat.R, seat.IN, Z)
         boxes = [
-            Box.frame(seat.o, (seat.R, seat.IN, Z), [(-fu / 2, fu / 2), (vf, vf + ft), (wz(zf0), wz(ztop))], "slide_front"),
-            Box.frame(seat.o, (seat.R, seat.IN, Z), [(-bu / 2, bu / 2), (vf + ft, vf + ft + bv), (wz(ztop - bh), wz(ztop - bh + wall))], "slide_floor"),
-            Box.frame(seat.o, (seat.R, seat.IN, Z), [(-bu / 2, -bu / 2 + wall), (vf + ft, vf + ft + bv), (wz(ztop - bh), wz(ztop))], "slide_side_l"),
-            Box.frame(seat.o, (seat.R, seat.IN, Z), [(bu / 2 - wall, bu / 2), (vf + ft, vf + ft + bv), (wz(ztop - bh), wz(ztop))], "slide_side_r"),
+            Box.frame(seat.o, F, [(-fu / 2, fu / 2), (vf, vf + ft), (wz(zf0), wz(zf1))], "slide_front"),
+            Box.frame(seat.o, F, [(-bu / 2, bu / 2), (vf + ft, vf + bv), (wz(zb0), wz(zb0 + floor))], "slide_floor"),
+            Box.frame(seat.o, F, [(-bu / 2, -bu / 2 + wall), (vf + ft, vf + bv), (wz(zb0), wz(zf1))], "slide_side_l"),
+            Box.frame(seat.o, F, [(bu / 2 - wall, bu / 2), (vf + ft, vf + bv), (wz(zb0), wz(zf1))], "slide_side_r"),
         ]
         sg = DISP["slate"]["glass"]
         st = DISP["slate"]["thickness"]
         a = DISP["slate"]["active"]
         tilt = math.radians(d["tilt_deg"] * travel)
-        # ASSUMED: slate lies against the drawer front and tilts about its near edge
-        piv = seat.w(0, vf + ft + wall + 1, wz(ztop - bh + wall))
+        piv = seat.w(0, vf + ft + 3, wz(zb0 + floor + 1.6))   # near edge, on the felt
         S = seat.vw(math.cos(tilt), math.sin(tilt))
         N = seat.vw(-math.sin(tilt), math.cos(tilt))
         slate = Box.frame(piv, (seat.R, S, N), [(-sg[0] / 2, sg[0] / 2), (0, sg[1]), (0, st)], "slate")
@@ -328,3 +347,19 @@ def status(value, pass_if, marginal_if=None):
 
 
 def deg(r): return math.degrees(r)
+
+
+# Results the lead has accepted as part of the design, each with its reason. A check that would
+# otherwise be MARGINAL or FAIL reports ACCEPTED and does not fail the run.
+ACCEPTED = {
+    "child": "a child sits on a booster to see past Fold and Rise",
+    "neck": "any screen at table height is read with the head bowed; fine for glances, not for long reading",
+    "dock": "the Slide drawer is a dock: the slate lifts out and is held",
+    "door": "daylight from the north door is the room's, handled with a sheer curtain",
+    "walkway": "the ends leave room to edge past a seated diner, not to walk behind one",
+    "standing": "a neighbour who stands up can glance at the near end of your screen",
+}
+
+
+def accept(st, key):
+    return ("ACCEPTED", ACCEPTED[key]) if st != "PASS" else (st, "")

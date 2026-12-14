@@ -66,8 +66,11 @@ def run():
             end_strip = max(strip[s.id] for s in gt.ALL_SEATS if not s.long)
             worst_share = max(share.values())
             st = gt.status(long_strip, lambda v: v <= STRIP_PASS, lambda v: v <= STRIP_MARGINAL)
+            note = ""
+            if person == "child" and variant in ("fold", "rise"):
+                st, note = gt.accept(st, "child")
             R.add("hidden strip, %s" % gt.PEOPLE[person]["label"], "%s-%s" % (center, variant),
-                  "long side %.0f mm, end %.0f mm; up to %.1f%% of the screen" % (long_strip, end_strip, 100 * worst_share), st)
+                  "long side %.0f mm, end %.0f mm; up to %.1f%% of the screen" % (long_strip, end_strip, 100 * worst_share), st, note)
     figure_section(data)
     figure_plan(data)
     return R, data

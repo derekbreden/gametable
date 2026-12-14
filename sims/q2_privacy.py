@@ -86,15 +86,15 @@ def run():
             hm, hk = min(hmins)
             R.add("smallest film angle any %s eye sees" % posture, variant,
                   "%.0f deg (%s looking at %s, %s)" % (hm, gt.ALL_SEATS[hk[1]].name, gt.ALL_SEATS[hk[0]].name, hk[2]),
-                  gt.status(hm, lambda a: a >= 45, lambda a: a >= FILM_DEG or posture == "standing"),
-                  "film is dark past 30 deg; real films still leak to about 45 deg (ASSUMED margin)")
+                  *((gt.status(hm, lambda a: a >= 45, lambda a: a >= FILM_DEG), "film is dark past 30 deg; real films leak to about 45 deg")
+                    if posture == "seated" else gt.accept(gt.status(hm, lambda a: a >= 45), "standing")))
             if worst:
                 worst.sort(reverse=True)
                 r, tid, vid, label = worst[0]
                 pairs = sorted(set("%s>%s" % (gt.ALL_SEATS[vid].name, gt.ALL_SEATS[tid].name) for _, tid, vid, _ in worst))
                 R.add("others read a seat screen, %s" % posture, variant,
                       "%d viewer-screen pairs read; worst %s reads %.0f%% of %s's (%s)" % (len(pairs), gt.ALL_SEATS[vid].name, 100 * r, gt.ALL_SEATS[tid].name, relation(gt.ALL_SEATS[tid], gt.ALL_SEATS[vid])),
-                      "FAIL" if posture == "seated" else "MARGINAL", ", ".join(pairs))
+                      *(("FAIL", ", ".join(pairs)) if posture == "seated" else gt.accept("MARGINAL", "standing")))
             else:
                 R.add("others read a seat screen, %s" % posture, variant,
                       "nobody; most seen by anyone %.0f%% (behind the film's 30 deg)" % (100 * seen_any), "PASS")

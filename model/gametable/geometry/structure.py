@@ -18,11 +18,11 @@ LEG_DOWN = (0, 0, 1), (0, 1, 0), (-1, 0, 0)   # local X up: the grain of a leg r
 
 # ---------------------------------------------------------------- top
 
-def top_solid(ctx: Ctx):
+def top_solid(ctx: Ctx, setback=0.0):
     d = ctx.d
     corners = [(40, d.z_under), (d.chamfer, d.z_under), (0, d.z_under + d.chamfer), (0, d.z_top), (40, d.z_top)]
     prof = prof_corners(corners, [0, 1.5, 1.5, d.roundover, 0], [0, 3, 3, 7, 0])
-    ob = solid("_top", rbox(d.hx, d.hy, d.corner_r, prof, seg=14), ctx.table)
+    ob = solid("_top", rbox(d.hx - setback, d.hy, d.corner_r, prof, seg=14), ctx.table)
     cutters = [solid("_hole", box(-d.wood_hx, d.wood_hx, -d.wood_hy, d.wood_hy, d.z_under - 20, d.z_top + 20),
                      ctx.table)]
     if ctx.center == "turn":
@@ -59,17 +59,35 @@ def build_trim(ctx: Ctx):
     finish(trim, "bronze")
 
 
+def corner_ease(x, y, dx, dy, r, z0, z1):
+    """A cutter that rounds the vertical corner at (x, y) of material lying toward -dx, -dy."""
+    pts = [(-r, 1.0), (1.0, 1.0), (1.0, -r)]
+    pts += [(-r + r * math.cos(a), -r + r * math.sin(a)) for a in [math.pi / 2 * i / 6 for i in range(7)]]
+    return kit.prism([(x + a * dx, y + b * dy) for a, b in pts], z0, z1)
+
+
 def build_top(ctx: Ctx):
     d = ctx.d
-    base = top_solid(ctx)
+    stile_top = top_solid(ctx)
+    rail_top = top_solid(ctx, d.rail_setback) if d.rail_setback > 0 else stile_top
     for name, b in ctx.boards.items():
+        base = rail_top if name.startswith("end_rail") else stile_top
         ob = kit.duplicate(base, name, ctx.table)
         x0, x1, y0, y1 = b.region
         region = solid(f"_region_{name}", box(x0, x1, y0, y1, d.z_under - 30, d.z_top + 30), ctx.table)
         kit.boolean(ob, [region], "INTERSECT")
-        kit.boolean(ob, ctx.cuts.get(name, []))
+        cuts = ctx.cuts.get(name, [])
+        if d.rail_setback > 0 and name.startswith("stile") and name.endswith("_b"):
+            # the stile's end stands proud of the rail by the setback: ease its exposed corners
+            s = 1 if "north" in name else -1
+            for sx in (1, -1):
+                cuts.append(solid("_ease", corner_ease(sx * d.hx, s * d.wood_hy, sx, -s, 1.5, d.z_under - 5,
+                                                       d.z_top + 5), ctx.table))
+        kit.boolean(ob, cuts)
         finish(ob, "walnut", frame=b.frame, seed=b.seed)
-    kit.remove(base)
+    kit.remove(stile_top)
+    if rail_top is not stile_top:
+        kit.remove(rail_top)
     build_trim(ctx)
 
 
@@ -92,7 +110,7 @@ def build_legs(ctx: Ctx):
         leg_frame = frame_matrix((cx, cy, (10 + d.z_under) / 2), *LEG_DOWN)
         seed = mat.seed(leg.name)
 
-        pockets = apron_tenons(ctx, name, sx, sy, cx, cy)
+        pockets = apron_tenons(ctx, name, sx, sy)
         kit.boolean(leg, pockets)
         finish(leg, "walnut", frame=leg_frame, seed=seed)
 
@@ -111,61 +129,51 @@ def build_legs(ctx: Ctx):
         finish(puck, "metal_dark")
 
 
-def apron_tenons(ctx: Ctx, leg, sx, sy, cx, cy):
-    """Each apron's tenon comes through the leg and shows on its outer face as wedged end grain.
-    Returns the cutters for the leg's pockets."""
+def apron_tenons(ctx: Ctx, leg, sx, sy):
+    """Each apron's tenon comes through the leg and shows on its outer face as wedged end grain, its own
+    object in the apron's frame and seed. The long apron's tenon sits in the upper half of the apron's
+    height, the end apron's in the lower. Returns the cutters for the leg's pockets."""
     d = ctx.d
     at = d.spec["table"]["legs"]["apron_tenons"]
-    tw, th = at["size"]
+    tw = at["size"][0]
+    th = min(at["size"][1], d.apron_h / 2 - 4)
     off = at["from_adjacent_face"]
     ww = at["wedge_width"]
     depth = 22.0
     z0, z1 = d.z_under - d.apron_h, d.z_under
+    zm = (z0 + z1) / 2
     frames = apron_frames(ctx)
+    up = Vector((0, 0, 1))
     cutters = []
-    # the long apron's tenon shows on the leg's end face (x), the end apron's on its long face (y)
     for apron_side, upper in ((("north" if sy > 0 else "south"), True), (("east" if sx > 0 else "west"), False)):
         origin, ax, ay, half = frames[apron_side]
-        zc = (z1 + (z0 + z1) / 2) / 2 if upper else (z0 + (z0 + z1) / 2) / 2
-        along = Vector(ax) * (sx if apron_side in ("north", "south") else sy)
-        if apron_side == "north":
-            along = Vector((sx, 0, 0))
-        if apron_side in ("east", "west"):
-            along = Vector((0, sy, 0))
-        face = Vector((sx * (d.hx - d.leg_inset), 0, 0)) if apron_side in ("north", "south") else \
-            Vector((0, sy * (d.hy - d.leg_inset), 0))
+        zc = (zm + z1) / 2 if upper else (z0 + zm) / 2
         if apron_side in ("north", "south"):
-            centre = Vector((face.x, sy * (d.hy - d.leg_inset - off), zc))
+            along = Vector((sx, 0, 0))
+            centre = Vector((sx * (d.hx - d.leg_inset), sy * (d.hy - d.leg_inset - off), zc))
         else:
-            centre = Vector((sx * (d.hx - d.leg_inset - off), face.y, zc))
-        side = Vector((0, 0, 1)).cross(along)       # across the tenon's 12 mm
-        frame = frame_matrix((origin[0], origin[1], (z0 + z1) / 2), ax, ay, (0, 0, 1))
+            along = Vector((0, sy, 0))
+            centre = Vector((sx * (d.hx - d.leg_inset - off), sy * (d.hy - d.leg_inset), zc))
+        side = up.cross(along)
 
-        def mesh(w, h, dep, rim, out):
-            v, f = rbox(dep / 2, w / 2, 0.3, [(0, -h / 2), (0, h / 2)] if rim is None else
-                        prof_round(-h / 2, h / 2, 0, 0, 2), 2)
-            # local x along the apron (into the leg is -x), y across, z up
-            pts = [tuple(centre - along * (dep / 2 - out) + along * x + side * y + Vector((0, 0, z))) for x, y, z in v]
-            return pts, f
-        name = f"tenon_{leg}_{apron_side}"
-        tenon = solid(name, mesh(tw, th, depth, None, 0.0), ctx.table)
-        kit.bevel(tenon, 0.4, 2, 40)
-        wedges = []
+        def put(mesh):
+            # local (a, b, c): a across the tenon, b up, c out of the leg's face (0 at the face)
+            return [tuple(centre + side * a + up * b + along * c) for a, b, c in mesh[0]], mesh[1]
+        shape = rbox(tw / 2, th / 2, 0.4, prof_round(-depth, 0, 0, 0.5, 2), 2)
+        tenon = solid(f"tenon_{leg}_{apron_side}", put(shape), ctx.table)
+        kerfs = []
         for k, dz in enumerate((-th / 4, th / 4)):
-            box_mesh = rbox(depth / 2 + 1, tw / 2 + 2, 0, [(0, dz - ww / 2), (0, dz + ww / 2)], 0)
-            pts = [tuple(centre - along * (depth / 2) + along * x + side * y + Vector((0, 0, z))) for x, y, z in box_mesh[0]]
-            wedge = kit.duplicate(tenon, f"wedge_{leg}_{apron_side}_{k + 1}", ctx.table)
-            kit.boolean(wedge, [solid("_wb", (pts, box_mesh[1]), ctx.table)], "INTERSECT")
-            wf = frame_matrix(tuple(centre + Vector((0, 0, dz))), tuple(side), tuple(along), (0, 0, 1)) \
-                if side.cross(along).z > 0 else frame_matrix(tuple(centre + Vector((0, 0, dz))), tuple(side),
-                                                             tuple(-along), (0, 0, 1))
-            finish(wedge, "ebony", frame=wf, part="wedge")
-            wedges.append(solid("_kerf", (pts, box_mesh[1]), ctx.table))
-        kit.boolean(tenon, wedges)
+            kerf = rbox(tw / 2 + 2, ww / 2, 0, [(0, -depth - 1), (0, 1)], 0, cy=dz)
+            wedge = solid(f"wedge_{leg}_{apron_side}_{k + 1}", put(shape), ctx.table)
+            kit.boolean(wedge, [solid("_wb", put(kerf), ctx.table)], "INTERSECT")
+            finish(wedge, "ebony", frame=frame_matrix(tuple(centre + up * dz), tuple(side), tuple(up), tuple(along)),
+                   part="wedge")
+            kerfs.append(solid("_kerf", put(kerf), ctx.table))
+        kit.boolean(tenon, kerfs)
+        frame = frame_matrix((origin[0], origin[1], (z0 + z1) / 2), ax, ay, (0, 0, 1))
         finish(tenon, "walnut", frame=frame, seed=mat.seed(apron_seed_name(apron_side)), part="tenon")
-        pocket = rbox(depth / 2 + 2, tw / 2 + 0.2, 0.3, prof_round(-th / 2 - 0.2, th / 2 + 0.2, 0, 0, 2), 2)
-        pts = [tuple(centre - along * (depth / 2 - 2) + along * x + side * y + Vector((0, 0, z))) for x, y, z in pocket[0]]
-        cutters.append(solid("_pocket", (pts, pocket[1]), ctx.table))
+        pocket = rbox(tw / 2 + 0.2, th / 2 + 0.2, 0.5, kit.prof_cut(-depth - 2, 0, 0.4), 2)
+        cutters.append(solid("_pocket", put(pocket), ctx.table))
     return cutters
 
 
@@ -180,7 +188,7 @@ def apron_frames(ctx: Ctx):
         "south": ((0, -(d.hy - mid), 0), (1, 0, 0), (0, 1, 0), d.hx - leg_in),
         "north": ((0, d.hy - mid, 0), (-1, 0, 0), (0, -1, 0), d.hx - leg_in),
         "east": ((d.hx - mid, 0, 0), (0, 1, 0), (-1, 0, 0), d.hy - leg_in),
-        "west": (-(d.hx - mid), 0, 0), (0, -1, 0), (1, 0, 0), d.hy - leg_in),
+        "west": ((-(d.hx - mid), 0, 0), (0, -1, 0), (1, 0, 0), d.hy - leg_in),
     }
 
 
@@ -256,11 +264,12 @@ def build_hidden(ctx: Ctx):
     batt = solid("battery", rbox(140, 75, 6, prof_round(z1 - 70, z1 - 2, 2, 2), 3, 0, d.hy - 140), H)
     finish(batt, "housing_black", uv=False)
     if ctx.center == "leaf":
+        z_glass = d.z_top - ctx.spec["center"]["variants"]["leaf"]["well_depth"] - ctx.spec["center"]["glass"]["thickness"]
         tray = solid("display_tray", frame_prism(d.open_hx - 2, d.open_hy - 2, d.open_hx - 40, d.open_hy - 40,
-                                                 d.z_top - 47, d.z_top - 44), H)
+                                                 z_glass - 18, z_glass - 15), H)
         finish(tray, "steel", uv=False)
         panel = solid("display_panel", box(-d.open_hx + 8, d.open_hx - 8, -d.open_hy + 8, d.open_hy - 8,
-                                           d.z_top - 44, d.z_top - 32), H)
+                                           z_glass - 15, z_glass - 3), H)
         finish(panel, "housing_black", uv=False)
 
 

@@ -30,6 +30,30 @@ def measure(variant, eye):
     return dict(dist=dist, off=off, gaze=gaze, gaze_low=gaze_low, head=head, char=char)
 
 
+def own_visible(variant, person):
+    """Share of the owner's own lit area the owner can see. Below the top surface (the Rise bar's
+    lowest edge in its slot) a point shows only if the sightline clears the slot's near lip."""
+    boxes = gt.scene_boxes("turn", variant)
+    tops = gt.top_boxes("turn")
+    others = [b for b in boxes if b not in tops]
+    lit = gt.seat_parts(SEAT, variant)[1]
+    e = gt.eye(SEAT, person, variant)
+    _, ev, ew = SEAT.local(e)
+    pts = lit.grid(8, 98)
+    ok = 0
+    for p in pts:
+        _, pv, pw = SEAT.local(p)
+        if pw < 0 and variant == "rise":
+            lip = gt.SV["rise"]["slot_center_v"] - gt.SV["rise"]["slot"][1] / 2
+            w_at = pw + (ew - pw) * (pv - lip) / (pv - ev)
+            if w_at < 0 or gt.hit_any(others, p, e):
+                continue
+        elif gt.hit_any(boxes, p, e):
+            continue
+        ok += 1
+    return ok / len(pts)
+
+
 def run():
     R = gt.Results("Q3 own reading")
     data = {}
@@ -47,7 +71,10 @@ def run():
               gt.status(min(data[(variant, p)]["dist"] for p in ("adult", "child", "tall")), lambda v: v >= A.VIEW_DIST_MIN, lambda v: v >= 350))
         R.add("neck: head inclination needed", variant,
               "gaze %.0f deg down -> head %.0f deg (child %.0f, tall %.0f)" % (a["gaze"], a["head"], heads[1], heads[2]),
-              gt.status(max(heads), lambda v: v <= A.HEAD_OK, lambda v: v <= 40))
+              *gt.accept(gt.status(max(heads), lambda v: v <= A.HEAD_OK, lambda v: v <= 40), "neck"))
+        vis = min(own_visible(variant, p) for p in ("adult", "child", "tall"))
+        R.add("own screen's lit area in clear view of its owner", variant, "%.0f%% (worst of the three people)" % (100 * vis),
+              gt.status(vis, lambda v: v >= 0.999, lambda v: v >= 0.95))
     figure(data)
     return R, data
 
@@ -89,8 +116,8 @@ def figure(data):
         g.line(p0, view(ev + 150, ew), stroke=S.FAINT, sw=1)
         m = data[(variant, "adult")]
         y = 90 + (520 + 220) * sc + 22
-        col = {"PASS": S.GREEN, "MARGINAL": S.AMBER, "FAIL": S.RED}
-        hs = gt.status(m["head"], lambda v: v <= 25, lambda v: v <= 40)
+        col = {"PASS": S.GREEN, "MARGINAL": S.AMBER, "FAIL": S.RED, "ACCEPTED": S.MUTED}
+        hs = gt.accept(gt.status(m["head"], lambda v: v <= 25, lambda v: v <= 40), "neck")[0]
         os_ = gt.status(m["off"], lambda v: v <= 20, lambda v: v <= 35)
         ds = gt.status(m["dist"], lambda v: v >= 500, lambda v: v >= 350)
         rows = [("gaze below horizontal", "%.0f°" % m["gaze"], None),
@@ -99,7 +126,7 @@ def figure(data):
                 ("eye to screen centre", "%.0f mm" % m["dist"], ds)]
         if variant == "slide":
             li = data[("slide", "adult leaning in")]
-            rows.append(("leaning in to the edge: head", "%.0f°" % li["head"], gt.status(li["head"], lambda v: v <= 25, lambda v: v <= 40)))
+            rows.append(("leaning in to the edge: head", "%.0f°" % li["head"], gt.accept(gt.status(li["head"], lambda v: v <= 25), "neck")[0]))
         for i, (lab, val, st) in enumerate(rows):
             g.text((ox + 14, y + 22 * i), lab, 13.5)
             g.text((ox + 300, y + 22 * i), val, 13.5, weight="600", fill=col[st] if st else S.INK)

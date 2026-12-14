@@ -69,14 +69,14 @@ def wood_lines(center, seat):
 def lines(center, seat):
     r = wood_lines(center, seat)
     r += [
-        ("Steel", "40x80x3 tube, ring + corner brackets, ~22 ft", 22 * 11.0, 22 * 12.0),   # Speedy Metals
+        ("Steel", "40x64x4 tube, ring + braced corners, ~24 ft", 24 * 11.0, 24 * 12.0),   # Speedy Metals
         ("Steel", "60x60x5 leg cores, 4 x 0.6 m", 100, 160),                              # ASSUMED
         ("Steel", "Laser-cut plates and gussets (SendCutSend)", 150, 300),                 # ASSUMED
         ("Steel", "Fasteners, threaded inserts", 80, 120),                                  # ASSUMED
         ("Steel", "Paint or powder coat", 60, 200),                                         # ASSUMED
         ("Steel", "Leveling feet, 4", 4 * 15.0, 4 * 24.25),                              # JW Winco / 80/20
         ("Bronze", "Trim line, 4 sabots, pulls (commissioned)", 600, 1200),                 # ASSUMED
-        ("Glass", "Display-grade AG low-iron tempered glass, 1242x712, 8 mm", 400, 900),   # ASSUMED quote
+        ("Glass", "Display-grade AG low-iron tempered glass, 1236x706, 8 mm", 400, 900),   # ASSUMED quote
         ("Displays", "Center: LG 55-in OLED (C5 low, C6 high)", 1036.90, 1799.99),
         ("Displays", "Touch: 55-in PCAP foil (generic low, Visual Planet quote high)", 150, 1500),  # high ASSUMED
         ("Electronics", "Center computer (mini PC low, Minisforum AI X1 Pro high)", 350, 743),      # low ASSUMED

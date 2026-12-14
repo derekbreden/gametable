@@ -28,7 +28,7 @@ publishes no price.
 | --- | --- | --- |
 | Panel | [LG OLED55C6PUA](https://www.lg.com/us/tvs/lg-oled55c6pua-oled-4k-tv) (2026 C6), 55-in 4K WOLED. $1,700 to $1,800 ([Best Buy](https://www.bestbuy.com/product/lg-55-class-c6-series-oled-evo-ai-4k-smart-webos-tv-2026/JJ8VPZKKP3)) | LG OLED55C5PUA (2025), same panel class, rated 133 W. About $1,040 ([Best Buy](https://www.bestbuy.com/site/-/6621828.p)) |
 | Touch | [Visual Planet TouchFoil](https://www.exportworldwide.com/en/company/visualplanet/55-inch-touch-screen-overlay-is-ideal-for-large-pcap-displays) 55-in, projected-capacitive foil laminated under the glass. Works through 2 to 10 mm, 32 to 40 touches, USB HID. Quote. | [Zytronic ZYFILM](https://www.atar-el.com/product/zyfilm/) (up to 12 mm, quote), or a generic 55-in PCAP foil, 10 to 20 touches, $144 to $151 ([CJTouch](https://cjtouch.en.made-in-china.com/product/wZTtUprYXOVc/China-Nano-Touch-Foil-55-Inch-Interactive-Capacitive-Touch-Foil-Film.html)) |
-| Cover glass | Display-grade AG low-iron tempered glass, 1242 × 712 × **8 mm** (see [structure.md](structure.md)). Quote; estimate $400 to $900. | Plain low-iron tempered glass with a separate AG film. Architectural etched glass is unsuitable. |
+| Cover glass | Display-grade AG low-iron tempered glass, 1236 × 706 × 8 mm, 3 mm clear of the wood, on a steel angle inside the ring. Quote; estimate $400 to $900. | Plain low-iron tempered glass with a separate AG film. Architectural etched glass is unsuitable. |
 | Not chosen | An infrared touch frame ($175, [Walmart](https://www.walmart.com/c/kp/ir-touch-screen)) needs a raised bezel and reads cups, sleeves and crumbs as touches. LG's [55EF5G](https://solutions.lg.com/us/digital-signage/lg-55ef5g-p) signage OLED is rated for face-up use but is only full HD and largely discontinued. | |
 
 The touch layer is laminated to the table's glass, so the panel underneath is just a picture.
@@ -43,7 +43,7 @@ real risk with static boards. Countermeasures: LG's pixel shift and pixel refres
 drawn on dark backgrounds, board elements that drift a few pixels over a session, a lowered
 OLED light setting, and the screen covered and off between games.
 
-**Parallax.** Seen at 60°, a pixel under 8 mm of glass appears about 5.6 mm away from where a
+**Parallax.** Seen at 60°, a pixel under 8 mm of glass appears about 5.7 mm away from where a
 finger lands. Every millimetre of air gap adds 1.7 mm more. That is fine for cards and tokens
 20 to 40 mm across. Keep the gap at 3 mm.
 
@@ -70,10 +70,10 @@ panel at 13.3 in. 1920 × 1080 is what exists.
 | --- | --- | --- |
 | Fold: lid hinge and stay | Two [Southco E6 constant-torque hinges](https://southco.com/en_us_int/E6-ST) (about 0.9 N·m each, $69.20 at [DigiKey](https://www.digikey.com/en/products/detail/austin-hardware-and-supply/S%2520E6-10-212-50/15929275)) behind the bronze barrel, and a hard stop at 135° | [Sugatsune HG-TA20](https://www.sugatsune.com/content/site-assets/501_PDF/HG-TA_HG-TB.pdf) free-stop hinge (2 N·m, price not listed), which needs its own 135° stop |
 | Rise: lift | [Actuonix L16-140-150-12-S](https://www.robotshop.com/products/actuonix-l16-linear-actuator-140mm-1501-12v-w-limit-switches): 140 mm stroke, 8 mm/s, limit switches. $88. A cam track at the top of travel tips the screen back 18°. | A NEMA 11 stepper on a lead screw with two miniature rails, run by a TMC2209 driver in StealthChop, which is near silent. Parts about $40 (estimate). |
-| Slide: drawer | [Blum Tandem 563H 9-in](https://zoro.com/blum-blum-9-tandem-plus-563h-full-extension-concealed-undermount-soft-close-slide-one-pair-563h2290b10/i/G906619525), full extension, soft close, $55 a pair, on a 230 mm box | [Accuride 3832EC 10-in](https://zoro.com/accuride-drawer-slide-sidebracket-mount-full-soft-close-pk2-12w-c-3832-e10d/i/G0605613), $26 a pair, but it needs 254 mm of depth, which hits the ring |
+| Slide: drawer | A 9-in (229 mm) over-travel runner, so the slate clears the table's edge before it tilts: the 230 mm box must travel 232 mm. Over-travel side-mount runners are made in this length class, but none was priced. | [Blum Tandem 563H 9-in](https://zoro.com/blum-blum-9-tandem-plus-563h-full-extension-concealed-undermount-soft-close-slide-one-pair-563h2290b10/i/G906619525), soft close, $55 a pair. It is full extension only, about 229 mm, so the slate would stop just short of clearing the edge. [Accuride 3832EC 10-in](https://zoro.com/accuride-drawer-slide-sidebracket-mount-full-soft-close-pk2-12w-c-3832-e10d/i/G0605613) ($26) needs 254 mm and hits the ring. |
 | Slide: tilting cradle | A pair of small friction hinges at the cradle's back edge and a pin in a cam slot in the drawer side that lifts it 16° as the drawer opens (custom, printed in PET-CF) | A small gas strut. Not researched. |
 | Turn: trunnions | Two [igus igubal EFOM-25](https://www.tme.eu/en/details/efom-25/plain-bearings/igus/) flange bearings, 25 mm, self-aligning and grease-free, $21.51 each, on 25 mm steel stub axles bolted to the cassette's ends | Steel pillow blocks (heavier, need grease) |
-| Turn: damper | ACE FDT-70 rotary damper ([FDT-57 at RS](https://uk.rs-online.com/web/p/rotary-dampers/7933061), £38). It needs about 13 N·m·s/rad; most FDT units work in one direction, so fit two back to back. | Kinetrol vane damper (quote) |
+| Turn: damper | ACE FDT-70 rotary damper ([FDT-57 at RS](https://uk.rs-online.com/web/p/rotary-dampers/7933061), £38). It needs about 16 N·m·s/rad; most FDT units work in one direction, so fit two back to back. | Kinetrol vane damper (quote) |
 | Turn: latches | Four [GN 617 index plungers](https://www.zoro.com/jw-winco-gn617-6-m12x15-ak-indexing-plunger-617-6-m12x15-ak/i/G4691805/), M12, 6 mm pin, $14, two per end, 250 mm off the axle, worked by the bronze levers | Kipp K1698, $110 to $137 each |
 
 The loads and the safety reasoning behind these choices (pin forces, damping, the arc-shaped
@@ -102,7 +102,7 @@ gap) are in [structure.md](structure.md).
 | | Recommended | Alternative |
 | --- | --- | --- |
 | Battery | [Anker SOLIX C1000 Gen 2](https://www.ankersolix.com/products/c1000-gen2): 1,024 Wh LiFePO4, 2,000 W pure sine AC plus USB-C PD, 11.3 kg. $429 to $500 street, $799 list. About 3.5 h at 250 W. | [EcoFlow DELTA 3 Plus](https://www.bhphotovideo.com/c/product/1857993-REG/ecoflow_efdelta3p_us_delta_3_plus_portable.html) (1,024 Wh, 12.5 kg, $616 to $699), or a bare [LiTime 12 V 100 Ah](https://litime.com/products/litime-12v-100ah-lithium-lifepo4-battery) ($279) with DC-DC converters. The bare battery still needs an inverter for the TV. |
-| Where it lives | Leaf: in the steel display tray under the center, where no knee reaches (686 mm in from every long edge). Turn: slung under the slab's guard trough. | |
+| Where it lives | Leaf: in the steel display tray under the center, where no knee reaches (686 mm in from every long edge). Turn: below the slab's swept volume, on a tray hung from the ring's ends (or on the guard trough, which is still an open item in [structure.md](structure.md)). | |
 | Charging | A cord to the east-wall outlet, plugged into a socket inside one leg's sabot after the game, then put away | A cord during play only. That is simpler and $450 cheaper, but it crosses the walkway, which the room rules out ([dining room brief](https://github.com/derekbreden/shuffler/blob/main/docs/mark1-dining-room.md)). |
 
 For game nights longer than about 3.5 hours, plug in at the break. Alternatively, step up to a
@@ -115,16 +115,17 @@ For game nights longer than about 3.5 hours, plug in at the break. Alternatively
 | Center, Leaf | Four screws drop the hinged steel display tray from below. The TV lies on it, unplugs and lifts off. The glass, with its touch foil, stays in the table. | The bay is a fixed volume, 1260 × 740 × 60 mm, with an adjustable cradle. Any future 55-inch 16:9 panel (lit area 1210 × 680, the frit border's window) sits under the same glass; a thinner or thicker one only changes the cradle height. |
 | Center, Turn | Two people unbolt the trunnion caps and lift the 46 kg slab out, then open the cassette's back. | The same bay inside the cassette |
 | Seat screens | Each screen sits in a 3D-printed adapter frame behind its trim. Remove the trim and two screws, and the module (screen, Pi, cables) comes out. | Print a new adapter frame for whatever bar or slate exists then. The pocket in the walnut never changes. |
-| Computers, battery | All on the tray or trough, on standard connectors | Pis and mini PCs are commodity parts. The table only needs Ethernet, HDMI and USB. |
+| Computers, battery | All on the tray, on standard connectors | Pis and mini PCs are commodity parts. The table only needs Ethernet, HDMI and USB. |
 
 ## Parts with no good real example
 
-- **Display-grade AG low-iron glass at 1242 × 712 × 8 mm:** sold only through quotes from
+- **Display-grade AG low-iron glass at 1236 × 706 × 8 mm:** sold only through quotes from
   optical glass fabricators. No US price was found.
 - **A 13.3-in 2560 × 1440 touch slate**, as the spec asks: only 1920 × 1080 exists at this
   size with touch.
 - **A 55-in OLED rated for face-up use at 4K:** none. The C-series is used outside its
   warranty conditions.
 - **Prices for Visual Planet, Zytronic and Kinetrol parts:** quote only.
+- **A 9-in over-travel drawer runner** for the Slide's 232 mm travel from a 230 mm box: none was priced.
 - **The Slide's tilting cradle and the Rise's 18° lean:** no off-the-shelf part does either
   motion. Both are simple custom parts (a cam slot, a printed cradle).

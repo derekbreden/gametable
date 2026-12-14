@@ -2,7 +2,7 @@
 
 One table costs about **$22,000 to $41,000**, depending on the combination and on which real
 parts are chosen. At the middle of every estimate, it is **$28,500 to $33,100**. Commissioned
-joinery is about 60 % of that. The screens and computers are about a fifth.
+joinery is a little over half of that. The screens and computers are about a fifth.
 
 These are **estimates**, with prices seen on **2026-12-14**. Each line has a low price (the
 cheaper real part that still does the job) and a high one (the recommended part). Where no
@@ -39,11 +39,11 @@ The walnut itself, about 150 board feet, is only $2,100 to $2,900.
 
 | Category | Line | Qty | Low | High |
 | --- | --- | --- | --- | --- |
-| Wood | Black walnut 12/4: stiles, end rails, legs ([$15.74 to $20.99/bd ft](https://woodworkerssource.com/walnut/premium-black-walnut-124-lumber.html)) | 116 bd ft | $1,834 | $2,445 |
-| Wood | Black walnut 8/4: aprons (*est.* $12 to $18/bd ft) | 12 bd ft | $147 | $221 |
+| Wood | Black walnut 12/4: stiles, end rails, legs ([$15.74 to $20.99/bd ft](https://woodworkerssource.com/walnut/premium-black-walnut-124-lumber.html)) | 117 bd ft | $1,836 | $2,449 |
+| Wood | Black walnut 8/4: aprons (*est.* $12 to $18/bd ft) | 10 bd ft | $124 | $186 |
 | Wood | Black walnut 5/4: lids, sawn veneer for the leaves (*est.* $10 to $14/bd ft) | 14 bd ft | $143 | $201 |
 | Wood | Cross-banded core for 3 leaves (*est.*) | 1 | $80 | $150 |
-| Steel | 40 × 80 × 3 tube, ring and braced corners ([about $11 to $12/ft](https://www.speedymetals.com/p-4695-3-x-1500-x-1203264-wall-rectangular-steel-tubing.aspx)) | 22 ft | $242 | $264 |
+| Steel | 40 × 64 × 4 tube, ring and braced corners ([about $11 to $12/ft](https://www.speedymetals.com/p-4695-3-x-1500-x-1203264-wall-rectangular-steel-tubing.aspx)) | 24 ft | $264 | $288 |
 | Steel | 60 × 60 × 5 leg cores (*est.*) | 4 × 0.6 m | $100 | $160 |
 | Steel | Laser-cut flanges and gussets, SendCutSend (*est.*) | 1 lot | $150 | $300 |
 | Steel | Fasteners, threaded inserts (*est.*) | 1 lot | $80 | $120 |
@@ -52,7 +52,7 @@ The walnut itself, about 150 board feet, is only $2,100 to $2,900.
 | Steel | Glass seat angle and display tray (*est.*) | 1 | $100 | $200 |
 | Bronze | Trim line, 4 sabots, pulls, commissioned (*est.*) | 1 lot | $600 | $1,200 |
 | Bronze | Leaf ledge (*est.*) | 1 | $100 | $250 |
-| Glass | Display-grade AG low-iron tempered, 1242 × 712 × 8 mm (*est.*, quote only) | 1 | $400 | $900 |
+| Glass | Display-grade AG low-iron tempered, 1236 × 706 × 8 mm (*est.*, quote only) | 1 | $400 | $900 |
 | Displays | LG 55-in OLED, C5 or C6 | 1 | $1,037 | $1,800 |
 | Displays | 55-in PCAP touch foil, generic or Visual Planet (*est.*) | 1 | $150 | $1,500 |
 | Displays | DFRobot 14-in 3840 × 1100 touch bar | 6 | $1,422 | $1,494 |
@@ -64,7 +64,7 @@ The walnut itself, about 150 board feet, is only $2,100 to $2,900.
 | Electronics | Amplifier, 4 exciters, bass shaker | 1 set | $176 | $217 |
 | Power | Anker SOLIX C1000 Gen 2, 1 kWh | 1 | $429 | $799 |
 | Finish | Oil and varnish, abrasives (*est.*) | 1 lot | $150 | $300 |
-| Labour | Commissioned joinery and finishing, at $85/h ± 20 % | 187 h | $14,756 | $22,134 |
+| Labour | Commissioned joinery and finishing, at $85/h ± 20 % | 187 h | $12,716 | $19,074 |
 | | **Total** | | **$23,200** | **$35,900** |
 
 ## What changes for the other combinations
@@ -73,7 +73,7 @@ The walnut itself, about 150 board feet, is only $2,100 to $2,900.
 | --- | --- | --- | --- | --- |
 | Turn center (replaces leaves, core, ledge, display tray) | Honeycomb core for the slab face (*est.*); igubal EFOM-25 bearings ×2 ($21.51 each); rotary damper(s) (*est.*); 4 index plungers (GN 617 at $14, or Kipp at $137); machined trunnion shafts (*est.*); aluminium cassette and guard trough (*est.*); two bronze latch levers (*est.*) | +$1,840 | +$3,620 | +20 |
 | Rise seats (replace Fold hinges) | 6 × Actuonix L16-140 ($63 to $88) with guides, tilt link and driver (*est.* $60 to $110 each) | −$1,000 | −$1,070 | −12 |
-| Slide seats (replace bars and hinges) | 6 × 13-in slate (Waveshare $173, or a $390 tablet); 6 × Blum Tandem 9-in ($26 to $55) and cradle (*est.*) | −$130 | +$1,730 | +12 |
+| Slide seats (replace bars and hinges) | 6 × 13-in slate (Waveshare $173, or a $390 tablet); 6 pairs of 9-in runners ($26 to $55; the over-travel model the spec now asks for is not priced) and cradle (*est.*) | −$130 | +$1,730 | +12 |
 
 ## Assumptions behind the labour line
 
@@ -82,7 +82,7 @@ The walnut itself, about 150 board feet, is only $2,100 to $2,900.
   example of a loaded shop rate of $92 ([Woodworking Network](https://www.woodworkingnetwork.com/fdmc-magazine/pricing-survey/pricing-workshop-establish-loaded-hourly-shop-rate)).
   The low and high columns take it at ±20 %.
 - **Hours (*est.*):** 110 for the table itself, meaning the top frame with its one-line
-  fixing and slotted screws, four legs with through-tenons, aprons and finishing. Add 35 for
+  fixing and slotted screws, four legs carrying the aprons' wedged through-tenons, and finishing. Add 35 for
   the Leaf (veneered leaves and the caddy) or 55 for the Turn (the slab face, arc-cut edges,
   fitting). Add 5 to 9 per seat for the lids, slots or drawers.
 - **For scale:** plain custom walnut dining tables of this size sell for about $2,000 to

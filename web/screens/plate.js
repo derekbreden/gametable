@@ -4,7 +4,7 @@ import { INK, SANS, PLAYERS, rr, text, label, disc, hexA, mix, pulse, atSeat, SE
 
 // Plate size in mm. It sits in the strip nearest the seat that the seat's own screen may hide
 // from its player, so it is for everyone else to read; it never holds controls.
-export const PLATE = { w: 300, h: 52, inset: 9 };
+export const PLATE = { w: 320, h: 62, inset: 9 };
 
 // Draw the plate for `seat`. `right(ctx, w, h)` draws the game-specific right-hand side,
 // `sub` is a short line under the name. Coordinates inside are plate-local, upright for the
@@ -60,10 +60,10 @@ export function plate(ctx, seat, { active = false, t = 0, sub = '', right = null
   ctx.fillStyle = p.colour;
   ctx.fillRect(0, h - 3.2, w, 3.2);
   ctx.restore();
-  disc(ctx, 26, h / 2, 13, p.colour);
-  text(ctx, p.name[0], 26, h / 2 + 0.6, { size: 15, weight: 700, align: 'center', baseline: 'middle', color: '#0d0b08' });
-  text(ctx, p.name, 48, sub ? 26 : 33, { size: 21, weight: 600, color: INK.parchment });
-  if (sub) label(ctx, sub, 49, 41, { size: 9, color: active ? mix(p.colour, '#ffffff', 0.35) : INK.parchmentDim });
+  disc(ctx, 30, h / 2, 17, p.colour);
+  text(ctx, p.name[0], 30, h / 2 + 0.8, { size: 20, weight: 700, align: 'center', baseline: 'middle', color: '#0d0b08' });
+  text(ctx, p.name, 56, sub ? 32 : 40, { size: 27, weight: 600, color: INK.parchment });
+  if (sub) label(ctx, sub, 57, 49, { size: 9, color: active ? mix(p.colour, '#ffffff', 0.35) : INK.parchmentDim });
   if (right) {
     ctx.save();
     right(ctx, w, h);
@@ -71,19 +71,21 @@ export function plate(ctx, seat, { active = false, t = 0, sub = '', right = null
   }
   if (tag) {
     // a small tab above the plate, toward the middle of the table
-    const tw = Math.max(70, tag.length * 6.6 + 22);
+    const tw = Math.max(80, tag.length * 8.6 + 26);
     ctx.save();
-    rr(ctx, w / 2 - tw / 2, -15, tw, 19, 6);
+    rr(ctx, w / 2 - tw / 2, -20, tw, 25, 7);
     ctx.fillStyle = active ? p.colour : '#1c1f1f';
     ctx.fill();
     ctx.restore();
-    label(ctx, tag, w / 2, -2, { size: 8.5, align: 'center', color: active ? '#0d0b08' : INK.brassHi });
+    label(ctx, tag, w / 2, -3.5, { size: 11.5, align: 'center', color: active ? '#0d0b08' : INK.brassHi });
   }
   ctx.restore();
 }
 
 // Right-hand side helper: a big number with a small caption above it.
-export function plateStat(ctx, x, h, value, caption, { color = INK.parchment, size = 24, align = 'right' } = {}) {
-  label(ctx, caption, x, 17, { size: 8.5, align, color: INK.muted });
-  text(ctx, String(value), x, h - 12, { size, weight: 600, align, color, family: SANS });
+// The number everyone must read sits at least 20 mm in from the screen's edge and its digits
+// are about 25 mm tall (the far-edge reading size for a long-side seat).
+export function plateStat(ctx, w, h, value, caption, { color = INK.parchment, size = 35 } = {}) {
+  label(ctx, caption, w - 14, 15, { size: 8.5, align: 'right', color: INK.muted });
+  text(ctx, String(value), w - 14, h - 11, { size, weight: 600, align: 'right', color, family: SANS });
 }

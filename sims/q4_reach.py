@@ -73,11 +73,10 @@ def run():
                           "INFO")
         per, grid = data[(center, "adult", "upright")]
         n = grid[0] * grid[1]
-        R.add("design claim: each seat touches about two fifths, seated", center,
-              "upright: long seat %.0f%%, end %.0f%%; leaning: long %.0f%%, end %.0f%%" % (
-                  100 * len(per[0]) / n, 100 * len(per[2]) / n,
-                  100 * len(data[(center, "adult", "leaning")][0][0]) / n, 100 * len(data[(center, "adult", "leaning")][0][2]) / n),
-              gt.status(len(per[0]) / n, lambda v: v >= 0.35, lambda v: v >= 0.25))
+        lean = data[(center, "adult", "leaning")][0]
+        R.add("design text: leaning, a player touches about the nearest quarter", center,
+              "leaning: long seat %.0f%%, end %.0f%%" % (100 * len(lean[0]) / n, 100 * len(lean[2]) / n),
+              gt.status(min(len(lean[0]), len(lean[2])) / n, lambda v: v >= 0.20, lambda v: v >= 0.15))
         lean_union = set().union(*data[(center, "adult", "leaning")][0].values())
         R.add("points no seated player can touch, leaning", center,
               "%.0f%% of the screen, in the middle" % (100 - 100 * len(lean_union) / n), "INFO")

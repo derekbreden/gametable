@@ -35,21 +35,27 @@
       "sabot_height": 62,
       "floor_gap": 6,
       "edge_roundover": 5,
-      "steel_core": [
-        60,
-        60,
-        5
-      ],
+      "steel_core": {
+        "section": [
+          60,
+          60,
+          5
+        ],
+        "offset_from_outer_faces": 40,
+        "length": 439,
+        "note": "Set toward the leg's outer corner so the aprons' tenons pass beside it; it stops where the taper leaves no room."
+      },
       "apron_tenons": {
-        "note": "Each apron's tenon passes through the leg beside the steel core and shows on the leg's outer face as wedged end grain. The two tenons in a leg are stacked, one in the upper half of the apron's height and one in the lower.",
+        "note": "Each apron's tenon passes through the leg beside the steel core and stands 1 mm proud of the leg's outer face as wedged end grain. The two tenons in a leg are stacked, each 26 tall with a 6 mm shoulder above and below.",
         "size": [
           12,
-          32
+          26
         ],
         "from_adjacent_face": 26,
         "wedges": 2,
         "wedge_width": 3,
-        "wedge_material": "ebony"
+        "wedge_material": "ebony",
+        "proud": 1
       }
     },
     "apron": {
@@ -170,7 +176,8 @@
           "radius": 358.2,
           "note": "The stiles' inner faces are cut to the same centre, so the gap stays 3 mm through the whole turn. At the top surface the opening is the spec's 712 wide."
         },
-        "damper": "rotary, about 13 N m s/rad; latch pins 250 from the axle"
+        "damper": "rotary, about 16 N m s/rad; latch pins 250 from the axle. The slab's centre of gravity is 11 mm off the axle on the glass side, so unlatched it comes to rest screen-down.",
+        "open": "A guard under the slab's swept volume is not drawn yet: the turning edge comes down to 367 mm above the floor."
       }
     }
   },

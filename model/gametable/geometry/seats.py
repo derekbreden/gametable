@@ -68,14 +68,28 @@ def build_fold(ctx: Ctx, seat: Seat):
     bar = ctx.spec["seats"]["displays"]["bar"]
     gu, gv = bar["glass"]
     recess = rbox(gu / 2 + 1.5, gv / 2 + 1.5, 1.0, [(0, -lt - 1), (0, -lt + 9.5)], 3, cy=vc)
-    c_s = 5.3                                     # the bronze stop's face: rests on the top at 135 degrees
-    c_w = c_s + 2 * math.sqrt(2)
-    wedge = _uv_prism([(v1 - c_w - 1, 1), (v1 + 1, 1), (v1 + 1, -c_w - 1)], -lu / 2 - 5, lu / 2 + 5)
+    # the bronze stop: a face along the lid's inboard top edge, sloped so that at the open angle it lies
+    # flat on the top 0.1 mm up, and the lid rests on it
+    open_a = math.radians(f["open_angle_deg"])
+    slope = math.pi - open_a
+    h_face = rh + gap                             # lid face, in from the axis
+    rest = rh + 0.1                               # the stop's height above the axis when open
+    # P1 = (-h_face, y) relative to the axis must reach w' = rest: w' = h sin(a) + y cos(a)
+    y1 = (rest - h_face * math.sin(open_a)) / math.cos(open_a)
+    b_s = -(y1 + wa)                              # how far below the top surface the stop face meets the lid face
+    a_s = b_s / math.tan(slope)
+    n = Vector((math.sin(slope), math.cos(slope)))
+    thick = 2.0
+    b_w = (thick + n.x * a_s) / n.y
+    a_w = a_s + thick / n.x
+    A, B, C, D = (v1 - a_s, 0), (v1, -b_s), (v1, -b_w), (v1 - a_w, 0)
+    dvec = (Vector(C) - Vector(D)).normalized()
+    wedge = _uv_prism([tuple(Vector(D) - dvec * 4), tuple(Vector(C) + dvec * 4), (v1 + 6, 6)], -lu / 2 - 5, lu / 2 + 5)
     kit.boolean(lid, [solid("_recess", seat.map(recess), ctx.table), solid("_wedge", seat.map(wedge), ctx.table)])
     kit.bevel(lid, 0.6, 2, 40)
     finish(lid, "walnut", frame=board.frame, seed=board.seed, seat=n)
 
-    stop = solid(f"fold_stop_{n}", seat.map(_uv_prism([(v1 - c_s, 0), (v1, -c_s), (v1, -c_w), (v1 - c_w, 0)],
+    stop = solid(f"fold_stop_{n}", seat.map(_uv_prism([A, B, C, D],
                                                        -lu / 2 + 1.5, lu / 2 - 1.5)), ctx.table)
     kit.bevel(stop, 0.25, 2, 40)
     finish(stop, "bronze", seat=n)
@@ -126,7 +140,8 @@ def build_rise(ctx: Ctx, seat: Seat):
     su, sv = r["slot"]
     vc = r["slot_center_v"]
     cap_t = r["cap_thickness"]
-    depth = r["depth_below_top_surface"]
+    bar_glass_h = ctx.spec["seats"]["displays"]["bar"]["glass"][1]
+    depth = max(r["depth_below_top_surface"], cap_t + 0.3 + bar_glass_h + 1.0)
     sv0 = vc - sv / 2
     board = ctx.boards[seat.board()]
     assert vc + sv / 2 < _board_width(ctx, seat) - 3, "the rise slot must sit inside one board"
@@ -144,7 +159,7 @@ def build_rise(ctx: Ctx, seat: Seat):
                                                        cy=(hv0 + hv1) / 2)), ctx.table)
     finish(housing, "housing_black", seat=n)
     bar = ctx.spec["seats"]["displays"]["bar"]
-    w_center = -cap_t - 3 - bar["glass"][1] / 2
+    w_center = -cap_t - 0.3 - bar["glass"][1] / 2
 
     def xform(p):
         return seat.pt(p[0], v_glass - p[2], w_center + p[1])
@@ -225,7 +240,8 @@ def build_slide(ctx: Ctx, seat: Seat):
     finish(felt, "felt", seat=n)
 
     pw = sl["pull"]["width"]
-    pull_poly = [(vf1 + 0.05, wf0 + 19), (vf1 + 1.6, wf0 + 19), (vf1 + 1.6, wf0 - 8), (vf0 + 6, wf0 - 8),
+    p_top = min(wf0 + 19, wb0 - 0.4)
+    pull_poly = [(vf1 + 0.05, p_top), (vf1 + 1.6, p_top), (vf1 + 1.6, wf0 - 8), (vf0 + 6, wf0 - 8),
                  (vf0 + 6, wf0 - 6.5), (vf1 + 0.05, wf0 - 6.5)]
     pull = solid(f"slide_pull_{n}", seat.map(_uv_prism(pull_poly, -pw / 2, pw / 2)), ctx.table)
     kit.bevel(pull, 0.4, 2, 40)
@@ -248,7 +264,7 @@ def build_slide(ctx: Ctx, seat: Seat):
     finish(body, "housing_black", seat=n)
 
     # full-extension runners on hanging walnut cleats
-    rw0, rw1 = wb0 + 8, wb0 + 43
+    rw0, rw1 = wb0 + 6, wb1 - 6
     runners = {"inner": (bw / 2 + 0.05, bw / 2 + 2.5, vf1 + 2, vb1 - 14),
                "middle": (bw / 2 + 2.8, bw / 2 + 5.8, vf1 + 6, vb1 - 10),
                "fixed": (bw / 2 + 6.1, bw / 2 + 9.0, vf1 + 16, vb1)}

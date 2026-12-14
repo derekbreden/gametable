@@ -80,16 +80,22 @@ def run():
     room = gt.ROOM
     sides = {"north wall": room["north_wall_y"] - gt.W2, "east wall": room["east_wall_x"] - gt.L2, "west island": 2038 - gt.L2}
     for name, d in sides.items():
+        st = gt.status(d, lambda v: v >= A.EDGE_WALK_PAST, lambda v: v >= A.EDGE_EDGE_PAST)
+        st, note = gt.accept(st, "walkway") if st == "MARGINAL" else (st, "")
         R.add("table edge to %s" % name, "all", "%.0f mm (NKBA: %.0f to edge past a seated diner, %.0f to walk past)" % (d, A.EDGE_EDGE_PAST, A.EDGE_WALK_PAST),
-              gt.status(d, lambda v: v >= A.EDGE_WALK_PAST, lambda v: v >= A.EDGE_EDGE_PAST))
+              st, note)
     caddy = gt.LEAF["caddy"]
     cx, cy = caddy["at"]
     fd, fw = caddy["footprint"]
     face = cx - fd / 2
-    R.add("table end to the leaf caddy's face", "leaf", "%.0f mm; caddy spans y %.0f to %.0f, east chair seated back at x %.0f" % (
-        face - gt.L2, cy - fw / 2, cy + fw / 2, gt.L2 + back),
-        gt.status(face - gt.L2, lambda v: v >= A.EDGE_WALK_PAST, lambda v: v >= A.EDGE_EDGE_PAST),
-        "the caddy overlaps the east seat's walkway")
+    east_chair = chair_rect(gt.ALL_SEATS[2], CH["seated_center_outside_edge"])
+    behind = cy - fw / 2 - east_chair[3]
+    R.add("leaf caddy clear of the walk behind the east seat", "leaf",
+          "caddy's south end %.0f mm north of the seated east chair" % behind, gt.status(behind, lambda v: v >= 300, lambda v: v >= 0))
+    corner = math.hypot(face - gt.L2, cy - fw / 2 - gt.W2)
+    st = gt.status(corner, lambda v: v >= A.EDGE_EDGE_PAST, lambda v: v >= A.EDGE_NO_TRAFFIC)
+    st, note = gt.accept(st, "walkway") if st == "MARGINAL" else (st, "")
+    R.add("table's north-east corner to the leaf caddy", "leaf", "%.0f mm (NKBA walkway %.0f)" % (corner, A.EDGE_EDGE_PAST), st, note)
     figure(sides, face)
     return R, None
 

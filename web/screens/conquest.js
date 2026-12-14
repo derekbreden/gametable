@@ -6,11 +6,11 @@ import {
   INK, SANS, SERIF, PLAYERS, SEAT_EDGE, rr, text, label, hexA, mix, pulse, ground, centerSpace,
   seatSpace, seatGround, button, rng, inkOn, die, sideNumber, outwardRot,
 } from './style.js';
-import { plate } from './plate.js';
+import { plate, plateStat } from './plate.js';
 
 const LANDS = [
   {
-    name: 'Northmarch', bonus: 5, c: [-300, -128], r: [205, 118], seed: 3, label: [-300, -262, Math.PI],
+    name: 'Northmarch', bonus: 5, c: [-300, -128], r: [205, 118], seed: 3, label: [-115, -262, Math.PI],
     regions: [
       ['Fellgate', -440, -140, 0, 4], ['Ashby Moor', -345, -195, 0, 3], ['Tollen', -235, -175, 0, 6],
       ['Quarrow', -335, -85, 0, 2], ['Hesk', -170, -95, 5, 3],
@@ -43,6 +43,34 @@ LANDS.forEach((L, li) => L.regions.forEach(([name, x, y, owner, armies]) => REGI
 const R = Object.fromEntries(REGIONS.map((r) => [r.name, r]));
 const LANES = [['Hesk', 'Emberlee'], ['Quarrow', 'Sallow Fen'], ['Wick', 'Ostra'], ['Kettle Reach', 'Lumen'], ['Varn', 'Brightwater'], ['Glimmerholt', 'Lantern Key']];
 const BATTLE = { from: 'Varn', to: 'Dunmore', attack: [6, 4, 2], defend: [5, 4] };
+
+// The battle over time: at t = 0 the roll above has just landed. Every ten seconds Cal rolls
+// again (the dice tumble for a second), the next result shows, and the counts change; then it
+// settles back to the opening still.
+const LOOP = 10;
+const NEXT = { attack: [5, 3, 1], defend: [6, 2] };
+function losses(att, def) {
+  let a = 0, d = 0;
+  def.forEach((dn, i) => { if (att[i] > dn) d++; else a++; });
+  return [a, d];
+}
+function battleAt(t) {
+  const p = ((t % LOOP) + LOOP) % LOOP;
+  const A = R[BATTLE.from], D = R[BATTLE.to];
+  const base = { attack: BATTLE.attack, defend: BATTLE.defend, a: A.armies, d: D.armies, rolling: 0, fade: 1 };
+  if (p < 5) return base;
+  if (p < 6.2) {
+    // tumbling faces, deterministic in t
+    const f = Math.floor(p * 11);
+    const face = (k) => 1 + ((f * 7 + k * 13 + ((f * k) % 5)) % 6);
+    return { ...base, attack: [face(1), face(2), face(3)], defend: [face(4), face(5)], rolling: 1 - (p - 5) / 1.2 };
+  }
+  const [la, ld] = losses(NEXT.attack, NEXT.defend);
+  const after = { attack: NEXT.attack, defend: NEXT.defend, a: A.armies - la, d: D.armies - ld, rolling: 0, fade: 1 };
+  if (p < 9.4) return after;
+  if (p < 9.7) return { ...after, fade: 1 - (p - 9.4) / 0.3 };
+  return { ...base, fade: (p - 9.7) / 0.3 };
+}
 const TURN = 2;
 const PHASE = 'attack';
 const CARDS = {
@@ -115,7 +143,7 @@ function sharedEdge(a, b) {
 
 // ---- drawing ----
 
-function tint(owner) { return mix('#2e261d', PLAYERS[owner].colour, 0.36); }
+function tint(owner) { return owner === 5 ? mix('#2e261d', '#f4ead6', 0.5) : mix('#2e261d', PLAYERS[owner].colour, 0.36); }
 
 function glyph(ctx, kind, x, y, s, colour) {
   ctx.save();
@@ -166,7 +194,7 @@ function token(ctx, x, y, r, owner, n, { ring = null, rot = 0 } = {}) {
   ctx.strokeStyle = ring || 'rgba(255,240,210,0.55)'; ctx.lineWidth = ring ? r * 0.16 : r * 0.07; ctx.stroke();
   ctx.restore();
   ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
-  sideNumber(ctx, n, 0, r * 0.04, r * 1.15, inkOn(col));
+  sideNumber(ctx, n, 0, r * 0.05, r * 1.2, inkOn(col));
   ctx.restore();
 }
 
@@ -174,6 +202,7 @@ function token(ctx, x, y, r, owner, n, { ring = null, rot = 0 } = {}) {
 // (seat screens); without it each label faces its nearest edge.
 function drawMap(ctx, t, view = {}) {
   const { labelRot = null, big = 1 } = view;
+  const bt = battleAt(t);
   // sea
   ctx.save();
   const g = ctx.createRadialGradient(0, 0, 50, 0, 0, 700);
@@ -207,6 +236,12 @@ function drawMap(ctx, t, view = {}) {
       const rg = ctx.createRadialGradient(r.x, r.y, 5, r.x, r.y, 140);
       rg.addColorStop(0, mix(tint(r.owner), '#ffffff', 0.04)); rg.addColorStop(1, mix(tint(r.owner), '#000000', 0.3));
       ctx.fillStyle = rg; ctx.fill();
+      if (r.owner === 5) {
+        // pearl: a warm nacre with a faint rose-to-blue sheen across it
+        const sh = ctx.createLinearGradient(r.x - 90, r.y - 70, r.x + 90, r.y + 70);
+        sh.addColorStop(0, 'rgba(255,214,222,0.20)'); sh.addColorStop(0.5, 'rgba(255,248,230,0.10)'); sh.addColorStop(1, 'rgba(196,224,255,0.20)');
+        ctx.fillStyle = sh; ctx.fill();
+      }
       ctx.strokeStyle = 'rgba(8,6,4,0.9)'; ctx.lineWidth = 2.2; ctx.stroke();
       ctx.strokeStyle = hexA(INK.brass, 0.25); ctx.lineWidth = 0.5; ctx.stroke();
     }
@@ -239,10 +274,11 @@ function drawMap(ctx, t, view = {}) {
     ctx.save();
     ctx.translate(r.x, r.y);
     ctx.rotate(rot);
-    label(ctx, r.name, 0, 29 * big, { size: 9 * big, align: 'center', color: '#e9dcc0', spacing: 0.1 });
+    label(ctx, r.name, 0, 34 * big, { size: 9 * big, align: 'center', color: '#e9dcc0', spacing: 0.1 });
     ctx.restore();
     const ring = r === A ? '#ffe2a0' : r === D ? '#ffe2a0' : null;
-    token(ctx, r.x, r.y, 15 * big, r.owner, r.armies, { ring, rot });
+    const n = r === A ? bt.a : r === D ? bt.d : r.armies;
+    token(ctx, r.x, r.y, 19.5 * big, r.owner, n, { ring, rot });
   }
 }
 
@@ -272,8 +308,9 @@ function arrow(ctx, A, D, colour) {
 }
 
 // The roll, in a small panel facing the attacker: attacker's dice above, defender's below.
-function rollPanel(ctx, x, y, rot, s = 1) {
+function rollPanel(ctx, x, y, rot, s = 1, t = 0) {
   const A = R[BATTLE.from], D = R[BATTLE.to];
+  const bt = battleAt(t);
   const ac = PLAYERS[A.owner].colour, dc = PLAYERS[D.owner].colour;
   ctx.save();
   ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
@@ -282,11 +319,20 @@ function rollPanel(ctx, x, y, rot, s = 1) {
   ctx.fillStyle = 'rgba(6,8,10,0.92)'; ctx.fill();
   ctx.strokeStyle = hexA(INK.brass, 0.7); ctx.lineWidth = 0.9; ctx.stroke();
   const ds = 21;
-  BATTLE.attack.forEach((n, i) => die(ctx, -w / 2 + 19 + i * 26, -h / 2 + 22, ds, n, ac));
-  BATTLE.defend.forEach((n, i) => die(ctx, -w / 2 + 19 + i * 26, h / 2 - 22, ds, n, dc));
+  ctx.globalAlpha = bt.fade;
+  const tumble = (i, k) => (bt.rolling ? Math.sin(t * 23 + i * 1.7 + k) * 0.5 * bt.rolling : 0);
+  const dieAt = (cx, cy, n, col, i, k) => {
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(tumble(i, k));
+    die(ctx, 0, 0, ds, n, col);
+    ctx.restore();
+  };
+  bt.attack.forEach((n, i) => dieAt(-w / 2 + 19 + i * 26, -h / 2 + 22, n, ac, i, 0));
+  bt.defend.forEach((n, i) => dieAt(-w / 2 + 19 + i * 26, h / 2 - 22, n, dc, i, 2));
+  if (bt.rolling) { ctx.restore(); return; }
+  const [la, ld] = losses(bt.attack, bt.defend);
   // outcome marks between the pairs compared
-  BATTLE.defend.forEach((dn, i) => {
-    const an = BATTLE.attack[i];
+  bt.defend.forEach((dn, i) => {
+    const an = bt.attack[i];
     const win = an > dn;
     const cx = -w / 2 + 19 + i * 26;
     ctx.save();
@@ -297,8 +343,8 @@ function rollPanel(ctx, x, y, rot, s = 1) {
     ctx.stroke();
     ctx.restore();
   });
-  text(ctx, '−1', w / 2 - 14, -h / 2 + 26, { size: 12, family: SANS, weight: 700, align: 'center', color: ac });
-  text(ctx, '−1', w / 2 - 14, h / 2 - 18, { size: 12, family: SANS, weight: 700, align: 'center', color: dc });
+  if (la) text(ctx, `−${la}`, w / 2 - 14, -h / 2 + 27, { size: 15, family: SANS, weight: 700, align: 'center', color: ac });
+  if (ld) text(ctx, `−${ld}`, w / 2 - 14, h / 2 - 17, { size: 15, family: SANS, weight: 700, align: 'center', color: dc });
   ctx.restore();
 }
 
@@ -331,9 +377,11 @@ function compass(ctx, x, y, r) {
   ctx.restore();
 }
 
-function stats(seat) {
+function stats(seat, t = 0) {
+  const bt = battleAt(t);
+  const live = (r) => (r.name === BATTLE.from ? bt.a : r.name === BATTLE.to ? bt.d : r.armies);
   const mine = REGIONS.filter((r) => r.owner === seat);
-  return { regions: mine.length, armies: mine.reduce((a, r) => a + r.armies, 0) };
+  return { regions: mine.length, armies: mine.reduce((a, r) => a + live(r), 0) };
 }
 
 function reinforcements(seat) {
@@ -350,16 +398,15 @@ export function drawCenter(ctx, w, h, t = 0) {
   landLabels(ctx);
   compass(ctx, -118, 250, 20);
   // the roll sits in open water east of the battle, facing the attacker at the east end
-  rollPanel(ctx, 232, -10, SEAT_EDGE[TURN].rot);
+  rollPanel(ctx, 238, -8, SEAT_EDGE[TURN].rot, 1.25, t);
   for (let s = 0; s < 6; s++) {
-    const st = stats(s);
+    const st = stats(s, t);
     plate(ctx, s, {
       active: s === TURN, t,
       sub: `${st.regions} lands · ${CARDS[s].length} card${CARDS[s].length === 1 ? '' : 's'}`,
       tag: s === TURN ? 'attacking' : s === R[BATTLE.to].owner ? 'defending' : null,
       right: (c, pw, ph) => {
-        label(c, 'armies', pw - 14, 17, { size: 8.5, align: 'right', color: INK.muted });
-        text(c, String(st.armies), pw - 14, ph - 12, { size: 26, weight: 600, align: 'right', family: SANS });
+        plateStat(c, pw, ph, String(st.armies), 'armies');
       },
     });
   }
@@ -405,10 +452,11 @@ export function drawSeat(ctx, w, h, seat, kind, t = 0) {
   const me = PLAYERS[seat];
   const A = R[BATTLE.from], D = R[BATTLE.to];
   const attacker = seat === A.owner, defender = seat === D.owner;
-  const st = stats(seat);
+  const st = stats(seat, t);
   const cards = CARDS[seat];
   const status = attacker ? 'Your attack' : defender ? 'Under attack' : `${PLAYERS[TURN].name} is attacking`;
-  const detail = `${A.name} ${A.armies} → ${D.name} ${D.armies}`;
+  const bt = battleAt(t);
+  const detail = `${A.name} ${bt.a} → ${D.name} ${bt.d}`;
   if (kind === 'bar') {
     // left: status and reinforcements; middle: cards; right: the border close-up and controls
     ctx.fillStyle = me.colour; ctx.fillRect(0, 0, 1.6, H);
@@ -450,9 +498,11 @@ export function drawSeat(ctx, w, h, seat, kind, t = 0) {
   // right column: the roll and the controls
   const rx = mx + mw + 8, rw = W - rx - 10;
   label(ctx, 'last roll', rx, 13, { size: 4.4, color: INK.muted });
-  BATTLE.attack.forEach((n, i) => die(ctx, rx + 7 + i * 15, 23, 12, n, PLAYERS[A.owner].colour));
-  BATTLE.defend.forEach((n, i) => die(ctx, rx + 7 + i * 15, 38, 12, n, PLAYERS[D.owner].colour));
-  label(ctx, 'each −1', rx + 52, 33, { size: 4.4, color: INK.parchmentDim });
+  ctx.save(); ctx.globalAlpha = bt.fade;
+  bt.attack.forEach((n, i) => die(ctx, rx + 7 + i * 15, 23, 12, n, PLAYERS[A.owner].colour));
+  bt.defend.forEach((n, i) => die(ctx, rx + 7 + i * 15, 38, 12, n, PLAYERS[D.owner].colour));
+  ctx.restore();
+  label(ctx, bt.rolling ? 'rolling' : (([la, ld]) => la && ld ? 'each −1' : la ? `you −${la}` : `them −${ld}`)(losses(bt.attack, bt.defend)), rx + 52, 33, { size: 4.4, color: INK.parchmentDim });
   if (attacker) {
     button(ctx, rx, 52, rw, 24, 'Attack · 3 dice', { primary: true, colour: me.colour, size: 5.6 });
     button(ctx, rx, 80, rw / 2 - 2, 16, 'Blitz');
@@ -462,7 +512,7 @@ export function drawSeat(ctx, w, h, seat, kind, t = 0) {
   } else if (defender) {
     button(ctx, rx, 52, rw, 24, 'Defend · 2 dice', { primary: true, colour: me.colour, size: 5.6 });
     button(ctx, rx, 80, rw, 16, 'Defend · 1 die');
-    label(ctx, `${D.name} holds ${D.armies}`, rx, 110, { size: 4.4, color: INK.parchmentDim });
+    label(ctx, `${D.name} holds ${bt.d}`, rx, 110, { size: 4.4, color: INK.parchmentDim });
   } else {
     label(ctx, 'lands', rx, 60, { size: 4.4, color: INK.muted });
     text(ctx, String(st.regions), rx, 76, { size: 14, family: SANS, weight: 600 });

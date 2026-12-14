@@ -61,23 +61,21 @@ def build_leaf(ctx: Ctx):
     glass = ctx.spec["center"]["glass"]
     active = ctx.spec["center"]["display"]["active"]
     z_glass = d.z_top - v["well_depth"]
-    ghx, ghy = d.open_hx - 0.5, d.open_hy - 0.5
+    ghx, ghy = glass["size"][0] / 2, glass["size"][1] / 2
     parts, corners = screen_stack(ctx, {"glass": "glass_center", "frit": "frit_center"}, ghx, ghy, active,
                                   z_glass, glass["thickness"])
     plane("screen_center", corners, ctx.table, "screen_center")
     kit.tag(ctx.table.objects["screen_center"])
 
-    # bronze ledges the leaves rest on, along the long sides
+    # a bronze ledge all round on the glass: the leaves rest on it and it covers the glass's clearance gap
     lw, lt = v["ledge"]["width"], v["ledge"]["thickness"]
     lv = v["leaves"]
     leaf_l, leaf_w, leaf_t = lv["size"]
     z_leaf0 = d.z_top - leaf_t
-    for side, s in (("south", -1), ("north", 1)):
-        y0, y1 = sorted((s * (d.open_hy - 0.3), s * (d.open_hy - 0.3 - lw)))
-        ledge = solid(f"ledge_{side}", rbox(ghx - 0.5, (y1 - y0) / 2, 0.5,
-                                            prof_round(z_glass + 0.05, z_leaf0 - 0.05, 0, 0.4, 2), seg=2,
-                                            cy=(y0 + y1) / 2), ctx.table)
-        finish(ledge, "bronze")
+    ohx, ohy = d.open_hx - 0.3, d.open_hy - 0.3
+    ledge = solid("ledge", frame_prism(ohx, ohy, ohx - lw, ohy - lw, z_glass + 0.05, z_leaf0 - 0.05), ctx.table)
+    kit.bevel(ledge, 0.4, 2)
+    finish(ledge, "bronze")
 
     # the caddy, and where each leaf stands in it
     caddy = v["caddy"]
@@ -197,13 +195,29 @@ def build_caddy(ctx: Ctx, caddy, leaf_t, leaf_w):
 
 # ---------------------------------------------------------------- turn
 
+def slab_section(hx, ht, big_r, r, fseg=6, aseg=16):
+    """The slab: its long edges are arcs about the axle, filleted into both faces; extruded along X."""
+    yc = math.sqrt((big_r - r) ** 2 - (ht - r) ** 2)
+    phi = math.atan2(ht - r, yc)
+
+    def arc(cx, cy, rad, a0, a1, n):
+        return [(cx + rad * math.cos(a0 + (a1 - a0) * i / n), cy + rad * math.sin(a0 + (a1 - a0) * i / n))
+                for i in range(n + 1)]
+    right = arc(yc, -(ht - r), r, -math.pi / 2, -phi, fseg) + arc(0, 0, big_r, -phi, phi, aseg)[1:-1] + \
+        arc(yc, ht - r, r, phi, math.pi / 2, fseg)
+    left = [(-y, z) for y, z in reversed(right)]
+    poly = right + left
+    verts, faces = prism(poly, -hx, hx)
+    return [(c, a, b) for a, b, c in verts], faces
+
+
 def build_turn(ctx: Ctx):
     d = ctx.d
     v = ctx.spec["center"]["variants"]["turn"]
     active = ctx.spec["center"]["display"]["active"]
     cl, cw, ct = v["cassette"]
     hx, hy, ht = cl / 2, cw / 2, ct / 2
-    r = v["edge_radius"]
+    r = v.get("edge_radius", 6.0)
     z_axis = v["axis_z"]
     band = 8.0
     # game-up local coordinates: the axle on X at the origin, the screen face at +Z
@@ -221,6 +235,7 @@ def build_turn(ctx: Ctx):
 
     ihx, ihy = hx - band, hy - band
     pieces = []
+    big_r = v["long_edge"]["radius"]
     mitre = ihx - ihy
     regions = {
         "east": [(mitre, 0), (mitre + 900, 900), (900 + hx, 900), (900 + hx, -900), (mitre + 900, -900)],
@@ -228,12 +243,11 @@ def build_turn(ctx: Ctx):
         "west": [(-mitre, 0), (-mitre - 900, -900), (-900 - hx, -900), (-900 - hx, 900), (-mitre - 900, 900)],
         "south": [(mitre, 0), (-mitre, 0), (-mitre - 900, -900), (mitre + 900, -900)],
     }
-    ring = rbox(hx, hy, r, prof_round(-ht, ht, r, r, 5), seg=5)
+    outer = make("_slab", slab_section(hx, ht, big_r, r))
+    kit.bevel(outer, r, 5, 40)
+    kit.boolean(outer, [make("_hole", box(-ihx, ihx, -ihy, ihy, -ht - 5, ht + 5))])
     for side, poly in regions.items():
-        if side in ("west", "south"):
-            poly = list(reversed(poly))
-        piece = make(f"turn_band_{side}", ring)
-        kit.boolean(piece, [make("_hole", box(-ihx, ihx, -ihy, ihy, -ht - 5, ht + 5))])
+        piece = kit.duplicate(outer, f"turn_band_{side}", ctx.table)
         kit.boolean(piece, [make("_reg", prism(poly, -ht - 10, ht + 10))], "INTERSECT")
         if side in ("east", "west"):
             frame = game_frame(((1 if side == "east" else -1) * (hx - band / 2), 0, 0), *ROT_Z90)
@@ -241,6 +255,7 @@ def build_turn(ctx: Ctx):
             frame = game_frame((0, (1 if side == "north" else -1) * (hy - band / 2), 0))
         finish(piece, "walnut", frame=frame, part="turn_band")
         pieces.append(piece)
+    kit.remove(outer)
 
     # the dining face: one figured panel, a bronze line let into it
     panel_t = v["dining_face"]["panel"]

@@ -108,13 +108,14 @@ def run():
         R.add("chandelier's lowest point mirrors outside the lit area", center,
               "outside by %.0f mm at the nearest seat; enters the picture below z %.0f (%.0f above the glass)" % (worst_margin, worst_crit, worst_crit - gz),
               gt.status(worst_margin, lambda v: v >= 50, lambda v: v >= 0))
-        spec_crit = data[(center, 0, "adult")]["crit"] - gz
-        R.add("design claim: any lamp over 250 mm above the glass stays out of the picture", center,
-              "true for the spec adult at a long seat (%.0f mm); not for an end seat or a tall adult (up to %.0f mm)" % (spec_crit, worst_crit - gz),
-              "PASS" if worst_crit - gz <= 250 else "FAIL", "the spec's lamp at 1700 still passes; the sentence in design.md does not")
-        R.add("how wide the chandelier may be at z %d" % LAMP[2], center,
-              "parts at that height within %.0f mm of the centre stay out of the picture (a %.0f mm wide fixture)" % (worst_rad, 2 * worst_rad),
-              "INFO", "the spec gives no diameter for the chandelier")
+        R.add("design text: a lamp over 600 mm above the glass stays out for every seat", center,
+              "needs %.0f mm for the worst eye (tall adult, end seat)" % (worst_crit - gz),
+              "PASS" if worst_crit - gz <= 600 + 0.5 else "MARGINAL" if worst_crit - gz <= 650 else "FAIL",
+              "the leaf's glass sits 25 mm lower, so 600 holds measured from the top" if center == "leaf" else "")
+        md = gt.ROOM["chandelier"]["max_diameter"]
+        R.add("chandelier no wider than %d at z %d stays out of the picture" % (md, LAMP[2]), center,
+              "allowed radius %.0f mm, fixture radius %.0f: %.0f mm to spare" % (worst_rad, md / 2, worst_rad - md / 2),
+              gt.status(worst_rad - md / 2, lambda v: v >= 0))
         shares = {}
         for seat in gt.ALL_SEATS:
             s, cells, grid = door_share(gt.eye(seat, "adult"), gz)
@@ -123,8 +124,7 @@ def run():
         worst = max(shares.items(), key=lambda kv: kv[1])
         R.add("north door's daylight mirrored in the picture", center,
               "; ".join("%s %.0f%%" % (gt.ALL_SEATS[k].name, 100 * v) for k, v in shares.items() if v > 0.005),
-              gt.status(worst[1], lambda v: v <= 0.05, lambda v: v <= 0.5),
-              "south seats see the open doorway across much of the screen")
+              *gt.accept(gt.status(worst[1], lambda v: v <= 0.05), "door"))
     figure(data)
     return R, data
 

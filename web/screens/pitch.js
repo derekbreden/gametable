@@ -8,7 +8,7 @@ import {
   seatSpace, seatGround,
 } from './style.js';
 import { card, suit, star, cardName } from './cards.js';
-import { plate } from './plate.js';
+import { plate, plateStat } from './plate.js';
 import { idleSeat } from './idle.js';
 
 export const SEATS = [0, 1, 3, 4];
@@ -97,8 +97,8 @@ function stateAt(t) {
 }
 
 // Positions of each seat's played card on the center screen (mm, y down).
-const CARD_AT = { 0: [-150, 120, 0], 1: [150, 120, 0], 3: [150, -120, Math.PI], 4: [-150, -120, Math.PI] };
-const CW = 80;
+const CARD_AT = { 0: [-168, 124, 0], 1: [168, 124, 0], 3: [168, -124, Math.PI], 4: [-168, -124, Math.PI] };
+const CW = 96;
 
 // Two-colour disc for a team: half each partner's colour.
 function teamDisc(ctx, x, y, r, team, rot = 0) {
@@ -219,7 +219,10 @@ function medallion(ctx, t) {
   ctx.strokeStyle = INK.brass; ctx.lineWidth = 2; ctx.stroke();
   ctx.beginPath(); ctx.arc(0, 0, R - 5, 0, Math.PI * 2); ctx.strokeStyle = hexA(INK.brass, 0.5); ctx.lineWidth = 0.6; ctx.stroke();
   // trump suit, large, reads from every side
-  suit(ctx, TRUMP, 0, 0, 54, '#c9372e');
+  suit(ctx, TRUMP, 0, 0, 66, '#c9372e');
+  // the bid, in the bidder's colour ring; 8 reads the same from every side
+  ctx.beginPath(); ctx.arc(0, 0, R + 2.5, 0, Math.PI * 2); ctx.strokeStyle = PLAYERS[BID.seat].colour; ctx.lineWidth = 3; ctx.stroke();
+  text(ctx, String(BID.amount), 0, 1.5, { size: 32, family: SANS, weight: 700, align: 'center', baseline: 'middle', color: '#f6ead2' });
   ctx.restore();
   // ring text: the contract, repeated so it reads from either long side
   ringText(ctx, '· TRUMP HEARTS · BID 8 · EVE ', R + 10, 9.5);
@@ -279,8 +282,8 @@ export function drawCenter(ctx, w, h, t = 0) {
     }
     teamDisc(ctx, 0, 62, 10, k);
     const won = st.points.filter((p) => p.won === k).reduce((a, p) => a + p.pts, 0);
-    text(ctx, `+${won}`, 0, -66, { size: 22, family: SANS, weight: 600, align: 'center', color: INK.parchment });
-    label(ctx, 'this hand', 0, -92, { size: 8.5, align: 'center', color: INK.muted });
+    text(ctx, `+${won}`, 0, -64, { size: 32, family: SANS, weight: 600, align: 'center', color: INK.parchment });
+    label(ctx, 'this hand', 0, -100, { size: 9, align: 'center', color: INK.muted });
     ctx.restore();
   });
   // the thirteen points, in a ring around the trump medallion; each faces outward
@@ -303,8 +306,8 @@ export function drawCenter(ctx, w, h, t = 0) {
     ctx.setLineDash([5, 4]);
     ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.stroke();
     ctx.setLineDash([]);
-    text(ctx, PLAYERS[st.turn].name, 0, 6, { size: 18, align: 'center', color: mix(col, '#ffffff', 0.3), weight: 600 });
-    label(ctx, 'to play', 0, 22, { size: 8.5, align: 'center', color: col });
+    text(ctx, PLAYERS[st.turn].name, 0, 8, { size: 28, align: 'center', color: mix(col, '#ffffff', 0.3), weight: 600 });
+    label(ctx, 'to play', 0, 30, { size: 11, align: 'center', color: col });
     ctx.restore();
   }
   // the trick: each card in front of the player who played it, facing them; a card in flight
@@ -321,8 +324,8 @@ export function drawCenter(ctx, w, h, t = 0) {
     ctx.scale(sc, sc);
     const win = play.card === st.winning && play.k >= 1;
     card(ctx, play.card, -CW / 2, -CW * 0.7, CW, { glow: win ? hexA(INK.brassHi, 0.9) : null });
-    if (n === 0 && play.k >= 1) label(ctx, 'led', 0, CW * 0.7 + 14, { size: 9, align: 'center', color: INK.brassHi });
-    if (win) label(ctx, st.done ? 'takes it' : 'winning', 0, -CW * 0.7 - 7, { size: 9, align: 'center', color: INK.brassHi });
+    if (n === 0 && play.k >= 1) label(ctx, 'led', 0, CW * 0.7 + 17, { size: 12, align: 'center', color: INK.brassHi });
+    if (win) label(ctx, st.done ? 'takes it' : 'winning', 0, -CW * 0.7 - 8, { size: 12, align: 'center', color: INK.brassHi });
     ctx.restore();
   });
 
@@ -336,8 +339,7 @@ export function drawCenter(ctx, w, h, t = 0) {
       tag: took ? 'takes the trick' : s === st.turn ? 'to play' : s === BID.seat ? `bid ${BID.amount} ♥` : s === DEALER ? 'dealt' : null,
       right: (c, pw, ph) => {
         teamDisc(c, pw - 70, ph / 2, 7, tm);
-        label(c, 'score', pw - 14, 17, { size: 8.5, align: 'right', color: INK.muted });
-        text(c, String(TEAMS[tm].score), pw - 14, ph - 12, { size: 26, weight: 600, align: 'right', family: SANS });
+        plateStat(c, pw, ph, String(TEAMS[tm].score), 'score');
       },
     });
   }

@@ -32,7 +32,8 @@ class Dims:
         self.wood_hx = self.open_hx + self.trim          # the wood's own opening, outside the bronze trim
         self.wood_hy = self.open_hy + self.trim
         self.stile_board = top["stile_width"] / top["stile_boards"]
-        self.rail_board = (self.hx - self.wood_hx) / top["end_rail_boards"]
+        self.rail_setback = top.get("end_rail_setback", 0)
+        self.rail_board = (self.hx - self.rail_setback - self.wood_hx) / top["end_rail_boards"]
         legs = t["legs"]
         self.leg_top = legs["section_top"]
         self.leg_floor = legs["section_floor"]
@@ -41,8 +42,6 @@ class Dims:
         self.taper_drop = 110
         self.sabot_h = legs["sabot_height"]
         self.floor_gap = legs["floor_gap"]
-        self.tenon = legs["through_tenon"]["size"]
-        self.wedge_w = legs["through_tenon"]["wedge_width"]
         ap = t["apron"]
         self.apron_h, self.apron_t, self.apron_back = ap["height"], ap["thickness"], ap["setback_from_leg_face"]
         self.apron_out = self.leg_inset + self.apron_back           # apron's outer face, in from the edge
@@ -88,7 +87,7 @@ def boards(d: Dims) -> dict[str, Board]:
             out[f"stile_{side}_{suffix}"] = Board(f"stile_{side}_{suffix}", (-big, big, y0, y1),
                                                   frame_matrix((0, yc, zc)), k == 0, side)
     for side, s in (("east", 1), ("west", -1)):
-        edges = [d.hx, d.hx - d.rail_board, d.wood_hx]
+        edges = [d.hx - d.rail_setback, d.hx - d.rail_setback - d.rail_board, d.wood_hx]
         for k, suffix in enumerate("ab"):
             x0, x1 = sorted((s * edges[k], s * edges[k + 1]))
             if k == 0:

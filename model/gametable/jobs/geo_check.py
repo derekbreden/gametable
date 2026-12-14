@@ -99,7 +99,7 @@ VIEWS = {
     "seat": ((460, -900, 1190), (460, -560, 770), 35),
     "end": ((2600, -900, 1500), (900, 0, 600), 38),
     "leg": ((1600, -1350, 480), (900, -620, 420), 45),
-    "tenon": ((1060, 430, 920), (886, 607, 762), 70),
+    "tenon": ((1300, 950, 720), (951, 640, 665), 50),
     "under": ((1300, -1500, 200), (300, -250, 640), 30),
 }
 
@@ -107,8 +107,8 @@ VIEWS = {
 def _view(cam, name, center, seat):
     if name == "top":
         cam.data.type = "ORTHO"
-        cam.data.ortho_scale = 4.4 if center == "leaf" else 2.3
-        cam.location = (0.52 if center == "leaf" else 0.0, 0.15 if center == "leaf" else 0.0, 4.0)
+        cam.data.ortho_scale = 4.6 if center == "leaf" else 2.3
+        cam.location = (0.5 if center == "leaf" else 0.0, 0.35 if center == "leaf" else 0.0, 4.0)
         cam.rotation_euler = (0, 0, 0)
         return
     cam.data.type = "PERSP"
@@ -216,5 +216,7 @@ def collide(center="leaf", seat="fold", steps=20):
                 if n:
                     key = f"{a.name} x {b.name}"
                     hits.setdefault(key, []).append(round(t, 2))
+    # the test must see a known contact: the leg runs down inside its bronze sabot
+    probe = len(trees["leg_ne"][0].overlap(trees["sabot_ne"][0]))
     print("collisions:", hits)
-    return {"moving": len(moving), "static": len(static), "hits": hits}
+    return {"moving": len(moving), "static": len(static), "hits": hits, "probe_leg_in_sabot": probe}

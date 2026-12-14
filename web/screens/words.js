@@ -6,7 +6,7 @@ import {
   INK, SANS, SERIF, PLAYERS, rr, text, label, hexA, mix, pulse, ground, centerSpace,
   seatSpace, seatGround, button,
 } from './style.js';
-import { plate } from './plate.js';
+import { plate, plateStat } from './plate.js';
 import { idleSeat } from './idle.js';
 
 export const SEATS = [0, 1, 3, 4];
@@ -50,6 +50,20 @@ export const PLAYED = [
 ];
 const LAST = PLAYED[PLAYED.length - 1];
 const TURN = 0;
+// Over time the turn passes round the table (Ada, Eve, Dot, Ben, every four seconds) and the
+// tiles on the board turn, one after another, to face whoever's turn it is.
+const ORDER = [0, 4, 3, 1];
+const FACING = [0, Math.PI, Math.PI, 2 * Math.PI];
+const STEP = 4;
+function phase(t) { const L = STEP * ORDER.length; return ((t % L) + L) % L; }
+export function turnAt(t) { return ORDER[Math.floor(phase(t) / STEP)]; }
+function tileRot(t, c, r) {
+  const p = phase(t);
+  const k = Math.floor(p / STEP);
+  const prev = k === 0 ? FACING[ORDER.length - 1] - 2 * Math.PI : FACING[k - 1];
+  const u = Math.max(0, Math.min(1, (p - k * STEP - (c + r) * 0.03) / 0.9));
+  return prev + (FACING[k] - prev) * u * u * (3 - 2 * u);
+}
 const SCORES = { 0: 142, 1: 158, 3: 131, 4: 167 };
 const BAG = 38;
 const RACKS = {
@@ -89,7 +103,7 @@ const DRAFT_SCORE = scoreWord([DRAFT.word, DRAFT.col, DRAFT.row, DRAFT.dir], (c,
 const LAST_SCORE = scoreWord(LAST, () => true);
 
 // Board geometry in center mm.
-const CELL = 35;
+const CELL = 37;
 const GX = (-COLS * CELL) / 2, GY = (-ROWS * CELL) / 2;
 
 function bonusMark(ctx, kind, x, y, s) {
@@ -139,12 +153,13 @@ export function tile(ctx, ch, x, y, s, { ghost = false, edge = null, rot = 0, li
   }
   ctx.setLineDash([]);
   const ink = '#1c1712';
-  text(ctx, ch, -s * 0.04, s * 0.2, { size: s * 0.56, family: SERIF, weight: 700, align: 'center', color: ink });
+  text(ctx, ch, -s * 0.04, s * 0.22, { size: s * 0.62, family: SERIF, weight: 700, align: 'center', color: ink });
   text(ctx, String(VALUES[ch]), w / 2 - s * 0.1, w / 2 - s * 0.1, { size: s * 0.22, family: SANS, weight: 700, align: 'right', color: ink, alpha: 0.8 });
   ctx.restore();
 }
 
-function drawBoard(ctx, t, { rot = 0, draft = false } = {}) {
+function drawBoard(ctx, t, { rot = null, draft = false } = {}) {
+  const rotOf = (c, r) => (rot === null ? tileRot(t, c, r) : rot);
   // grid cells
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
@@ -191,12 +206,12 @@ function drawBoard(ctx, t, { rot = 0, draft = false } = {}) {
   const lastCells = new Set(cellsOf(LAST).map(([c, r]) => `${c},${r}`));
   for (const [key, { ch }] of Object.entries(GRID)) {
     const [c, r] = key.split(',').map(Number);
-    tile(ctx, ch, GX + c * CELL, GY + r * CELL, CELL, { rot, edge: lastCells.has(key) ? lastCol : null });
+    tile(ctx, ch, GX + c * CELL, GY + r * CELL, CELL, { rot: rotOf(c, r), edge: lastCells.has(key) ? lastCol : null });
   }
   if (draft) {
     cellsOf([DRAFT.word, DRAFT.col, DRAFT.row, DRAFT.dir]).forEach(([c, r, ch]) => {
       if (GRID[`${c},${r}`]) return;
-      tile(ctx, ch, GX + c * CELL, GY + r * CELL, CELL, { rot, ghost: true, edge: PLAYERS[TURN].colour });
+      tile(ctx, ch, GX + c * CELL, GY + r * CELL, CELL, { rot: rotOf(c, r), ghost: true, edge: PLAYERS[TURN].colour });
     });
   }
   // board frame
@@ -220,7 +235,7 @@ function endPiece(ctx, x) {
   ctx.fillStyle = g; ctx.fill();
   ctx.strokeStyle = hexA(INK.brass, 0.7); ctx.lineWidth = 1; ctx.stroke();
   ctx.beginPath(); ctx.ellipse(0, -14, 22, 6, 0, 0, Math.PI * 2); ctx.strokeStyle = INK.brass; ctx.lineWidth = 1.6; ctx.stroke();
-  text(ctx, String(BAG), 0, 24, { size: 24, family: SANS, weight: 600, align: 'center', color: INK.parchment });
+  text(ctx, String(BAG), 0, 26, { size: 30, family: SANS, weight: 600, align: 'center', color: INK.parchment });
   ctx.restore();
   // key: one bonus square of each kind with its meaning, facing south and north
   for (const [ky, rot] of [[158, 0], [-158, Math.PI]]) {
@@ -256,12 +271,11 @@ export function drawCenter(ctx, w, h, t = 0) {
   endPiece(ctx, 460);
   for (const s of SEATS) {
     plate(ctx, s, {
-      active: s === TURN, t,
-      sub: s === LAST[4] ? `played ${LAST[0]} · +${LAST_SCORE}` : s === TURN ? 'placing a word' : `${RACKS[s].length} tiles`,
-      tag: s === TURN ? 'your turn' : null,
+      active: s === turnAt(t), t,
+      sub: s === turnAt(t) ? 'placing a word' : s === LAST[4] ? `played ${LAST[0]} · +${LAST_SCORE}` : `${RACKS[s].length} tiles`,
+      tag: s === turnAt(t) ? 'your turn' : null,
       right: (c, pw, ph) => {
-        label(c, 'score', pw - 14, 17, { size: 8.5, align: 'right', color: INK.muted });
-        text(c, String(SCORES[s]), pw - 14, ph - 12, { size: 26, weight: 600, align: 'right', family: SANS });
+        plateStat(c, pw, ph, String(SCORES[s]), 'score');
       },
     });
   }
@@ -270,9 +284,9 @@ export function drawCenter(ctx, w, h, t = 0) {
 
 // ---- seat screens ----
 
-function rack(ctx, seat, x, y, s, gap) {
+function rack(ctx, seat, x, y, s, gap, drafting) {
   const tiles = RACKS[seat];
-  const placed = seat === TURN ? DRAFT.from : [];
+  const placed = drafting ? DRAFT.from : [];
   // the wooden rack
   ctx.save();
   const w = tiles.length * (s + gap) + gap;
@@ -295,16 +309,18 @@ export function drawSeat(ctx, w, h, seat, kind, t = 0) {
   const [W, H] = seatSpace(ctx, w, h, kind);
   seatGround(ctx, W, H, '#101211');
   const me = PLAYERS[seat];
-  const mine = seat === TURN;
+  const turn = turnAt(t);
+  const mine = seat === turn;
+  const drafting = mine && seat === TURN;
   const draftTiles = DRAFT.word.split('');
   if (kind === 'bar') {
     ctx.fillStyle = me.colour; ctx.fillRect(0, 0, 1.6, H);
-    label(ctx, mine ? 'your turn' : `${PLAYERS[TURN].name}'s turn`, 8, 11, { size: 4.4, color: mine ? me.colour : PLAYERS[TURN].colour });
+    label(ctx, mine ? 'your turn' : `${PLAYERS[turn].name}'s turn`, 8, 11, { size: 4.4, color: mine ? me.colour : PLAYERS[turn].colour });
     label(ctx, `score ${SCORES[seat]}`, 8, 19, { size: 4.4, color: INK.parchmentDim });
-    rack(ctx, seat, 10, 42, 25, 2.4);
+    rack(ctx, seat, 10, 42, 25, 2.4, drafting);
     const rx = 214;
     ctx.fillStyle = hexA(INK.brass, 0.3); ctx.fillRect(rx - 6, 10, 0.3, H - 20);
-    if (mine) {
+    if (drafting) {
       label(ctx, 'your word', rx, 11, { size: 4.4, color: INK.muted });
       draftTiles.forEach((ch, i) => tile(ctx, ch, rx + i * 17, 16, 16, { ghost: i === 1, edge: i === 1 ? null : me.colour }));
       label(ctx, 'score', rx + 74, 11, { size: 4.4, color: INK.muted });
@@ -318,14 +334,14 @@ export function drawSeat(ctx, w, h, seat, kind, t = 0) {
       [...LAST[0]].forEach((ch, i) => tile(ctx, ch, rx + i * 17, 16, 16, { edge: PLAYERS[LAST[4]].colour }));
       text(ctx, `${PLAYERS[LAST[4]].name} · +${LAST_SCORE}`, rx, 44, { size: 6, color: INK.parchment });
       button(ctx, rx, 52, 52, 16, 'Shuffle');
-      button(ctx, rx + 56, 52, W - rx - 62, 16, 'Plan a word');
+      button(ctx, rx + 56, 52, W - rx - 62, 16, mine ? 'Build a word' : 'Plan a word', { primary: mine, colour: me.colour });
       label(ctx, `${BAG} tiles in the bag`, rx, 84, { size: 4.4, color: INK.muted });
     }
     return;
   }
   // slate: a close-up of the board where the word goes, with the score, then the rack
   ctx.fillStyle = me.colour; ctx.fillRect(0, 0, W, 1.4);
-  label(ctx, mine ? 'your turn · placing' : `${PLAYERS[TURN].name}'s turn`, 10, 12, { size: 4.6, color: mine ? me.colour : PLAYERS[TURN].colour });
+  label(ctx, drafting ? 'your turn · placing' : mine ? 'your turn' : `${PLAYERS[turn].name}'s turn`, 10, 12, { size: 4.6, color: mine ? me.colour : PLAYERS[turn].colour });
   label(ctx, `score ${SCORES[seat]}`, W - 10, 12, { size: 4.6, align: 'right', color: INK.parchmentDim });
   // board close-up, turned so this seat reads it upright
   const bx = 10, by = 17, bw = 180, bh = 96;
@@ -334,16 +350,16 @@ export function drawSeat(ctx, w, h, seat, kind, t = 0) {
   ctx.fillStyle = '#050606'; ctx.fillRect(bx, by, bw, bh);
   ctx.translate(bx + bw / 2, by + bh / 2);
   const flip = seat === 3 || seat === 4;
-  const focusC = mine ? 14.5 : 16, focusR = mine ? 11.15 : 8.5;
+  const focusC = drafting ? 14.5 : 16, focusR = drafting ? 11.15 : 8.5;
   const k = 0.74;
   ctx.scale(k, k);
   if (flip) ctx.rotate(Math.PI);
   ctx.translate(-(GX + focusC * CELL), -(GY + focusR * CELL));
-  drawBoard(ctx, t, { rot: flip ? Math.PI : 0, draft: mine });
+  drawBoard(ctx, t, { rot: flip ? Math.PI : 0, draft: drafting });
   ctx.restore();
   rr(ctx, bx, by, bw, bh, 4); ctx.strokeStyle = hexA(INK.brass, 0.8); ctx.lineWidth = 0.5; ctx.stroke();
   const rx = bx + bw + 8, rw = W - rx - 10;
-  if (mine) {
+  if (drafting) {
     label(ctx, 'ZERO scores', rx, 24, { size: 4.6, color: INK.muted });
     text(ctx, String(DRAFT_SCORE), rx, 46, { size: 22, family: SANS, weight: 600 });
     text(ctx, 'Z on a 3× letter', rx, 56, { size: 4.8, italic: true, color: INK.parchmentDim });
@@ -353,9 +369,9 @@ export function drawSeat(ctx, w, h, seat, kind, t = 0) {
     label(ctx, 'last word', rx, 24, { size: 4.6, color: INK.muted });
     text(ctx, LAST[0], rx, 38, { size: 10, weight: 700 });
     text(ctx, `${PLAYERS[LAST[4]].name} · +${LAST_SCORE}`, rx, 48, { size: 5.4, color: PLAYERS[LAST[4]].colour });
-    button(ctx, rx, 64, rw, 16, 'Plan a word');
+    button(ctx, rx, 64, rw, 16, mine ? 'Build a word' : 'Plan a word', { primary: mine, colour: me.colour });
     button(ctx, rx, 84, rw, 16, 'Shuffle');
   }
-  rack(ctx, seat, 22, H - 44, 31, 3.4);
+  rack(ctx, seat, 22, H - 44, 31, 3.4, drafting);
   label(ctx, `${BAG} in the bag`, W - 10, H - 50, { size: 4.4, align: 'right', color: INK.muted });
 }
