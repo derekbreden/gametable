@@ -134,7 +134,10 @@ def walnut_tree(t: Tree, figured: bool = False, palette=None, stain: float = 1.0
         k = t.mul(k, stain)
     base = t.mix_rgb(1.0, base, t.vec(k, k, k), blend="MULTIPLY")
 
-    rough = t.mad(t.sub(streak2, 0.5), 0.12, 0.38)
+    # The sheen carries the figure: dense latewood burnishes, porous earlywood stays duller.
+    rough = t.mad(t.sub(streak2, 0.5), 0.12, 0.30)
+    rough = t.mad(early, 0.16, rough)
+    rough = t.mad(ringline, -0.08, rough)
     rough = t.mad(pores, 0.3, rough)
     rough = t.mad(endgrain, 0.2, rough)
 
@@ -153,7 +156,7 @@ def walnut_tree(t: Tree, figured: bool = False, palette=None, stain: float = 1.0
 def build_walnut(m: bpy.types.Material, figured: bool = False) -> None:
     t = fresh(m)
     base, rough, normal, coat_normal, endgrain, tangent = walnut_tree(t, figured=figured)
-    bsdf = t.principled(Base_Color=base, Roughness=rough, Normal=normal, Specular_IOR_Level=0.35,
+    bsdf = t.principled(Base_Color=base, Roughness=rough, Normal=normal, Specular_IOR_Level=0.3,
                         Anisotropic=0.25, Tangent=tangent,
                         Coat_Weight=t.mad(endgrain, -0.15, 0.18), Coat_Roughness=0.25,
                         Coat_IOR=1.48, Coat_Normal=coat_normal, Coat_Tint=(0.97, 0.94, 0.88))

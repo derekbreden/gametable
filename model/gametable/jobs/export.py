@@ -82,7 +82,7 @@ def main(combos: str = "all"):
                            "animations": anims, "missing": missing, "materials": source}
             assert sorted(anims) == ["center", "seat"], f"{key}: animations {anims}"
             assert not missing, f"{key}: missing nodes {missing}"
-            odd = sorted(n for n in names if n and ("<" in n or re.search(r"\.\d{3}$", n)))
+            odd = sorted(n for n in names if not n or not re.fullmatch(r"[a-z0-9_]+", n))
             assert not odd, f"{key}: badly named nodes {odd[:5]}"
     shutil.copy(runtime.ROOT / "spec" / "table.json", out / "table.json")
     return report

@@ -136,3 +136,10 @@ SHOTS["study-top"] = Shot("study-top", [Frame(_STUDY, location=(1.25, -1.30, 1.2
                                               lens=85.0, fstop=8.0)], samples=256)
 SHOTS["study-macro"] = Shot("study-macro", [Frame(_STUDY, location=(1.22, -0.98, 0.93), target=(0.93, -0.66, TOP),
                                                   lens=85.0, fstop=8.0)], samples=256)
+SHOTS["study-sheen"] = Shot("study-sheen", [Frame(
+    dict(center="turn", seat="fold", center_t=0.0, seat_t=0.0, game=None, stage="room", light="day", chairs=True),
+    location=HERO["location"], target=(0.55, -0.45, TOP), lens=85.0, fstop=5.6)], samples=256)
+SHOTS["study-sheen-night"] = Shot("study-sheen-night", [Frame(
+    dict(center="leaf", seat="fold", center_t=1.0, seat_t=1.0, game="pitch", stage="room", light="evening",
+         chairs=True),
+    location=HERO["location"], target=(0.55, -0.45, TOP), lens=85.0, fstop=5.6)], samples=256)

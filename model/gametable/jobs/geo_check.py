@@ -153,11 +153,48 @@ def check_bbox(spec):
     return {"lo": lo, "hi": hi}
 
 
+def screen_rays():
+    """From in front of the middle of every screen, a ray back toward it must meet the cover glass first
+    and the lit area next, with nothing else in the way."""
+    scene = bpy.context.scene
+    dg = bpy.context.evaluated_depsgraph_get()
+    bad = {}
+    names = ["screen_center"] + [f"screen_seat_{i}" for i in range(6)]
+    for name in names:
+        ob = bpy.data.objects.get(name)
+        if ob is None:
+            bad[name] = "missing"
+            continue
+        me = ob.data
+        centre = ob.matrix_world @ (sum((v.co for v in me.vertices), Vector()) / len(me.vertices))
+        normal = (ob.matrix_world.to_3x3() @ me.polygons[0].normal).normalized()
+        origin = centre + normal * 0.3
+        hits = []
+        for _ in range(5):
+            ok, loc, _, _, hit, _ = scene.ray_cast(dg, origin, -normal)
+            if not ok:
+                break
+            hits.append(hit.name)
+            if hit.name == name:
+                break
+            origin = loc - normal * 1e-5
+        want = ("glass_center", "turn_glass") if name == "screen_center" else \
+            tuple(f"{kind}_glass_{name[-1]}" for kind in ("fold", "rise", "slide"))
+        seen = [h for i, h in enumerate(hits) if i == 0 or h != hits[i - 1]]   # the glass's two faces count once
+        if not (len(seen) >= 2 and seen[0] in want and seen[1] == name):
+            bad[name] = hits
+    return bad
+
+
 def main(center="leaf", seat="fold", views="hero,top,seat,end,leg,tenon,under", poses="0,0.5,1",
          samples=48, width=1280, height=720):
     spec = runtime.spec()
     geometry.build(spec, center, seat)
     box = check_bbox(spec)
+    geometry.pose(1.0, 1.0)
+    rays = screen_rays()
+    assert not rays, f"screens hidden at pose 1: {rays}"
+    geometry.pose(0.0, 0.0)
     cam = _stage(samples, (width, height))
     _materials()
     out = runtime.OUT / "geo" / f"{center}-{seat}"
@@ -170,7 +207,7 @@ def main(center="leaf", seat="fold", views="hero,top,seat,end,leg,tenon,under", 
             _view(cam, name, center, seat)
             bpy.context.scene.render.filepath = str(out / f"{name}_t{t:.2f}.png")
             bpy.ops.render.render(write_still=True)
-    return {"bbox": box, "triangles_table": tris}
+    return {"bbox": box, "triangles_table": tris, "screens_seen": "all seven"}
 
 
 # ---------------------------------------------------------------- collisions

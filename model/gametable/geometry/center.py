@@ -273,7 +273,9 @@ def build_turn(ctx: Ctx):
     finish(panel, "walnut_figured", frame=game_frame((0, 0, -ht + panel_t / 2)))
     inlay = make("turn_inlay", frame_prism(o_hx, o_hy, i_hx, i_hy, -ht, -ht + 3))
     finish(inlay, "bronze", uv=False)
-    core = make("turn_core", box(-ihx + 0.2, ihx - 0.2, -ihy + 0.2, ihy - 0.2, -ht + panel_t, ht - 6.6))
+    glass_t = ctx.spec["center"]["glass"]["thickness"]
+    # the housing stays wholly below the lit area, which sits 0.2 mm under the glass
+    core = make("turn_core", box(-ihx + 0.2, ihx - 0.2, -ihy + 0.2, ihy - 0.2, -ht + panel_t, ht - glass_t - 0.5))
     finish(core, "housing_black", uv=False)
 
     # the game face
