@@ -208,7 +208,12 @@
           "note": "The stiles' inner faces are cut to the same centre, so the gap stays 3 mm through the whole turn. At the top surface the opening is the spec's 712 wide."
         },
         "damper": "rotary, about 16 N m s/rad; latch pins 250 from the axle. The slab's centre of gravity is 11 mm off the axle on the glass side, so unlatched it comes to rest screen-down.",
-        "open": "A guard under the slab's swept volume is not drawn yet: the turning edge comes down to 367 mm above the floor."
+        "open": "A guard under the slab's swept volume is not drawn yet: the turning edge comes down to 367 mm above the floor.",
+        "axle": {
+          "stub_diameter": 30,
+          "bore": 22,
+          "note": "Hollow, so the display cable's plug passes through the west trunnion."
+        }
       }
     }
   },
@@ -476,5 +481,22 @@
       "center": "the letter grid",
       "seat": "your rack"
     }
-  ]
+  ],
+  "power": {
+    "load_w": 250,
+    "battery": {
+      "kind": "flat LiFePO4 pack",
+      "capacity_kwh": 1.15,
+      "box": [
+        350,
+        192,
+        120
+      ],
+      "mass_kg": 10,
+      "at": "the north long bay, between the two north seats, clear of every seat module and of the Turn slab's swing",
+      "play_hours": 4
+    },
+    "inverter": "300 W pure sine, in the south bay, for the center panel",
+    "cord": "Plugging in at the east wall's outlet during a break recharges it; no cord crosses the floor during play."
+  }
 }

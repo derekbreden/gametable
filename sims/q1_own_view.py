@@ -4,7 +4,10 @@ import gt
 import svg as S
 
 GRID = 8          # mm between sample points on the lit area
-STRIP_PASS, STRIP_MARGINAL = 10, 25   # mm of hidden strip at the seat's centreline
+# The nearest strip of the picture in front of each seat holds only that seat's own public plate
+# (spec center.display.reserved_strip), so a hidden strip inside it costs its player nothing.
+RESERVED = gt.SPEC["center"]["display"]["reserved_strip"]["depth"]
+STRIP_PASS, STRIP_MARGINAL = RESERVED - 20, RESERVED   # PASS up to 50, MARG to 70, FAIL beyond
 
 
 def hidden_cells(center, variant, person):
