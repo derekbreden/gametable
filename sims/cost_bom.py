@@ -42,7 +42,7 @@ def wood_lines(center, seat):
     if center == "leaf":
         lv = C["variants"]["leaf"]["leaves"]
         v5 += lv["count"] * lv["size"][0] * lv["size"][1] * 6        # 6 mm faces on a stable core, both sides
-        v5 += 210 * 760 * 20 * 2.5                                     # caddy, ASSUMED
+        v5 += 210 * 760 * 20 * 2.5                                     # leaf case, ASSUMED
     else:
         cx, cy, _ = C["variants"]["turn"]["cassette"]
         v8 += cx * cy * 8                                              # 3 mm sawn veneer + edges, resawn
@@ -62,7 +62,7 @@ def wood_lines(center, seat):
     if center == "leaf":
         out.append(("Wood", "Stable core for 3 leaves (cross-banded ply)", 80, 150))   # ASSUMED
     else:
-        out.append(("Wood", "Stable core for the Turn face (aluminium honeycomb panel)", 150, 350))  # ASSUMED
+        out.append(("Wood", "Stable core for the Turn face (aluminum honeycomb panel)", 150, 350))  # ASSUMED
     return out
 
 
@@ -99,7 +99,7 @@ def lines(center, seat):
             ("Mechanisms", "Turn: rotary damper(s)", 50, 180),                              # ACE FDT, ASSUMED USD
             ("Mechanisms", "Turn: 4 index plungers (GN 617 low, Kipp high)", 4 * 13.99, 4 * 137.0),
             ("Mechanisms", "Turn: trunnion shafts, machined", 100, 300),                    # ASSUMED
-            ("Steel", "Turn: aluminium cassette and guard trough", 250, 500),                # ASSUMED
+            ("Steel", "Turn: aluminum cassette and steel guard pan", 250, 500),                # ASSUMED
             ("Bronze", "Turn: two latch levers", 150, 300),                                 # ASSUMED
         ]
         hours = 55

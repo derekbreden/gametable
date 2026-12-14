@@ -93,9 +93,12 @@ def plate():
     return lathe(plate_profile(), segs=96)
 
 
-def napkin(rng):
-    """A folded linen napkin draped over the plate's well."""
+def napkin(rng, ox=0.0, oy=0.0):
+    """A folded linen napkin draped over the plate's well, its center (ox, oy) from the plate's;
+    the top fold lies a little skew, as a hand left it."""
     w, length, t = 118.0, 192.0, 4.0
+    skew = rng.uniform(-0.035, 0.035)
+    shift = (rng.uniform(-3, 3), rng.uniform(-4, 4))
     nx, ny = 10, 16
     rings = []
     for j in range(ny + 1):
@@ -103,9 +106,9 @@ def napkin(rng):
         bottom, top = [], []
         for i in range(nx + 1):
             x = -w / 2 + w * i / nx
-            zb = plate_top(math.hypot(x - 6, y)) + 0.25
-            bottom.append((x, y, zb))
-            top.append((x, y, zb + t + 0.6 * math.sin(math.pi * i / nx)))
+            zb = plate_top(math.hypot(x + ox, y + oy)) + 0.25
+            bottom.append((x + ox, y + oy, zb))
+            top.append((x + ox, y + oy, zb + t + 0.6 * math.sin(math.pi * i / nx)))
         rings.append(bottom + top[::-1])
     s = loft(rings)
     # a second fold lying on top, a little shorter
@@ -114,10 +117,11 @@ def napkin(rng):
         y = -length / 2 + 14 + (length - 28) * j / ny
         bottom, top = [], []
         for i in range(nx + 1):
-            x = -w / 2 + 6 + (w - 12) * i / nx
-            zb = plate_top(math.hypot(x - 6, y)) + 0.25 + t + 0.1
-            bottom.append((x, y, zb))
-            top.append((x, y, zb + 2.6 + rng.uniform(0, 0.3)))
+            x = -w / 2 + 6 + (w - 12) * i / nx + y * skew + shift[0]
+            yy = y + shift[1]
+            zb = max(plate_top(math.hypot(x + ox, yy + oy)), plate_top(math.hypot(x + ox, y + oy))) + 0.25 + t + 0.1
+            bottom.append((x + ox, yy + oy, zb))
+            top.append((x + ox, yy + oy, zb + 2.6 + rng.uniform(0, 0.3)))
         rings.append(bottom + top[::-1])
     return s.add(loft(rings))
 
@@ -247,34 +251,127 @@ def inner_z(profile_inner_pts, r):
     return pts[-1][1]
 
 
-def snack_bowl(rng):
+SNACK_MATS = ["snack_cashew", "snack_almond", "snack_pretzel"]
+# per bowl: weights of cashew, almond, pretzel twist, pretzel stick
+SNACK_MIXES = [(0.55, 0.45, 0.0, 0.0), (0.0, 0.0, 0.55, 0.45), (0.3, 0.25, 0.25, 0.2)]
+
+
+def _cashew(rng):
+    R = rng.uniform(8.5, 11.0)
+    span = math.radians(rng.uniform(150, 195))
+    fat = rng.uniform(4.6, 5.8)
+    pts, n = [], 11
+    for k in range(n):
+        a = -span / 2 + span * k / (n - 1)
+        pts.append((R * math.sin(a), R * math.cos(a) - R * 0.6, 0.0))
+    radii = [max(1.0, fat * math.sin(math.pi * (0.08 + 0.84 * k / (n - 1))) ** 0.6 * rng.uniform(0.93, 1.05))
+             for k in range(n)]
+    radii[0] = radii[-1] = 1.2
+    return mesh.tube(pts, lambda i: radii[i], sides=9, closed=False), 0
+
+
+def _almond(rng):
+    rx, ry, rz = rng.uniform(10.5, 12.5), rng.uniform(6.8, 8.0), rng.uniform(4.3, 5.2)
+    sh = mesh.sphere(0, 0, 0, rx, ry, rz, subdiv=2, jitter=0.035, rng=rng)
+    out = []
+    for x, y, z in sh.verts:
+        f = 1.0 - 0.45 * max(0.0, x / rx) ** 2
+        out.append((x, y * f, z * (0.85 + 0.15 * f)))
+    sh.verts = out
+    return sh, 1
+
+
+def _pretzel_twist(rng):
+    """A mini pretzel: the belly loop, and the two arms crossing over it to the top."""
+    k = rng.uniform(0.85, 1.08)
+    r = rng.uniform(2.2, 2.6)
+    loop = []
+    for i in range(28):
+        t = 2 * math.pi * i / 28
+        loop.append((13.0 * k * math.sin(t), k * (10.0 * math.cos(t) - 1.5), 0.6 * math.sin(2 * t)))
+    shape = mesh.tube(loop, r, sides=8, closed=True)
+    for sx in (-1, 1):
+        arm = []
+        for i in range(9):
+            t = i / 8
+            x = k * (sx * 7.0 * (1 - 2 * t) + sx * 3.0 * math.sin(math.pi * t))
+            y = k * (-10.5 + 19.0 * t)
+            z = 1.8 * math.sin(math.pi * t) * (1 if sx > 0 else 0.6)
+            arm.append((x, y, z))
+        shape.add(mesh.tube(arm, r * 0.95, sides=8, closed=False))
+    return shape, 2
+
+
+def _pretzel_stick(rng):
+    length = rng.uniform(16, 34)
+    r = rng.uniform(2.3, 2.8)
+    bend = rng.uniform(-1.0, 1.0)
+    pts = [(-length / 2 + length * k / 6, bend * math.sin(math.pi * k / 6), 0.0) for k in range(7)]
+    radii = [r * 0.82] + [r] * 5 + [r * 0.78]
+    return mesh.tube(pts, lambda i: radii[i], sides=8, closed=False), 2
+
+
+SNACK_MAKERS = [_cashew, _almond, _pretzel_twist, _pretzel_stick]
+
+
+def snack_bowl(rng, mix=0):
+    """A stoneware bowl heaped with a snack mix: each piece its own shape, size, turn and tone,
+    settled onto the bowl and onto the pieces below it."""
+    import numpy as np
+
     r, h, wall, foot = 104.0, 64.0, 5.0, 46.0
     prof = bowl_profile(r, h, wall, foot)
     bowl = lathe(prof, segs=80)
-    inner = prof[len(prof) - 11:]
+    inner = sorted(prof[len(prof) - 11:])
+    ri = r - wall
+
+    def wall_r(z):
+        for (r0, z0), (r1, z1) in zip(inner, inner[1:]):
+            if z0 <= z <= z1:
+                return r0 + (r1 - r0) * (z - z0) / max(z1 - z0, 1e-6)
+        return inner[-1][0] if z > inner[-1][1] else inner[0][0]
+
+    cell = 2.0
+    n = int(2 * ri / cell) + 1
+    gx = np.linspace(-ri, ri, n)
+    X, Y = np.meshgrid(gx, gx, indexing="ij")
+    rr = np.hypot(X, Y)
+    height = np.array([[inner_z(inner, min(v, ri - 0.1)) for v in row] for row in rr])
+
+    weights = np.array(SNACK_MIXES[mix % len(SNACK_MIXES)])
+    weights = weights / weights.sum()
     snacks = Shape()
-    count = 0
-    tries = 0
-    while count < 140 and tries < 2000:
+    tones = []
+    placed, tries = 0, 0
+    while placed < 380 and tries < 3200:
         tries += 1
-        rp = (r - wall - 9) * math.sqrt(rng.random())
+        kind = int(rng.choices(range(4), weights=list(weights))[0])
+        piece, slot = SNACK_MAKERS[kind](rng)
+        rot = (Matrix.Rotation(rng.uniform(0, 2 * math.pi), 4, "Z") @
+               Matrix.Rotation(rng.uniform(-0.45, 0.45), 4, "X") @ Matrix.Rotation(rng.uniform(-0.45, 0.45), 4, "Y"))
+        pv = np.array([tuple(rot @ Vector(v)) for v in piece.verts])
+        rp = ri * 0.92 * math.sqrt(rng.random())
         a = rng.uniform(0, 2 * math.pi)
-        base = inner_z(inner, rp)
-        mound = 30.0 * (1 - (rp / (r - wall)) ** 2) + rng.uniform(0, 10)
-        z = base + 5 + rng.uniform(0, max(mound, 1))
-        if z > h + 12:
+        cx, cy = rp * math.cos(a), rp * math.sin(a)
+        vx, vy = pv[:, 0] + cx, pv[:, 1] + cy
+        ix = np.clip(((vx + ri) / cell).round().astype(int), 0, n - 1)
+        iy = np.clip(((vy + ri) / cell).round().astype(int), 0, n - 1)
+        rest = float(np.max(height[ix, iy] - pv[:, 2])) + 0.15
+        vz = pv[:, 2] + rest
+        top = float(vz.max())
+        mound = h + 22.0 - 30.0 * (rp / ri) ** 2
+        if top > mound:
             continue
-        # keep each piece inside the wall at its height
-        wall_r = r - wall
-        if rp + 9 > wall_r:
+        if np.any(np.hypot(vx, vy) > np.array([wall_r(z) for z in vz]) - 0.6):
             continue
-        sx, sy, sz = rng.uniform(7, 10), rng.uniform(5, 7), rng.uniform(4, 6)
-        piece = mesh.sphere(0, 0, 0, sx, sy, sz, subdiv=1, jitter=0.12, rng=rng)
-        m = (Matrix.Translation((rp * math.cos(a), rp * math.sin(a), z)) @
-             Matrix.Rotation(rng.uniform(0, 6.3), 4, "Z") @ Matrix.Rotation(rng.uniform(-0.6, 0.6), 4, "X"))
-        snacks.add(piece, matrix=m)
-        count += 1
-    return bowl, snacks
+        snacks.add([(x, y, z) for x, y, z in zip(vx, vy, vz)], piece.faces, slot=slot)
+        tones.extend([rng.random()] * len(piece.faces))
+        for x, y, z in zip(vx, vy, vz):
+            i0, j0 = int(round((x + ri) / cell)), int(round((y + ri) / cell))
+            sl = (slice(max(i0 - 1, 0), min(i0 + 2, n)), slice(max(j0 - 1, 0), min(j0 + 2, n)))
+            height[sl] = np.maximum(height[sl], z)
+        placed += 1
+    return bowl, snacks, tones
 
 
 def pear(rng, scale=1.0):
@@ -345,7 +442,7 @@ def _m(item, z_mm):
 
 
 def build(spec: dict, kind: str, seat_variant: str | None, center_covered: bool, surface_z: float,
-          center: str | None = None) -> dict:
+          center: str | None = None, life: float = 1.0) -> dict:
     """Make the props and return what was placed. kind is "dinner" or "game"."""
     if kind == "dinner":
         items = places.dinner(spec, seat_variant, center_covered=center_covered, center=center)
@@ -353,6 +450,7 @@ def build(spec: dict, kind: str, seat_variant: str | None, center_covered: bool,
     else:
         items = places.game(spec, seat_variant)
         state = "open"
+    places.liven(spec, items, seat_variant, state, not center_covered, center, amount=life)
     problems = places.check(spec, items, seat_variant, state, center_uncovered=not center_covered,
                             center=center)
     surface = Surface(surface_z)
@@ -374,7 +472,7 @@ def build(spec: dict, kind: str, seat_variant: str | None, center_covered: bool,
             top = max(h for h in hs if h is not None) if any(h is not None for h in hs) else None
             low = [h for h in hs if h is None or top - h > 1.0]
             # one or two samples down a seam is a narrow joint the foot bridges; more is a step or slope
-            if len(low) > 2:
+            if len(low) > (6 if k in ("plate", "centerpiece", "snack_bowl", "score_pad", "phone") else 2):
                 problems.append(f"{k}@{seat} rests on uneven support ({len(low)} of {len(hs)} samples low)")
             elif low and k in ("wine_glass", "water_glass", "coaster"):
                 problems.append(f"{k}@{seat} stands across a seam")
@@ -387,7 +485,10 @@ def build(spec: dict, kind: str, seat_variant: str | None, center_covered: bool,
             plate_item = next(p for p in items if p["kind"] == "plate" and p["seat"] == seat)
             # the napkin's drape is built around the plate's center
             m = mesh.place(plate_item["x"], plate_item["y"], pz, it["turn"])
-            make(f"napkin_{seat}", Shape().add(napkin(rng), matrix=m), "napkin_linen", parent=root,
+            a = math.radians(it["turn"])
+            dx, dy = it["x"] - plate_item["x"], it["y"] - plate_item["y"]
+            ox, oy = dx * math.cos(a) + dy * math.sin(a), -dx * math.sin(a) + dy * math.cos(a)
+            make(f"napkin_{seat}", Shape().add(napkin(rng, ox, oy), matrix=m), "napkin_linen", parent=root,
                  bevel=1.2, harden=False, seat=seat)
         elif k in ("fork", "knife", "spoon"):
             shape = {"fork": fork, "knife": knife, "spoon": spoon}[k]()
@@ -399,7 +500,7 @@ def build(spec: dict, kind: str, seat_variant: str | None, center_covered: bool,
             make(f"wine_{seat}", Shape().add(wine_liquid(it["level"]), matrix=_m(it, z)), it["liquid"],
                  parent=root, bevel=0, seat=seat)
         elif k == "water_glass":
-            zz = coasters.get((it["x"], it["y"]), z)
+            zz = coasters.get(seat, z) if it.get("on") == "coaster" else z
             make(f"tumbler_{tag}", Shape().add(tumbler(), matrix=_m(it, zz)), "glass_clear", parent=root,
                  bevel=0, seat=seat, part="tumbler")
             make(f"drink_{tag}", Shape().add(tumbler_liquid(it["level"]), matrix=_m(it, zz)), it["liquid"],
@@ -407,18 +508,22 @@ def build(spec: dict, kind: str, seat_variant: str | None, center_covered: bool,
         elif k == "coaster":
             make(f"coaster_{tag}", Shape().add(coaster(), matrix=_m(it, z)), "coaster_cork", parent=root,
                  bevel=0, seat=seat, part="coaster")
-            coasters[(it["x"], it["y"])] = z + 5.0
+            coasters[seat] = z + 5.0
         elif k == "centerpiece":
             bowl, fruit, stems = centerpiece(rng)
             make("centerpiece_bowl", Shape().add(bowl, matrix=_m(it, z)), "ceramic_glaze", parent=root, bevel=0)
             make("centerpiece_fruit", Shape().add(fruit, matrix=_m(it, z)), "fruit_pear", parent=root, bevel=0)
             make("centerpiece_stems", Shape().add(stems, matrix=_m(it, z)), "fruit_stem", parent=root, bevel=0)
         elif k == "snack_bowl":
-            bowl, snacks = snack_bowl(rng)
+            brng = mesh.jitter_rng("snacks", it.get("bowl", i))
+            bowl, snacks, tones = snack_bowl(brng, mix=it.get("bowl", i))
             make(f"snack_bowl_{i}", Shape().add(bowl, matrix=_m(it, z)), "ceramic_glaze", parent=root,
                  bevel=0, part="snack_bowl")
-            make(f"snacks_{i}", Shape().add(snacks, matrix=_m(it, z)), "snack_nuts", parent=root, bevel=0,
-                 part="snacks")
+            ob = make(f"snacks_{i}", Shape().add(snacks, matrix=_m(it, z)), SNACK_MATS, parent=root, bevel=0,
+                      part="snacks")
+            if len(ob.data.polygons) == len(tones):
+                attr = ob.data.attributes.new("gt_tone", "FLOAT", "FACE")
+                attr.data.foreach_set("value", tones)
         elif k == "phone":
             body, glass = phone()
             make(f"phone_{seat}", Shape().add(body, matrix=_m(it, z)), "housing_black", parent=root,

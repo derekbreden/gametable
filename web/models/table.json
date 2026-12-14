@@ -126,8 +126,13 @@
           "gap": 1,
           "grain": "across the table (Y)",
           "pull": {
-            "kind": "flush bronze ring",
-            "diameter": 34
+            "kind": "flush campaign pull: a bronze plate let in flush with a folding bail in its recess",
+            "plate": [
+              64,
+              28
+            ],
+            "from_end": 90,
+            "note": "Centred across the leaf, 90 from its south end."
           },
           "construction": "6 mm sawn walnut both faces on a cross-banded core with solid walnut edges, so a leaf does not change size with the seasons",
           "edges": "Bevelled at 45 degrees wherever a leaf meets the frame, so the leaves seat on the well's slopes and sit flush; leaf-to-leaf joints are square.",
@@ -157,12 +162,15 @@
             210,
             816
           ],
-          "height": 300,
+          "height": 430,
           "at": [
             1900,
             1150
           ],
-          "note": "A matching walnut stand against the east wall. During a game the three leaves stand in it on their long edges, faces toward the room. It is part of the Leaf variant, built with the table."
+          "note": "A low enclosed walnut case with a bronze line let in round it, against the east wall, a companion piece to the table. Its solid top has three bronze-lined slots; during a game the leaves slide down through them and stand inside on felt with their top 35 mm showing. It is part of the Leaf variant, built with the table.",
+          "kind": "leaf case",
+          "leaf_shows": 35,
+          "feet": "four small bronze feet, tapered like the table's sabots, 16 high"
         },
         "well_lip": {
           "chamfer": 25,
@@ -208,11 +216,16 @@
           "note": "The stiles' inner faces are cut to the same centre, so the gap stays 3 mm through the whole turn. At the top surface the opening is the spec's 712 wide."
         },
         "damper": "rotary, about 16 N m s/rad; latch pins 250 from the axle. The slab's centre of gravity is 11 mm off the axle on the glass side, so unlatched it comes to rest screen-down.",
-        "open": "A guard under the slab's swept volume is not drawn yet: the turning edge comes down to 367 mm above the floor.",
         "axle": {
           "stub_diameter": 30,
           "bore": 22,
           "note": "Hollow, so the display cable's plug passes through the west trunnion."
+        },
+        "guard": {
+          "kind": "dark steel pan, half a cylinder about the axle under the slab's swing, hung from the ring's sides",
+          "clearance": 3.8,
+          "thickness": 2.0,
+          "note": "Looking down through the open center you see the pan, not the floor, and no hand or knee can meet the turning edge from below. Its lowest point is 361 above the floor, at the middle of the table."
         }
       }
     }
@@ -338,13 +351,24 @@
           20
         ],
         "near_edge_v": 26,
-        "pocket_depth": 21,
+        "pocket_depth": 25,
         "pocket_lining": "leather",
         "open_angle_deg": 150,
         "hinge": {
-          "kind": "bronze barrel along the inboard edge",
-          "diameter": 8
-        }
+          "kind": "bronze half-barrel knuckles flush with the top on the inboard edge; the axis lies in the top surface",
+          "diameter": 8,
+          "stop": "two constant-torque hinges behind the barrel, with a stop at the open angle"
+        },
+        "pad": {
+          "size": [
+            373,
+            123,
+            4.5
+          ],
+          "top": "leather 1.2 on a thin spring-lifted platform",
+          "note": "Shut, it lies on the pocket floor under the lid; it follows the lid up on its springs and lies flush with the top when the lid is open, a leather wrist rest in front of the screen."
+        },
+        "reveal": 1.0
       },
       "rise": {
         "summary": "The screen rises out of a slot on a quiet motor and leans back. Its walnut cap closes the slot flush when it is down.",
@@ -358,7 +382,9 @@
         "travel": 123,
         "recline_deg": 32,
         "depth_below_top_surface": 135,
-        "mechanism": "The lift's guides and drive sit at the two ends of the slot, beside the screen, so nothing hangs lower than the housing itself."
+        "mechanism": "The lift's guides and drive sit at the two ends of the slot, beside the screen, so nothing hangs lower than the housing itself.",
+        "cap_reveal": 0.75,
+        "back": "walnut from the cap's board in a 0.8 mm bronze edge, so the other players see walnut"
       },
       "slide": {
         "summary": "A drawer in the apron carries a larger slate that tilts up as it comes out and lifts out to be held like a hand of cards. The tabletop stays uncut.",

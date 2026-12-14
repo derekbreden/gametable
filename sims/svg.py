@@ -82,17 +82,18 @@ class SVG:
         if sub:
             self.text((24, 56), sub, 13, fill=MUTED)
 
-    def legend(self, x, y, entries, size=12.5, gap=20):
+    def legend(self, x, y, entries, size=12.5, gap=20, swatch=18):
         """entries: (kind, color, label) with kind in line, dash, box, dot."""
         for i, (kind, col, label) in enumerate(entries):
             yy = y + i * gap
+            mid = yy - size * 0.35
             if kind == "box":
-                self.rect(x, yy - 9, 18, 12, stroke=col, fill=col, opacity=0.85)
+                self.rect(x, mid - swatch * 0.33, swatch, swatch * 0.66, stroke=INK, sw=0.6, fill=col)
             elif kind == "dot":
-                self.circle((x + 9, yy - 3), 4.5, stroke=col, fill=col)
+                self.circle((x + swatch / 2, mid), swatch / 4, stroke=col, fill=col)
             else:
-                self.line((x, yy - 3), (x + 18, yy - 3), stroke=col, sw=2.2, dash="5 3" if kind == "dash" else None)
-            self.text((x + 26, yy + 1), label, size)
+                self.line((x, mid), (x + swatch, mid), stroke=col, sw=max(2.2, swatch / 10), dash="7 4" if kind == "dash" else None)
+            self.text((x + swatch + 10, yy), label, size)
 
     def save(self, name):
         os.makedirs(gt.FIG_DIR, exist_ok=True)

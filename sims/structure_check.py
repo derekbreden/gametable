@@ -12,7 +12,8 @@ import sys
 
 from structure_lib import (SPEC, G, CENTERS, SEATS, WALNUT_RHO, WALNUT_E, WALNUT_G, WALNUT_MOR,
                            WALNUT_CT, WALNUT_CR, STEEL_RHO, STEEL_E, STEEL_G, GLASS_RHO, GLASS_E,
-                           BRONZE_RHO, rect_tube, rect_j, hbars, Card, MUTED, RED, GREEN)
+                           BRONZE_RHO, rect_tube, rect_j, hbars, Card, MUTED, RED, GREEN,
+                           W_PHONE, T_BODY, T_SMALL, head)
 
 T = SPEC["table"]
 L, W, H = T["length"], T["width"], T["height"]
@@ -167,17 +168,26 @@ def turn_slab():
     return m, zc, parts
 
 
-def battery_bay(depth=None):
-    """The battery box between the two north seats, as model/gametable/geometry/hidden.py places it:
-    x -230..120, from 25 mm outside the ring to 6 mm inside the apron, 58 mm deep under the top.
-    Cells ASSUMED: LiFePO4 32700, 32 mm across, 70 mm long, 19.2 Wh, 0.14 kg, lying flat;
-    5 mm of case on every side."""
-    by0 = ring_out[1] + 25
-    by1 = W / 2 - inset - AP["setback_from_leg_face"] - AP["thickness"] - 6
-    dx, dy, dz = 350.0, by1 - by0, depth or 58.0
+def battery_bay():
+    """Check the spec's battery: how many LiFePO4 cells fit its box. Cells ASSUMED: 32700 size,
+    32 mm across, 70 mm long, 19.2 Wh, 0.14 kg, lying flat, with 5 mm of case on every side."""
+    b = SPEC["power"]["battery"]
+    dx, dy, dz = b["box"]
     n = int((dx - 10) // 70) * int((dy - 10) // 32) * int((dz - 10) // 32)
     wh = n * 19.2
-    return dict(dims=(dx, dy, dz), cells=n, wh=wh, kg=n * 0.14 + 1.5, hours=wh * 0.9 / 250)
+    return dict(dims=(dx, dy, dz), cells=n, wh=wh, kg=b["mass_kg"], hours=wh * 0.9 / SPEC["power"]["load_w"])
+
+
+GUARD = TV["guard"]
+TURN_GUARD_T = GUARD["thickness"]
+TURN_GUARD_R = TV["long_edge"]["radius"] + GUARD["clearance"] + GUARD["thickness"] / 2
+
+
+def turn_guard_kg():
+    """Steel pan: an arc about the axle from just under the top on one side round to the other."""
+    a0 = math.asin((TV["axis_z"] - (underside - 2)) / TURN_GUARD_R)
+    arc = TURN_GUARD_R * (math.pi - 2 * a0)
+    return arc * (SF["ring_inner"][0] - 4) * TURN_GUARD_T * STEEL_RHO + 6 * 0.1   # + six hangers
 
 
 def mass_parts(center, seat, fit):
@@ -211,14 +221,17 @@ def mass_parts(center, seat, fit):
         p.append(("wood", "slab face: veneer + honeycomb", parts[0][1] + parts[1][1]))
         p.append(("steel", "slab cassette", 8.0))
         p.append(("mechanism", "trunnions, bearings, latches, damper", 4.0))   # ASSUMED
+        p.append(("steel", "guard pan under the swing", turn_guard_kg()))
 
-    per_seat = {"fold": (0.3, 0.6, 0.0), "rise": (1.2, 0.6, 0.1), "slide": (0.7, 1.0, 1.3)}[seat]   # ASSUMED
+    # per seat: mechanism (Fold includes its sprung leather pad), screen, wood (Rise: cap and walnut back)
+    per_seat = {"fold": (0.4, 0.6, 0.0), "rise": (1.2, 0.6, 0.2), "slide": (0.7, 1.0, 1.3)}[seat]   # ASSUMED
     p.append(("mechanism", "seat mechanisms (6)", 6 * per_seat[0]))
     p.append(("display", "seat screens (6)", 6 * per_seat[1]))
     if per_seat[2]:
         p.append(("wood", "drawer boxes / caps (6)", 6 * per_seat[2]))
     p.append(("electronics", "computers, audio, wiring", 6.0))                   # ASSUMED
-    p.append(("electronics", "battery pack, north bay", battery_bay()["kg"]))
+    p.append(("electronics", "battery, %g kWh" % SPEC["power"]["battery"]["capacity_kwh"], battery_bay()["kg"]))
+    p.append(("electronics", "inverter", 1.5))                                    # ASSUMED
     return p
 
 
@@ -282,7 +295,7 @@ def main(figs):
     # ---- sway
     out("\n## Sway (100 N side shove at the top, ASSUMED)")
     legs_m = sum(m for k, n, m in totals[("leaf", "fold")] if n.startswith("leg"))
-    m_eff = m_min - 0.75 * legs_m
+    m_eff = m_max - 0.75 * legs_m          # the heaviest version sways slowest
     F = 100.0
     ks, k, f = sway(CORE, fit["z_end"], fit["off"], m_eff)
     out("| This table: 60x60x5 core offset %.0f, to %.0f mm above floor | kx %.0f, ky %.0f N/mm | joint %.0f / %.0f kN m/rad | %.3f mm | %.1f Hz |"
@@ -367,6 +380,8 @@ def main(figs):
         % (r_face - r_edge, 2 * math.sqrt(r_edge ** 2 - (cz / 2) ** 2), 2 * math.sqrt(r_face ** 2 - (cz / 2) ** 2)))
     out("end gaps %.1f mm" % ((TOP["opening"]["length"] - cx) / 2))
     out("swept volume reaches %.0f mm above the floor" % (TV["axis_z"] - r_edge))
+    ax = TV["axle"]
+    out("stub axle %d mm, bore %d mm (an HDMI plug is about 21 x 11 mm)" % (ax["stub_diameter"], ax["bore"]))
     T_shove = 30.0 * cy / 2000 + T_unbal
     out("a 30 N shove at the edge: %.1f N m; under 1 rad/s needs %.0f N m s/rad; undamped over 45 deg: %.1f rad/s"
         % (T_shove, T_shove, math.sqrt(2 * T_shove * math.pi / 4 / I_rot)))
@@ -386,12 +401,12 @@ def main(figs):
     out("floor out of plane across the feet (3/16 in per 10 ft, ASSUMED): %.1f mm" % (4.8 * math.hypot(a_f, b_f) / 3048))
 
     # ---- battery
-    out("\n## Battery bay")
-    for dz in (58.0, 120.0):
-        b = battery_bay(dz)
-        out("box %.0f x %.0f x %.0f mm: %d cells, %.0f Wh, %.1f kg, %.1f h at 250 W (90 %% conversion)"
-            % (*b["dims"], b["cells"], b["wh"], b["kg"], b["hours"]))
-    R["battery"] = (battery_bay(58.0), battery_bay(120.0))
+    b = battery_bay()
+    out("\n## Battery: box %.0f x %.0f x %.0f mm holds %d cells, %.0f Wh; %.1f h at %d W (90 %% conversion); spec says %g kWh"
+        % (*b["dims"], b["cells"], b["wh"], b["hours"], SPEC["power"]["load_w"], SPEC["power"]["battery"]["capacity_kwh"]))
+    R["battery"] = b
+    out("Turn guard pan: %.1f kg (%.1f mm steel, mean radius %.0f); slab edge to pan %.1f mm; pan bottom %.0f mm above the floor"
+        % (turn_guard_kg(), TURN_GUARD_T, TURN_GUARD_R, GUARD["clearance"], TV["axis_z"] - TURN_GUARD_R - TURN_GUARD_T / 2))
 
     # ---- clearances below the top
     out("\n## Below the top")
@@ -406,7 +421,7 @@ def main(figs):
     out("\n## Seasonal movement for a %.0f %% MC swing (flat-sawn / quarter-sawn)" % MC_SWING)
     mv = {}
     for n, d in (("stile width 330", TOP["stile_width"]), ("end rail across its grain 344", end_rail_w),
-                 ("leg section 130", S_TOP), ("apron height 76", AP["height"]), ("fold lid depth 124", SV["fold"]["lid"][1])):
+                 ("leg section 130", S_TOP), ("apron height %d" % AP["height"], AP["height"]), ("fold lid depth 124", SV["fold"]["lid"][1])):
         mv[n] = (d * WALNUT_CT * MC_SWING, d * WALNUT_CR * MC_SWING)
         out("| %s | %.1f | %.1f |" % (n, *mv[n]))
     lv = LV["leaves"]
@@ -430,41 +445,38 @@ def write_figs(totals, R, mv, leaves_mv, leaf_clear, face_mv):
         for k, n, m in parts:
             d[k] = d.get(k, 0) + m
         rows.append(("%s center, %s seats" % (cen.capitalize(), seat), d))
-    hbars("structure-mass.svg", "Mass of the table, by material",
-          "Each of the six combinations, kg. A good solid four-leg dining table of this size is about 50 kg.",
-          rows, "kg", stacked_keys=keys, label_w=250)
-    hbars("structure-sway.svg", "Sideways movement of the top under a 100 N shove",
-          "mm at the top's edge. Lower is stiffer. The ordinary table is a well made solid walnut table with aprons.",
-          [(a, b) for a, b, c in R["sway"]], "mm", fmt="%.2f", label_w=300)
-    hbars("structure-frequency.svg", "First sway frequency",
-          "Hz. Below about 9 Hz the steps of someone walking past can set a structure swaying (AISC Design Guide 11).",
-          [(a, c) for a, b, c in R["sway"]], "Hz", fmt="%.1f", threshold=9.0, threshold_label="9 Hz", label_w=300)
+    hbars("structure-mass.svg", "How heavy it is",
+          "kg, for each of the six versions. A good solid walnut dining table weighs about 50 kg.",
+          rows, "kg", stacked_keys=keys)
+    hbars("structure-sway.svg", "How far the top moves when shoved",
+          "mm, under a firm 100 N push at the edge. Hand calculation, good to a factor of two.",
+          [(a, b) for a, b, c in R["sway"]], "mm", fmt="%.2f")
+    hbars("structure-frequency.svg", "How fast it sways back",
+          "Hz. Below about 9 Hz, footsteps can set a structure swaying (AISC Design Guide 11).",
+          [(a, c) for a, b, c in R["sway"]], "Hz", fmt="%.1f", threshold=9.0, threshold_label="9 Hz")
 
-    c = Card(1100, 410)
-    c.text(24, 36, "Seasonal wood movement against the room the table gives it", 20, weight="600")
-    c.text(24, 62, "mm, for a 5 % swing in moisture content (dry winter to humid summer), flat-sawn walnut.", 14, fill=MUTED)
+    W = W_PHONE
+    tmp = Card(W, 10)
+    y = head(tmp, "Room for the seasons",
+             "mm, for a 5 % swing in moisture from dry winter to humid summer. Red: how far the part moves. Green: the room it has.")
     rows = [
-        ("Three veneered leaves in the opening", leaves_mv, leaf_clear),
-        ("Veneered Turn face in its reveal", face_mv, TV["reveal_gap"]),
-        ("End rail face, either way of its mean", mv["end rail across its grain 344"][0] / 2, TOP["end_rail_setback"]),
-        ("Glass in the opening (fixed to steel)", 0.0, GL["clearance_to_wood"]),
+        ("Three leaves in their opening", leaves_mv, leaf_clear),
+        ("Turn face in its gap", face_mv, TV["reveal_gap"]),
+        ("End rail, either way", mv["end rail across its grain 344"][0] / 2, TOP["end_rail_setback"]),
+        ("Glass in the opening", 0.0, GL["clearance_to_wood"]),
     ]
-    x0, pw, y, vmax = 380, 560, 100, 6.0
-    c.rect(x0, y - 22, 14, 14, RED)
-    c.text(x0 + 20, y - 10, "movement to absorb", 13, fill=MUTED)
-    c.rect(x0 + 190, y - 22, 14, 14, GREEN)
-    c.text(x0 + 210, y - 10, "room the spec gives it", 13, fill=MUTED)
-    y += 10
+    x0, pw, vmax = 24, W - 24 - 90, 4.5
     for lab, need, have in rows:
-        c.text(x0 - 12, y + 26, lab, 14, anchor="end")
-        wn = max(pw * need / vmax, 1.5)
-        c.rect(x0, y, wn, 16, RED)
-        c.text(x0 + wn + 6, y + 13, "%.1f" % need, 13)
-        c.rect(x0, y + 20, pw * have / vmax, 16, GREEN)
-        c.text(x0 + pw * have / vmax + 6, y + 33, "%.1f" % have, 13)
-        y += 62
-    c.line(x0, 100, x0, y, stroke=MUTED)
-    c.text(24, y + 20, "Every green bar is longer than its red bar: nothing in the top jams, opens or splits with the seasons.", 13, fill=MUTED)
+        tmp.text(x0, y + 22, lab, T_BODY)
+        y += 34
+        wn = max(pw * need / vmax, 3)
+        tmp.rect(x0, y, wn, 24, RED)
+        tmp.text(x0 + wn + 10, y + 20, "%.1f" % need, T_SMALL)
+        tmp.rect(x0, y + 30, pw * have / vmax, 24, GREEN)
+        tmp.text(x0 + pw * have / vmax + 10, y + 50, "%.1f" % have, T_SMALL)
+        y += 78
+    c = Card(W, y + 10)
+    c.items += tmp.items[1:]
     c.save("structure-movement.svg")
 
 

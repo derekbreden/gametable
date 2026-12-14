@@ -102,6 +102,7 @@ export function upgrade(source, mesh) {
     case 'frit_black': return new THREE.MeshPhysicalMaterial({ name, color: lin(0.004, 0.004, 0.004), roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.08 });
     case 'chair_wood': return new THREE.MeshPhysicalMaterial({ name, color: lin(0.03, 0.019, 0.013), roughness: 0.45, clearcoat: 0.15, clearcoatRoughness: 0.4 });
     case 'chair_fabric': return new THREE.MeshPhysicalMaterial({ name, color: lin(0.55, 0.47, 0.37), roughness: 0.95, sheen: 0.6, sheenRoughness: 0.7, sheenColor: lin(0.7, 0.64, 0.55) });
+    case 'metal_dark': return new THREE.MeshPhysicalMaterial({ name, color: lin(0.035, 0.032, 0.03), metalness: 0.85, roughness: 0.55, clearcoat: 0.1, clearcoatRoughness: 0.6 });
     case 'housing_black': return new THREE.MeshStandardMaterial({ name, color: lin(0.015, 0.015, 0.016), roughness: 0.45, metalness: 0.2 });
     default:
       if (source.isMeshStandardMaterial) { source.envMapIntensity = 1.0; return source; }

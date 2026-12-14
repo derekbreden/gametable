@@ -75,6 +75,9 @@ NAMES: dict[str, tuple[float, float, float]] = {
     "fruit_pear": (0.55, 0.55, 0.18),
     "fruit_stem": (0.15, 0.10, 0.06),
     "snack_nuts": (0.55, 0.38, 0.20),
+    "snack_cashew": (0.78, 0.62, 0.40),     # snacks carry a per-piece face attribute `gt_tone` (0..1)
+    "snack_almond": (0.45, 0.25, 0.12),
+    "snack_pretzel": (0.50, 0.28, 0.10),
     "paper": (0.88, 0.87, 0.83),
     "cardboard": (0.45, 0.36, 0.26),
     "pencil_paint": (0.85, 0.62, 0.08),

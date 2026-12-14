@@ -1,176 +1,140 @@
-# Ergonomics
+# Sitting at the table
 
-The table checked with ray and plane geometry against published body sizes. Every number below
-comes from [`spec/table.json`](../spec/table.json) and the scripts in [`sims/`](../sims/), which
-also draw every figure on this page. Where the spec leaves a part's placement open, the scripts
-follow the scene's construction in `model/gametable/geometry/seats.py`.
+What six people seated at this table see, reach and feel under it, measured on the table's own
+dimensions with published body sizes.
 
-```sh
-python3 sims/run_all.py      # about 10 s, standard library only; exits 1 while any check fails
-```
+## What a player finds
 
-## Summary
+**You see the whole center screen except your own plate.** The nearest 70 mm of the picture in
+front of each seat holds only that seat's public plate, which is there for the other players. An
+open Fold lid hides 8 mm of it with the Turn center and 40 mm with Leaf, where the glass lies 25 mm
+lower; a raised Rise bar hides 31 mm of it with Leaf and nothing with Turn; Slide hides nothing.
 
-**PASS** meets the stated threshold. **MARG** (marginal) is within a few millimeters or degrees of
-it. **FAIL** misses it. **ACCEPTED** misses it by design, for the reason given under
-[What is accepted](#what-is-accepted). A dash means the check does not apply.
+![Section through a long-side seat for Fold, Rise and Slide: the sightline from the eye over the seat screen to the center screen, with the hidden strip in red inside the player's 70 mm plate](figures/own-view-section.svg)
 
-| Check | Leaf + Fold | Leaf + Rise | Leaf + Slide | Turn + Fold | Turn + Rise | Turn + Slide |
-| --- | --- | --- | --- | --- | --- | --- |
-| [1](#1-own-view) Center screen hidden from your own eye, spec adult (within the 70 mm plate strip) | **PASS** 40 mm | **PASS** 31 mm | **PASS** 0 | **PASS** 8 mm | **PASS** 0 | **PASS** 0 |
-| [1](#1-own-view) Same, child | **ACCEPTED** 115 mm | **ACCEPTED** 134 mm | **PASS** 18 mm | **ACCEPTED** 63 mm | **ACCEPTED** 81 mm | **PASS** 0 |
-| [2](#2-privacy) Anyone else seated reads your screen | **PASS** nobody, 50° | **PASS** 52° | **PASS** 49° | **PASS** 50° | **PASS** 52° | **PASS** 49° |
-| [2](#2-privacy) A neighbor standing behind their chair | **ACCEPTED** 30° | **ACCEPTED** 30° | **ACCEPTED** 33° | **ACCEPTED** 30° | **ACCEPTED** 30° | **ACCEPTED** 33° |
-| [3](#3-reading-your-own-screen) Own screen, angle off its normal (≤ 20°) | **MARG** 16° (child 28°) | **MARG** 14° (tall 22°) | **MARG** 16° (child 24°) | **MARG** | **MARG** | **MARG** |
-| [3](#3-reading-your-own-screen) Own screen's lit area in its owner's view | **PASS** 100 % | **PASS** 100 % | **MARG** 97 % | **PASS** | **PASS** | **MARG** |
-| [3](#3-reading-your-own-screen) Own screen, head tilt (ISO 11226, ≤ 25°) | **ACCEPTED** 26° | **ACCEPTED** 28° | **ACCEPTED** 41° | **ACCEPTED** | **ACCEPTED** | **ACCEPTED** |
-| [3](#3-reading-your-own-screen) Own screen, distance (≥ 500 mm) | **MARG** 558 (child 477) | **MARG** 535 (child 450) | **MARG** 575 (child 469) | **MARG** | **MARG** | **MARG** |
-| [4](#4-reach) Leaning, a seat touches about a quarter | **PASS** 25 % | **PASS** | **PASS** | **PASS** 26 % | **PASS** | **PASS** |
-| [5](#5-reading-the-center) Center seen 52° to 77° off straight-on | **PASS** 50–76° | **PASS** | **PASS** | **PASS** 52–77° | **PASS** | **PASS** |
-| [6](#6-knees-and-thighs) Apron over a tall man's knee (≥ 25 mm) | **MARG** +11 mm | **MARG** | **MARG** | **MARG** +11 mm | **MARG** | **MARG** |
-| [6](#6-knees-and-thighs) Rise well over the knee | – | **PASS** clear | – | – | **PASS** clear | – |
-| [6](#6-knees-and-thighs) Slide drawer stowed, over the knee | – | – | **MARG** +13 mm | – | – | **MARG** +13 mm |
-| [6](#6-knees-and-thighs) Slide drawer out, over the thigh | – | – | **ACCEPTED** +10 mm | – | – | **ACCEPTED** +10 mm |
-| [6](#6-knees-and-thighs) Slide slate clears the edge before it tilts | – | – | **PASS** 8 mm | – | – | **PASS** 8 mm |
-| [6](#6-knees-and-thighs) Turn slab's sweep vs knees and toes | – | – | – | **PASS** 215 mm | **PASS** | **PASS** |
-| [6](#6-knees-and-thighs) Turn slab's edge vs the opening, whole turn (≥ 3 mm) | – | – | – | **PASS** 3.0 mm | **PASS** | **PASS** |
-| [6](#6-knees-and-thighs) Turn slab's sweep vs the steel ring (≥ 10 mm) | – | – | – | **PASS** 11.8 mm | **PASS** | **PASS** |
-| [7](#7-glare) Chandelier, 640 wide at z 1700, mirrors outside the picture | **PASS** 5 mm spare | **PASS** | **PASS** | **PASS** 22 mm spare | **PASS** | **PASS** |
-| [7](#7-glare) A lamp 600 above the glass stays out for every seat | **MARG** needs 626 | **MARG** | **MARG** | **PASS** needs 599 | **PASS** | **PASS** |
-| [7](#7-glare) North door's daylight in the picture | **ACCEPTED** 37 % | **ACCEPTED** | **ACCEPTED** | **ACCEPTED** 38 % | **ACCEPTED** | **ACCEPTED** |
-| [8](#8-seating) Place width, knee room, chairs vs legs | **PASS** | **PASS** | **PASS** | **PASS** | **PASS** | **PASS** |
-| [8](#8-seating) Walkways past the ends | **ACCEPTED** 1073 | **ACCEPTED** | **ACCEPTED** | **ACCEPTED** 1073 | **ACCEPTED** | **ACCEPTED** |
-| [8](#8-seating) Leaf caddy clear of the east seat | **PASS** 512 mm | **PASS** | **PASS** | – | – | – |
+**Nobody seated can read your screen.** The players across, on the diagonal and at the ends are
+behind it or below the table's edge. Your neighbor on the same side sees its face 49° or more off
+to the side, where the privacy film is dark from 30°.
+
+![Plan of sightlines from every other seat to the south-west seat's Fold screen, seated and standing](figures/privacy-plan.svg)
+
+**Leaning in, you can touch about a quarter of the center screen:** 26 % from a long side, 23 %
+from an end. The middle 9 % is out of every seated player's reach, which is what the seat screens
+are for; standing, each player reaches 35 to 40 % and together they cover all of it.
+
+![Plan of the center screen shaded by how many seats can touch each point, leaning and standing](figures/reach-plan.svg)
+
+**Your own screen faces you within 16°, about 55 cm away.** Fold, Rise and Slide are read 14° to
+16° off their faces at 535 to 575 mm. Reading any of them bows the head 26° (Fold), 28° (Rise) or
+41° (Slide, in the lap).
+
+![Sections of Fold, Rise and Slide with the eye, the sightline and the screen's normal](figures/reading-own-screen.svg)
+
+**Your knees fit.** The apron's underside is 641 mm off the floor, 11 mm over a tall man's knee.
+The Rise screen stows in a closed well under the top, 125 to 179 mm in from the table's edge, whose
+bottom is 627 mm above the floor (14 mm below the apron's 641): a 95th-percentile man in the table's
+chairs has the top of his knee at the same 627 mm and its front 124 mm in, 1 mm short of the well,
+and a median man's knee stops 53 mm short and 49 mm lower. The Turn slab and the guard pan under it
+swing clear of every knee and toe by 208 mm.
+
+![Section through a long-side seat with a tall man and a median woman under the apron, the Rise well, the Slide drawer and the Turn slab's swing](figures/knees-section.svg)
+
+**The chandelier never shows in the picture; the north door does by day.** Its lowest point
+reflects onto the wood, 122 mm clear of the picture for the worst-placed eye. From the two south
+seats the open doorway fills 37 % of the picture.
+
+![Section showing the chandelier's reflection on the wood and the door's on the glass, and a plan of the picture lit by the door](figures/glare.svg)
+
+**Text on the center must grow with distance.** At the preferred 20 arc-minutes, a character
+must be 7 mm tall at your near edge, 16 to 21 mm in the middle, 23 mm at a long seat's far edge and
+45 mm at an end seat's far edge.
+
+![The center screen shaded by the smallest readable text height, seen from a long side and from an end](figures/center-legibility.svg)
+
+**Six chairs fit with room to spare.** Places are 920 mm apart on the long sides, each chair clears
+the legs by 131 mm tucked in, there is 1642 mm of knee room between the legs on each long side and
+1084 mm at each end, and the north side has 1264 mm to the wall.
+
+![Plan of the dining area with the six chairs, the legs, the leaf caddy and the clearances to the walls](figures/seating-plan.svg)
+
+## The limits accepted
+
+- **A child needs a booster.** At a child's eye height a Fold lid or Rise bar hides 63 to 134 mm
+  of the center near their own edge.
+- **Seat screens are read with the head bowed.** Any screen at table height is; it suits glances at
+  a hand of cards, not long reading.
+- **The Slide drawer is a dock.** Pulled out, it sits 10 mm over a tall man's thigh; the slate lifts
+  out to be held.
+- **Daylight from the north door** shows in the picture from the south seats; a sheer curtain
+  handles it.
+- **The ends are for edging past.** 1073 mm past each end leaves room to edge past a seated diner,
+  not to walk behind one.
+- **A neighbor who stands up** can glance at the near end of your screen, 30° off its face.
+
+Close to their limits but within them: the apron's 11 mm over a tall man's knee and the closed
+Slide drawer's 13 mm; the Rise well level with that knee 1 mm ahead of it; and with Leaf, a lamp
+must hang 626 mm above the glass (601 above the top) to stay out of the picture for every seat,
+which the chandelier at 1700 does.
 
 ## The people
 
-| | Eye height (z) | Body | Source |
+| | Eye height | Body | Source |
 | --- | --- | --- | --- |
-| Spec adult | 1190 (733 above the seat) | median woman: shoulder 564 above the seat, upper limb 720 | eye from the spec, close to a median woman's 748; body ANSUR II |
-| Child | 1060 | the spec adult scaled by 0.82 | eye from the spec; scaling assumed |
-| Tall adult | 1317 (860 above the seat) | 95th-percentile man: shoulder 653, upper limb 853, knee 602 | ANSUR II |
+| Adult | 1190 mm (733 above the seat) | a median woman | eye height from the table's specification, close to a median woman's 748 |
+| Child | 1060 mm | the adult scaled by 0.82 | eye height from the specification; scaling assumed |
+| Tall adult | 1317 mm (860 above the seat) | a 95th-percentile man | ANSUR II |
 
 Body dimensions are ANSUR II (U.S. Army, 2012), as tabulated by the
 [NC State Ergonomics Center](https://ergocenter.ncsu.edu/wp-content/uploads/sites/358/2026/02/01-Anthropometry-Summary-Tables.pdf)
 from [Gordon et al. 2014](https://apps.dtic.mil/sti/pdfs/ADA611869.pdf). Everyone sits with the
-eye 200 mm outside the edge (the spec), 400 mm with Slide out (the design's "sits back 200 mm").
-
-## 1. Own view
-
-![Section through a long-side seat with sightlines from three eyes over each seat screen to the center screen](figures/own-view-section.svg)
-
-The nearest 70 mm of the picture in front of each seat holds only that seat's own public plate,
-which is there for the other players, so a strip hidden inside it costs its player nothing. With
-Turn the spec adult sees everything but the nearest 8 mm behind an open Fold lid (30° above the
-table, its top 74 mm up); the Rise bar's cap just grazes the sightline to the near edge. With Leaf
-the well's sides slope at 45° to the glass, so the well itself hides nothing from an adult, but the
-glass lies 25 mm lower and the shadow on it reaches further: Leaf + Fold hides 40 mm and
-Leaf + Rise 31 mm, all of it the player's own plate.
-
-![Plan of the lit area showing the strips hidden from the south-west and east seats](figures/own-view-plan.svg)
-
-## 2. Privacy
-
-![Plan of sightlines from every other seat to the south-west seat's screen, seated and standing](figures/privacy-plan.svg)
-
-Nobody across, on the diagonal or at an end sees any seat's screen: they are behind it (Fold,
-Rise) or the table's edge is in the way (Slide). The neighbor on the same long side sees the face
-49° to 62° off its normal when seated, well past the film's 30°. Standing behind their own chair
-that neighbor sees it 38° to 43° off at its center and 30° to 33° at its near end.
-
-## 3. Reading your own screen
-
-![Sections of the three seat screens with the eye, sightline and screen normal](figures/reading-own-screen.svg)
-
-All three face the spec adult within 14° to 16°, 535 to 575 mm away. Rise lifts its whole lit bar
-clear of the slot. The Slide drawer's front hides the slate's nearest 3 % from the sat-back eye.
-The head tilts 26° (Fold), 28° (Rise) and 41° (Slide) once the eyes have taken the first 15° to 20°
-of the gaze ([OSHA](https://www.osha.gov/etools/computer-workstations/components/monitors)), against
-the 25° that [ISO 11226](https://www.iso.org/standard/25573.html) accepts for long holds
+eye 200 mm outside the table's edge, 400 mm with the Slide drawer out. Head tilt is what is left of
+the gaze after the eyes take its first 15° to 20°
+([OSHA](https://www.osha.gov/etools/computer-workstations/components/monitors)), against the 25°
+[ISO 11226](https://www.iso.org/standard/25573.html) accepts for long holds
 ([bands](https://occup-med.biomedcentral.com/articles/10.1186/s12995-020-00286-9/tables/2)).
+Text sizes use 20 arc-minutes, the preferred size in
+[ANSI/HFES 100](https://www.taylorfrancis.com/books/e/9781315098128/chapters/10.1201/b22361-52)
+(16' is the floor, [FHWA](https://www.fhwa.dot.gov/publications/research/safety/98057/ch03.cfm)).
+Clearances in the room follow the
+[NKBA planning guidelines](https://kb.nkba.org/uploads/2022/05/Kitchen-Planning-Guidelines.pdf).
 
-## 4. Reach
+## Every check
 
-![Plan of the lit area shaded by how many seats can touch each point, upright, leaning and standing](figures/reach-plan.svg)
+**PASS** meets the threshold, **MARG** is within a few millimeters or degrees of it,
+**ACCEPTED** misses it by design for a reason above. A dash: the check does not apply.
 
-Sitting back in the chair, a median woman's fingertip reaches only the outer 45 mm of the lit
-area. Leaning 30° forward she touches 26 % of it from a long seat and 23 % from an end, and all six
-together leave 9 % in the middle that nobody seated can touch. Standing and leaning over, each seat
-reaches 35 % to 40 % and together they cover all of it.
+| Check | Leaf + Fold | Leaf + Rise | Leaf + Slide | Turn + Fold | Turn + Rise | Turn + Slide |
+| --- | --- | --- | --- | --- | --- | --- |
+| Center hidden from your own eye, adult (inside the 70 mm plate) | **PASS** 40 mm | **PASS** 31 mm | **PASS** 0 | **PASS** 8 mm | **PASS** 0 | **PASS** 0 |
+| Same, child | **ACCEPTED** 115 mm | **ACCEPTED** 134 mm | **PASS** 18 mm | **ACCEPTED** 63 mm | **ACCEPTED** 81 mm | **PASS** 0 |
+| Anyone else seated reads your screen | **PASS** 50° | **PASS** 52° | **PASS** 49° | **PASS** 50° | **PASS** 52° | **PASS** 49° |
+| A neighbor standing behind their chair | **ACCEPTED** 30° | **ACCEPTED** 30° | **ACCEPTED** 33° | **ACCEPTED** 30° | **ACCEPTED** 30° | **ACCEPTED** 33° |
+| Own screen, angle off its face (≤ 20°) | **MARG** 16° (child 28°) | **MARG** 14° (tall 22°) | **MARG** 16° (child 24°) | **MARG** | **MARG** | **MARG** |
+| Own screen in its owner's view | **PASS** 100 % | **PASS** 100 % | **MARG** 97 % | **PASS** | **PASS** | **MARG** |
+| Own screen, head tilt (≤ 25°) | **ACCEPTED** 26° | **ACCEPTED** 28° | **ACCEPTED** 41° | **ACCEPTED** | **ACCEPTED** | **ACCEPTED** |
+| Own screen, distance (desk guidance ≥ 500 mm) | **MARG** 558 (child 477) | **MARG** 535 (child 450) | **MARG** 575 (child 469) | **MARG** | **MARG** | **MARG** |
+| Leaning, a seat touches about a quarter | **PASS** 25 % | **PASS** | **PASS** | **PASS** 26 % | **PASS** | **PASS** |
+| Center seen 52° to 77° off straight-on | **PASS** 50–76° | **PASS** | **PASS** | **PASS** 52–77° | **PASS** | **PASS** |
+| Apron over a tall man's knee (≥ 25 mm) | **MARG** +11 mm | **MARG** | **MARG** | **MARG** | **MARG** | **MARG** |
+| Rise well and a tall man's knee | – | **MARG** 1 mm ahead, level | – | – | **MARG** | – |
+| Slide drawer closed, over the knee | – | – | **MARG** +13 mm | – | – | **MARG** |
+| Slide drawer out, over the thigh | – | – | **ACCEPTED** +10 mm | – | – | **ACCEPTED** |
+| Slide slate clears the table's edge before it tilts | – | – | **PASS** 8 mm | – | – | **PASS** |
+| Turn slab and guard pan swing vs knees and toes | – | – | – | **PASS** 208 mm | **PASS** | **PASS** |
+| Turn slab's edge vs the opening, whole turn (≥ 3 mm) | – | – | – | **PASS** 3.0 mm | **PASS** | **PASS** |
+| Turn slab's swing vs the steel ring (≥ 10 mm) | – | – | – | **PASS** 11.8 mm | **PASS** | **PASS** |
+| Chandelier, 640 wide at 1700, out of the picture | **PASS** 5 mm spare | **PASS** | **PASS** | **PASS** 22 mm spare | **PASS** | **PASS** |
+| A lamp 600 above the glass stays out for every seat | **MARG** needs 626 | **MARG** | **MARG** | **PASS** needs 599 | **PASS** | **PASS** |
+| North door's daylight in the picture | **ACCEPTED** 37 % | **ACCEPTED** | **ACCEPTED** | **ACCEPTED** 38 % | **ACCEPTED** | **ACCEPTED** |
+| Place width, knee room, chairs vs legs | **PASS** | **PASS** | **PASS** | **PASS** | **PASS** | **PASS** |
+| Walkways past the ends | **ACCEPTED** 1073 | **ACCEPTED** | **ACCEPTED** | **ACCEPTED** 1073 | **ACCEPTED** | **ACCEPTED** |
+| Leaf caddy clear of the east seat | **PASS** 512 mm | **PASS** | **PASS** | – | – | – |
 
-## 5. Reading the center
+Not determined: how fast a given privacy film darkens between 30° and 45°, which the standing
+result depends on; how bright the door's daylight is against the screen (the result is geometry
+only, and ignores the north players' heads); reach over a raised Fold lid or Rise bar, which is
+less than an arm's length; and the knee's position within a few millimeters, which depends on how
+far in the chair is drawn.
 
-![Plan heat maps of the smallest legible text height from the south-west and east seats](figures/center-legibility.svg)
-
-From the seated eye the lit area is 52° (near edge) to 77° (far corner from an end seat) off its
-normal, and 0.69 to 1.85 m away. At 20 arc-minutes, the preferred character size
-([ANSI/HFES 100](https://www.taylorfrancis.com/books/e/9781315098128/chapters/10.1201/b22361-52);
-16' is the floor, [FHWA](https://www.fhwa.dot.gov/publications/research/safety/98057/ch03.cfm)),
-foreshortened by the angle, text must be 7 mm at the near edge, 16 to 21 mm in the middle, 23 mm at a
-long seat's far edge and 45 mm (143 px) at an end seat's far edge.
-
-## 6. Knees and thighs
-
-![Section through a long-side seat with a tall man and a median woman under the apron, Rise lift, Slide drawer and Turn circle](figures/knees-section.svg)
-
-The apron's underside at 641 clears a 95th-percentile man's knee by 11 mm and a median man's by
-63 mm. The Rise lift lives in a closed well 135 mm deep, 125 to 179 mm in from the edge, with its
-guides and drive at the slot's ends; a 95th-percentile man's knee stops just short of it and a
-median man's 53 mm short. The Turn slab's long
-edges and the stiles' faces are arcs about the axle 3.0 mm apart, so the slab turns in its opening
-with that gap all the way round; its 355 mm sweep clears every knee and toe by 215 mm and the steel
-ring by 11.8 mm.
-
-## 7. Glare
-
-![Section and plan showing the chandelier's reflection on the wood and the north door's reflection on the screen](figures/glare.svg)
-
-The chandelier's lowest point (z 1700) mirrors onto the wood, 122 mm clear of the lit area for the
-worst eye, a tall adult at an end seat. Parts of the fixture at that height stay out of the picture
-within 325 mm of the center with Leaf and 342 mm with Turn, so the 640 mm limit holds with 5 and
-22 mm to spare. A lamp lower than 599 mm above the Turn glass, or 601 mm above the Leaf's top
-surface, would show for that same eye.
-
-## 8. Seating
-
-![Plan of the dining zone with six chairs, legs, 610 mm places and clearances to the walls](figures/seating-plan.svg)
-
-Places are 920 mm apart on the long sides against the 610 mm
-[NKBA](https://kb.nkba.org/uploads/2022/05/Kitchen-Planning-Guidelines.pdf) asks for, each place ends
-200 mm short of a corner, and chairs clear the legs by 131 mm tucked in. The north side has 1264 mm
-to the wall, room to walk behind a seated diner (44 in). The leaf caddy stands north of the east
-seat, 512 mm clear of its chair and 832 mm from the table's corner.
-
-## What is accepted
-
-| Result | Why it stands |
-| --- | --- |
-| A child loses 63 to 134 mm of the center near their own edge behind Fold and Rise | A child sits on a booster. |
-| The head bows 26° to 41° to read a seat screen | Any screen at table height is read with the head bowed; fine for glances at a hand, not for long reading. |
-| The Slide drawer out sits 10 mm over a tall man's thigh | The drawer is a dock: the slate lifts out and is held. |
-| The north door's daylight fills 37 % of the picture for the south seats | The room's light, handled with a sheer curtain. |
-| 1073 mm past each end, 832 mm from the corner to the leaf caddy | Room to edge past a seated diner, not to walk behind one. |
-| A neighbor standing behind their chair sees the near end of your screen at 30° | Standing up to look is a choice; seated, nobody can. |
-
-## What is marginal
-
-Nothing fails. These are within a few millimeters or degrees of their thresholds:
-
-| Check | Result | Value that clears it | Cost |
-| --- | --- | --- | --- |
-| Apron over a 95th-percentile man's knee | +11 mm | underside 656: apron 49 deep, or chairs 15 mm lower | Less apron for the Slide drawer's 60 mm front |
-| Slide drawer stowed over the knee | +13 mm | the same apron change | As above |
-| A lamp 600 above the Leaf glass | needs 626 | lowest point 601 above the top surface | None at z 1700 |
-| Own screen read off its normal, and its distance | 14° to 16°, 535 to 575 mm; a child's Fold bar 28° | — | Desk-monitor guidance, strict for a hand-sized bar |
-| Slide slate's nearest 3 % behind the drawer front | 97 % in view | not swept; a lower front or the slate set further back | — |
-
-## Could not be determined
-
-- How fast a given privacy film goes dark between 30° and 45°: the standing results depend on it.
-- Where a tall man's knee sits against the Rise well within a few millimeters: it depends on how
-  far in the chair is drawn, modelled at the spec's 330 mm.
-- How bright the door is against the OLED. The door result is geometry only and ignores the north
-  players' own heads, which block part of it.
-- Reach is a sphere of one arm's length about each shoulder with assumed trunk angles; real reach
-  over a raised Fold lid or Rise bar is less.
-- The bodies under the table are straight-line outlines on ANSUR II dimensions, with a 25 mm heel.
+The checks are in [`sims/`](../sims/); `python3 sims/run_all.py` reruns them and redraws every
+figure on this page.

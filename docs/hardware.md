@@ -1,10 +1,14 @@
 # What it is made of
 
-Real parts that can be bought today for every screen, mechanism and wire in the table. Prices
-were seen on **2026-12-14** and are retail estimates, not quotes. "Quote" means the maker
-publishes no price.
+Every screen, mechanism and wire in the table is a part that can be bought today, except a few
+simple custom pieces and three items that are sold only by quote. One small computer drives the
+center screen and one more sits at each seat. A battery under the top runs a game night of
+about four hours with no cord across the floor.
 
-![Electronics block diagram](figures/hardware-electronics.svg)
+![How the screens are run](figures/hardware-electronics.svg)
+
+Prices were seen on **2026-12-14** and are retail estimates, not quotes. "Quote" means the
+maker publishes no price.
 
 ## Three findings that change the design
 
@@ -44,7 +48,7 @@ drawn on dark backgrounds, board elements that drift a few pixels over a session
 OLED light setting, and the screen covered and off between games.
 
 **Parallax.** Seen at 60°, a pixel under 8 mm of glass appears about 5.7 mm away from where a
-finger lands. Every millimetre of air gap adds 1.7 mm more. That is fine for cards and tokens
+finger lands. Every millimeter of air gap adds 1.7 mm more. That is fine for cards and tokens
 20 to 40 mm across. Keep the gap at 3 mm.
 
 **Is there a better panel?** Not for this table. IPS signage panels glow gray and lose
@@ -68,12 +72,14 @@ panel at 13.3 in. 1920 × 1080 is what exists.
 
 | | Recommended | Alternative |
 | --- | --- | --- |
+| Fold: pocket | A leather pad on two light springs in each pocket lifts the screen to meet the lid | |
 | Fold: lid hinge and stay | Two [Southco E6 constant-torque hinges](https://southco.com/en_us_int/E6-ST) (about 0.9 N·m each, $69.20 at [DigiKey](https://www.digikey.com/en/products/detail/austin-hardware-and-supply/S%2520E6-10-212-50/15929275)) behind the bronze barrel, and a hard stop at 135° | [Sugatsune HG-TA20](https://www.sugatsune.com/content/site-assets/501_PDF/HG-TA_HG-TB.pdf) free-stop hinge (2 N·m, price not listed), which needs its own 135° stop |
 | Rise: lift | [Actuonix L16-140-150-12-S](https://www.robotshop.com/products/actuonix-l16-linear-actuator-140mm-1501-12v-w-limit-switches): 140 mm stroke, 8 mm/s, limit switches. $88. A cam track at the top of its 123 mm of travel tips the screen back 32°. The guides and drive sit at the slot's ends, beside the screen. | A NEMA 11 stepper on a lead screw with two miniature rails, run by a TMC2209 driver in StealthChop, which is near silent. Parts about $40 (estimate). |
 | Slide: drawer | A 9-in (229 mm) over-travel runner, so the slate clears the table's edge before it tilts: the 230 mm box must travel 232 mm. Over-travel side-mount runners are made in this length class, but none was priced. | [Blum Tandem 563H 9-in](https://zoro.com/blum-blum-9-tandem-plus-563h-full-extension-concealed-undermount-soft-close-slide-one-pair-563h2290b10/i/G906619525), soft close, $55 a pair. It is full extension only, about 229 mm, so the slate would stop just short of clearing the edge. [Accuride 3832EC 10-in](https://zoro.com/accuride-drawer-slide-sidebracket-mount-full-soft-close-pk2-12w-c-3832-e10d/i/G0605613) ($26) needs 254 mm and hits the ring. |
 | Slide: tilting cradle | A pair of small friction hinges at the cradle's back edge and a pin in a cam slot in the drawer side that lifts it 16° as the drawer opens (custom, printed in PET-CF) | A small gas strut. Not researched. |
-| Turn: trunnions | Two [igus igubal EFOM-25](https://www.tme.eu/en/details/efom-25/plain-bearings/igus/) flange bearings, 25 mm, self-aligning and grease-free, $21.51 each, on 25 mm steel stub axles bolted to the cassette's ends | Steel pillow blocks (heavier, need grease) |
+| Turn: trunnions | Two igus igubal flange bearings, self-aligning and grease-free, on hollow 30 mm stub axles with a 22 mm bore, so the display cable's plug passes through. The 25 mm size, [EFOM-25](https://www.tme.eu/en/details/efom-25/plain-bearings/igus/), is $21.51; the 30 mm size was not priced. | Steel pillow blocks (heavier, need grease) |
 | Turn: damper | ACE FDT-70 rotary damper ([FDT-57 at RS](https://uk.rs-online.com/web/p/rotary-dampers/7933061), £38). It needs about 16 N·m·s/rad; most FDT units work in one direction, so fit two back to back. | Kinetrol vane damper (quote) |
+| Turn: guard | A dark steel half cylinder, about 361 mm in radius, hung between the ring's end members under the slab's swing, so no hand can reach the turning edge from below. Rolled from 2 mm sheet, about 22 kg; 1.5 mm would save about 6 kg. | |
 | Turn: latches | Four [GN 617 index plungers](https://www.zoro.com/jw-winco-gn617-6-m12x15-ak-indexing-plunger-617-6-m12x15-ak/i/G4691805/), M12, 6 mm pin, $14, two per end, 250 mm off the axle, worked by the bronze levers | Kipp K1698, $110 to $137 each |
 
 The loads and the safety reasoning behind these choices (pin forces, damping, the arc-shaped
@@ -101,13 +107,10 @@ gap) are in [structure.md](structure.md).
 
 | | Recommended | Alternative |
 | --- | --- | --- |
-| Battery | A flat LiFePO4 pack built to fit the north bay, between the two north seats: 32700 cells (32 × 70 mm, about 19 Wh each), a BMS and a steel case. Estimate $300 to $500. | A commercial power station such as the [Anker SOLIX C1000 Gen 2](https://www.ankersolix.com/products/c1000-gen2) (1,024 Wh, $429 to $500 street). It is several times taller than the 58 to 120 mm under the top, so it would need a shelf where knees and feet go. |
-| How much it holds | As [`hidden.py`](../model/gametable/geometry/hidden.py) draws the box (350 × 192 × 58 mm), there is one layer of cells: **0.4 kWh, about 1.4 h**. Let the box hang to 120 mm, still clear of every knee between the two chairs: three layers, **1.15 kWh, about 4 h** at 250 W, and 10 kg. | Two packs, the second in the south bay beside the computer |
-| Inverter | The OLED takes 120 V AC: a 300 W pure-sine inverter (estimate $100 to $200) in the south bay | A future panel module run from DC |
-| Charging | A charger in the north bay. Its lead goes to the east-wall outlet after the game and is then put away. | A cord during play only: simpler and about $500 cheaper, but it crosses the walkway, which the room rules out ([dining room brief](https://github.com/derekbreden/shuffler/blob/main/docs/mark1-dining-room.md)) |
-
-Estimates of runtime assume 90 % conversion from the cells to the screens. For a game night
-longer than the pack lasts, plug in at the break.
+| Battery | A flat 1.15 kWh LiFePO4 pack, 350 × 192 × 120 mm and about 10 kg, under the top in the long bay between the two north seats, where no knee reaches. Built from sixty 32700 cells (about 19 Wh each) with a BMS and a steel case. Estimate $300 to $500. | A commercial power station such as the [Anker SOLIX C1000 Gen 2](https://www.ankersolix.com/products/c1000-gen2) (1,024 Wh, $429 to $500 street). It is several times taller than the room under the top, so it would need a shelf where knees and feet go. |
+| How long it lasts | **About 4 hours** at 250 W, by estimate: 1.15 kWh, less about 10 % lost in conversion. A brighter board or a louder evening shortens it. | Plug in at the east wall during a break to recharge. |
+| Inverter | The OLED takes 120 V AC: a 300 W pure-sine inverter (estimate $100 to $200) in the south bay, beside the center computer | A future panel module run from DC |
+| Charging | A charger beside the battery. Its lead goes to the east-wall outlet after the game and is then put away. | A cord during play: simpler and about $500 cheaper, but it crosses the walkway, which the room rules out ([dining room brief](https://github.com/derekbreden/shuffler/blob/main/docs/mark1-dining-room.md)) |
 
 ## Serviceability: changing a screen in twenty years
 
@@ -127,7 +130,9 @@ longer than the pack lasts, plug in at the break.
 - **A 55-in OLED rated for face-up use at 4K:** none. The C-series is used outside its
   warranty conditions.
 - **Prices for Visual Planet, Zytronic and Kinetrol parts:** quote only.
-- **A flat 1 kWh LiFePO4 pack:** none found off the shelf that fits 120 mm under the top. It has to be built from cells.
+- **A flat 1 kWh LiFePO4 pack:** none found off the shelf that fits 120 mm under the top. It is built from cells.
 - **A 9-in over-travel drawer runner** for the Slide's 232 mm travel from a 230 mm box: none was priced.
 - **The Slide's tilting cradle and the Rise's 32° lean:** no off-the-shelf part does either
   motion. Both are simple custom parts (a cam slot, a printed cradle).
+
+The checks behind the power and parts numbers are in [`sims/`](../sims/); run `python3 sims/cost_bom.py`.

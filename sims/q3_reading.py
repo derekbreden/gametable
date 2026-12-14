@@ -10,7 +10,7 @@ import math
 
 import anthro as A
 import gt
-import svg as S
+import figs
 
 SEAT = gt.ALL_SEATS[0]
 
@@ -75,69 +75,8 @@ def run():
         vis = min(own_visible(variant, p) for p in ("adult", "child", "tall"))
         R.add("own screen's lit area in clear view of its owner", variant, "%.0f%% (worst of the three people)" % (100 * vis),
               gt.status(vis, lambda v: v >= 0.999, lambda v: v >= 0.95))
-    figure(data)
+    figs.reading(data)
     return R, data
-
-
-def figure(data):
-    pw, sc = 500, 0.42
-    W, H = 3 * pw + 40, 600
-    g = S.SVG(W, H)
-    g.title("Reading your own screen: angle, distance and neck",
-            "Section through a long-side seat, to scale, spec adult. Grey arc: the eyes alone cover 15-20° below horizontal; the head does the rest.")
-    for k, variant in enumerate(gt.SEATS_V):
-        ox = 20 + k * pw
-        view = S.View(-650, 520, sc, ox, 90)
-        g.text((ox + 10, 100), variant.capitalize(), 18, weight="600")
-        th = gt.T["top"]["thickness"]
-        g.poly([view(0, 0), view(330, 0), view(330, -th), view(0, -th)], stroke=S.WOOD_EDGE, fill=S.WOOD)
-        a0 = gt.APRON_OUT_V
-        g.poly([view(a0, -th), view(a0 + 32, -th), view(a0 + 32, -th - 76), view(a0, -th - 76)], stroke=S.WOOD_EDGE, fill=S.WOOD)
-        boxes, lit, ex = gt.seat_parts(SEAT, variant)
-        import q1_own_view as q1
-        for p in q1.section_profile(SEAT, variant)[0]:
-            g.poly([view(a, b) for a, b in p], stroke=S.INK, sw=0.8, fill="#8c959f")
-        l0 = SEAT.local(gt.lin((1, lit.c), (-lit.hu, lit.u)))
-        l1 = SEAT.local(gt.lin((1, lit.c), (lit.hu, lit.u)))
-        g.line(view(l0[1], l0[2]), view(l1[1], l1[2]), stroke=S.BLUE, sw=4)
-        e = gt.eye(SEAT, "adult", variant)
-        _, ev, ew = SEAT.local(e)
-        _, cv, cw = SEAT.local(lit.c)
-        _, nv, nw = SEAT.local(gt.add(SEAT.o, lit.n))
-        g.line(view(ev, ew), view(cv, cw), stroke=S.INK, sw=1.6)
-        g.line(view(cv, cw), view(cv + 160 * nv, cw + 160 * nw), stroke=S.GREEN, sw=1.6, dash="6 4")
-        g.circle(view(ev, ew), 6, stroke=S.INK, fill=S.INK)
-        # neutral gaze band
-        r = 120
-        p0 = view(ev, ew)
-        for ang, col in ((15, "#8c959f"), (20, "#8c959f")):
-            q = view(ev + r * math.cos(math.radians(ang)), ew - r * math.sin(math.radians(ang)))
-            g.line(p0, q, stroke=col, sw=1)
-        g.line(p0, view(ev + 150, ew), stroke=S.FAINT, sw=1)
-        m = data[(variant, "adult")]
-        y = 90 + (520 + 220) * sc + 22
-        col = {"PASS": S.GREEN, "MARGINAL": S.AMBER, "FAIL": S.RED, "ACCEPTED": S.MUTED}
-        hs = gt.accept(gt.status(m["head"], lambda v: v <= 25, lambda v: v <= 40), "neck")[0]
-        os_ = gt.status(m["off"], lambda v: v <= 20, lambda v: v <= 35)
-        ds = gt.status(m["dist"], lambda v: v >= 500, lambda v: v >= 350)
-        rows = [("gaze below horizontal", "%.0f°" % m["gaze"], None),
-                ("head inclination needed", "%.0f°" % m["head"], hs),
-                ("angle off the screen's normal", "%.0f°" % m["off"], os_),
-                ("eye to screen centre", "%.0f mm" % m["dist"], ds)]
-        if variant == "slide":
-            li = data[("slide", "adult leaning in")]
-            rows.append(("leaning in to the edge: head", "%.0f°" % li["head"], gt.accept(gt.status(li["head"], lambda v: v <= 25), "neck")[0]))
-        for i, (lab, val, st) in enumerate(rows):
-            g.text((ox + 14, y + 22 * i), lab, 13.5)
-            g.text((ox + 300, y + 22 * i), val, 13.5, weight="600", fill=col[st] if st else S.INK)
-            if st:
-                g.text((ox + 370, y + 22 * i), st.lower(), 12.5, fill=col[st])
-        if k == 0:
-            S.scale_bar(g, view, ox + 20, 90 + (520 + 150) * sc, 200)
-    g.legend(24, H - 28, [("line", S.INK, "eye to the screen's centre")])
-    g.legend(300, H - 28, [("dash", S.GREEN, "the screen's normal")])
-    g.legend(560, H - 28, [("line", S.BLUE, "lit face")])
-    g.save("reading-own-screen.svg")
 
 
 if __name__ == "__main__":

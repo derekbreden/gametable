@@ -1,48 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 640" width="1180" height="640" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
-<rect x="0" y="0" width="1180" height="640" rx="10" fill="#ffffff"/>
-<text x="24.0" y="34.0" font-size="20.0" text-anchor="start" fill="#1f2328" font-weight="600">One corner, seen from above through the top: how the leg is held</text>
-<text x="24.0" y="58.0" font-size="14.0" text-anchor="start" fill="#57606a">North-east quarter to scale. The other three corners mirror it.</text>
-<polygon points="40.0,414.1 716.2,414.1 716.2,110.5 40.0,110.5" fill="#e9dcc9" stroke="#8a6a4a" stroke-width="1.2"/>
-<polygon points="399.7,603.6 716.2,603.6 716.2,414.1 399.7,414.1" fill="#efe4d4" stroke="#8a6a4a" stroke-width="1.2"/>
-<polygon points="40.0,603.6 399.7,603.6 399.7,414.1 40.0,414.1" fill="#f6f8fa" stroke="#8a6a4a" stroke-width="1.2"/>
-<text x="104.4" y="511.6" font-size="14.0" text-anchor="start" fill="#57606a">opening</text>
-<text x="104.4" y="226.4" font-size="13.0" text-anchor="start" fill="#6b4f33">stile, grain along the table</text>
-<text x="513.8" y="530.0" font-size="13.0" text-anchor="start" fill="#6b4f33">end rail,</text>
-<text x="513.8" y="553.0" font-size="13.0" text-anchor="start" fill="#6b4f33">grain across</text>
-<polygon points="40.0,404.0 405.2,404.0 405.2,603.6 442.0,603.6 442.0,367.2 40.0,367.2" fill="#8c959f" stroke="#57606a" stroke-width="1.2"/>
-<text x="58.4" y="388.3" font-size="12.0" text-anchor="start" fill="#ffffff">steel ring 40 x 64 under the top</text>
-<line x1="40.0" y1="396.6" x2="423.6" y2="396.6" stroke="#1a7f37" stroke-width="3.0"/>
-<line x1="412.6" y1="603.6" x2="412.6" y2="396.6" stroke="#1a7f37" stroke-width="3.0"/>
-<rect x="129.0" y="272.6" width="6.0" height="18.0" rx="3.0" fill="#ffffff" stroke="#1f2328" stroke-width="1"/>
-<rect x="129.0" y="162.2" width="6.0" height="18.0" rx="3.0" fill="#ffffff" stroke="#1f2328" stroke-width="1"/>
-<rect x="267.0" y="272.6" width="6.0" height="18.0" rx="3.0" fill="#ffffff" stroke="#1f2328" stroke-width="1"/>
-<rect x="267.0" y="162.2" width="6.0" height="18.0" rx="3.0" fill="#ffffff" stroke="#1f2328" stroke-width="1"/>
-<polygon points="583.7,243.0 703.3,243.0 703.3,123.4 583.7,123.4" fill="#c8a97e" stroke="#6b4f33" stroke-width="1.2"/>
-<polygon points="583.7,152.8 703.3,152.8 703.3,141.8 583.7,141.8" fill="#6b4f33" stroke="#3d2b1a" stroke-width="0.8"/>
-<polygon points="673.9,243.0 684.9,243.0 684.9,123.4 673.9,123.4" fill="#6b4f33" stroke="#3d2b1a" stroke-width="0.8"/>
-<polygon points="610.4,216.3 665.6,216.3 665.6,161.1 610.4,161.1" fill="#57606a" stroke="#24292f" stroke-width="1.2"/>
-<polygon points="442.0,367.2 619.6,207.1 442.0,523.6" fill="#1a7f3733" stroke="#1a7f37" stroke-width="1.5"/>
-<line x1="442.0" y1="367.2" x2="638.0" y2="188.7" stroke="#1a7f37" stroke-width="7.0"/>
-<line x1="442.0" y1="523.6" x2="638.0" y2="188.7" stroke="#1a7f37" stroke-width="7.0"/>
-<line x1="720.0" y1="102.0" x2="754.0" y2="102.0" stroke="#1a7f37" stroke-width="6.0"/>
-<text x="766.0" y="107.0" font-size="13.0" text-anchor="start" fill="#1f2328">Braced corner: two 40 x 64 tubes and an 8 mm</text>
-<text x="766.0" y="125.0" font-size="13.0" text-anchor="start" fill="#1f2328">gusset from the ring to the leg core. Every</text>
-<text x="766.0" y="143.0" font-size="13.0" text-anchor="start" fill="#1f2328">load is carried in bending.</text>
-<rect x="728.0" y="168.0" width="20.0" height="20.0" rx="0.0" fill="#57606a"/>
-<text x="766.0" y="184.0" font-size="13.0" text-anchor="start" fill="#1f2328">Leg core 60 x 60 x 5, set 40 mm in from the</text>
-<text x="766.0" y="202.0" font-size="13.0" text-anchor="start" fill="#1f2328">leg's outer faces so it clears the tenons,</text>
-<text x="766.0" y="220.0" font-size="13.0" text-anchor="start" fill="#1f2328">bolted to the bracket through a flange with</text>
-<text x="766.0" y="238.0" font-size="13.0" text-anchor="start" fill="#1f2328">four M10.</text>
-<rect x="728.0" y="263.0" width="20.0" height="20.0" rx="0.0" fill="#6b4f33"/>
-<text x="766.0" y="279.0" font-size="13.0" text-anchor="start" fill="#1f2328">The two aprons' through-tenons, stacked, 20 to</text>
-<text x="766.0" y="297.0" font-size="13.0" text-anchor="start" fill="#1f2328">32 mm in from the outer faces: 8 mm of wood</text>
-<text x="766.0" y="315.0" font-size="13.0" text-anchor="start" fill="#1f2328">between them and the core's bore.</text>
-<line x1="720.0" y1="351.0" x2="754.0" y2="351.0" stroke="#1a7f37" stroke-width="3.0"/>
-<text x="766.0" y="356.0" font-size="13.0" text-anchor="start" fill="#1f2328">The only line where wood is screwed tight to</text>
-<text x="766.0" y="374.0" font-size="13.0" text-anchor="start" fill="#1f2328">steel: the opening edge. The opening never</text>
-<text x="766.0" y="392.0" font-size="13.0" text-anchor="start" fill="#1f2328">changes size.</text>
-<rect x="734.0" y="418.0" width="6.0" height="18.0" rx="3.0" fill="#ffffff" stroke="#1f2328" stroke-width="1"/>
-<text x="766.0" y="433.0" font-size="13.0" text-anchor="start" fill="#1f2328">Everywhere else, screws in slots across the</text>
-<text x="766.0" y="451.0" font-size="13.0" text-anchor="start" fill="#1f2328">grain, so the outer 300 mm of each stile can</text>
-<text x="766.0" y="469.0" font-size="13.0" text-anchor="start" fill="#1f2328">move 3 to 4 mm a year.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 1134" width="600" height="1134" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<rect x="0" y="0" width="600" height="1134" rx="10" fill="#ffffff"/>
+<text x="24.0" y="46.0" font-size="30.0" text-anchor="start" fill="#1f2328" font-weight="600">How each leg is held</text>
+<text x="24.0" y="88.0" font-size="21.0" text-anchor="start" fill="#57606a">One corner seen from above, through the top, to</text>
+<text x="24.0" y="116.0" font-size="21.0" text-anchor="start" fill="#57606a">scale. The other three mirror it.</text>
+<polygon points="24.0,477.6 573.9,477.6 573.9,167.4 24.0,167.4" fill="#e9dcc9" stroke="#8a6a4a" stroke-width="1.2"/>
+<polygon points="250.5,624.2 573.9,624.2 573.9,477.6 250.5,477.6" fill="#efe4d4" stroke="#8a6a4a" stroke-width="1.2"/>
+<polygon points="24.0,624.2 250.5,624.2 250.5,477.6 24.0,477.6" fill="#f6f8fa" stroke="#8a6a4a" stroke-width="1.2"/>
+<text x="38.1" y="586.6" font-size="21.0" text-anchor="start" fill="#57606a">opening</text>
+<text x="38.1" y="285.8" font-size="21.0" text-anchor="start" fill="#6b4f33">stile</text>
+<text x="381.2" y="586.6" font-size="21.0" text-anchor="start" fill="#6b4f33">end rail</text>
+<polygon points="24.0,467.3 256.2,467.3 256.2,624.2 293.8,624.2 293.8,429.7 24.0,429.7" fill="#8c959f" stroke="#57606a" stroke-width="1.2"/>
+<line x1="24.0" y1="459.7" x2="275.0" y2="459.7" stroke="#1a7f37" stroke-width="4.0"/>
+<line x1="263.7" y1="624.2" x2="263.7" y2="459.7" stroke="#1a7f37" stroke-width="4.0"/>
+<rect x="85.8" y="339.6" width="8.0" height="24.0" rx="4.0" fill="#ffffff" stroke="#1f2328" stroke-width="1"/>
+<rect x="85.8" y="217.4" width="8.0" height="24.0" rx="4.0" fill="#ffffff" stroke="#1f2328" stroke-width="1"/>
+<rect x="189.2" y="339.6" width="8.0" height="24.0" rx="4.0" fill="#ffffff" stroke="#1f2328" stroke-width="1"/>
+<rect x="189.2" y="217.4" width="8.0" height="24.0" rx="4.0" fill="#ffffff" stroke="#1f2328" stroke-width="1"/>
+<polygon points="438.5,302.8 560.7,302.8 560.7,180.6 438.5,180.6" fill="#c8a97e" stroke="#6b4f33" stroke-width="1.2"/>
+<polygon points="438.5,210.6 560.7,210.6 560.7,199.4 438.5,199.4" fill="#6b4f33" stroke="#3d2b1a" stroke-width="0.8"/>
+<polygon points="530.7,302.8 541.9,302.8 541.9,180.6 530.7,180.6" fill="#6b4f33" stroke="#3d2b1a" stroke-width="0.8"/>
+<polygon points="465.8,275.5 522.2,275.5 522.2,219.1 465.8,219.1" fill="#57606a" stroke="#24292f" stroke-width="1.2"/>
+<polygon points="293.8,429.7 475.2,266.1 293.8,589.5" fill="#b7d8bf" stroke="#1a7f37" stroke-width="1.5"/>
+<line x1="293.8" y1="429.7" x2="494.0" y2="247.3" stroke="#1a7f37" stroke-width="8.0"/>
+<line x1="293.8" y1="589.5" x2="494.0" y2="247.3" stroke="#1a7f37" stroke-width="8.0"/>
+<line x1="24.0" y1="651.2" x2="64.0" y2="651.2" stroke="#1a7f37" stroke-width="8.0"/>
+<text x="80.0" y="658.2" font-size="21.0" text-anchor="start" fill="#1f2328">Braced corner: two steel tubes and a steel</text>
+<text x="80.0" y="686.2" font-size="21.0" text-anchor="start" fill="#1f2328">plate tie the ring to the leg's core.</text>
+<rect x="32.0" y="709.2" width="24.0" height="24.0" rx="0.0" fill="#57606a"/>
+<text x="80.0" y="728.2" font-size="21.0" text-anchor="start" fill="#1f2328">Steel core in the leg, bolted to the brace</text>
+<text x="80.0" y="756.2" font-size="21.0" text-anchor="start" fill="#1f2328">with four bolts, so the legs come off for</text>
+<text x="80.0" y="784.2" font-size="21.0" text-anchor="start" fill="#1f2328">moving.</text>
+<rect x="32.0" y="807.2" width="24.0" height="24.0" rx="0.0" fill="#6b4f33"/>
+<text x="80.0" y="826.2" font-size="21.0" text-anchor="start" fill="#1f2328">The aprons' wedged tenons pass through the</text>
+<text x="80.0" y="854.2" font-size="21.0" text-anchor="start" fill="#1f2328">leg beside the core, 8 mm of wood between.</text>
+<line x1="24.0" y1="889.2" x2="64.0" y2="889.2" stroke="#1a7f37" stroke-width="4.0"/>
+<text x="80.0" y="896.2" font-size="21.0" text-anchor="start" fill="#1f2328">The only line where the wood is screwed</text>
+<text x="80.0" y="924.2" font-size="21.0" text-anchor="start" fill="#1f2328">tight to the steel: the edge of the</text>
+<text x="80.0" y="952.2" font-size="21.0" text-anchor="start" fill="#1f2328">opening.</text>
+<rect x="40.0" y="974.2" width="8.0" height="24.0" rx="4.0" fill="#ffffff" stroke="#1f2328" stroke-width="1"/>
+<text x="80.0" y="994.2" font-size="21.0" text-anchor="start" fill="#1f2328">Everywhere else the screws sit in slots, so</text>
+<text x="80.0" y="1022.2" font-size="21.0" text-anchor="start" fill="#1f2328">the outer wood can move with the seasons.</text>
+<rect x="32.0" y="1045.2" width="24.0" height="24.0" rx="0.0" fill="#8c959f"/>
+<text x="80.0" y="1064.2" font-size="21.0" text-anchor="start" fill="#1f2328">The steel ring under the top, around the</text>
+<text x="80.0" y="1092.2" font-size="21.0" text-anchor="start" fill="#1f2328">opening.</text>
 </svg>

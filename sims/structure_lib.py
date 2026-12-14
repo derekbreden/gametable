@@ -90,44 +90,90 @@ class Card:
         return path
 
 
+def wrap(s, size, width):
+    """Split s into lines that fit width px at font size (about 0.55 em per character)."""
+    per = max(8, int(width / (0.55 * size)))
+    lines, line = [], ""
+    for w in s.split():
+        if line and len(line) + 1 + len(w) > per:
+            lines.append(line)
+            line = w
+        else:
+            line = (line + " " + w).strip()
+    if line:
+        lines.append(line)
+    return lines
+
+
+# Phone-sized cards: 600 px wide, so the smallest text (21 px) is 3.5 % of the width.
+W_PHONE = 600
+T_TITLE, T_BODY, T_SMALL = 30, 23, 21
+
+
+def head(c, title, subtitle, y=0):
+    """Title and subtitle at the top of a card; returns the y below them."""
+    y += 46
+    for ln in wrap(title, T_TITLE, c.w - 48):
+        c.text(24, y, ln, T_TITLE, weight="600")
+        y += 38
+    y += 4
+    for ln in wrap(subtitle, T_SMALL, c.w - 48):
+        c.text(24, y, ln, T_SMALL, fill=MUTED)
+        y += 28
+    return y + 14
+
+
 def hbars(name, title, subtitle, rows, unit, fmt="%.0f", threshold=None, threshold_label=None,
-          stacked_keys=None, label_w=330, width=1100, xmax=None):
-    """Horizontal bars. rows: [(label, value)] or, with stacked_keys, [(label, {key: value})]."""
-    bar_h, gap, top = 30, 14, 96
-    legend_h = 36 if stacked_keys else 0
-    h = top + legend_h + len(rows) * (bar_h + gap) + 60
-    c = Card(width, h)
-    c.text(24, 36, title, 20, weight="600")
-    c.text(24, 62, subtitle, 14, fill=MUTED)
+          stacked_keys=None, xmax=None, **_):
+    """Horizontal bars for a phone: each label on its own line above its bar, the value after it.
+    rows: [(label, value)] or, with stacked_keys, [(label, {key: value})]."""
+    W = W_PHONE
+    tmp = Card(W, 10)
+    y = head(tmp, title, subtitle)
+    items_head = tmp.items[1:]
     totals = [sum(v.values()) if stacked_keys else v for _, v in rows]
-    vmax = xmax or max(totals + ([threshold] if threshold else [])) * 1.12
-    x0, plot_w = label_w, width - label_w - 150
-    y = top
+    vmax = xmax or max(totals + ([threshold] if threshold else [])) * 1.0
+    x0, plot_w = 24, W - 24 - 150
+    body = Card(W, 10)
     if stacked_keys:
-        lx = x0
+        lx, ly = 24, y
         for i, k in enumerate(stacked_keys):
-            c.rect(lx, y - 4, 14, 14, PALETTE[i % len(PALETTE)])
-            c.text(lx + 20, y + 8, k, 13, fill=MUTED)
-            lx += 26 + 7.6 * len(k) + 18
-        y += legend_h
-    y_first = y
+            wk = 30 + 0.55 * T_SMALL * len(k) + 22
+            if lx + wk > W - 10:
+                lx, ly = 24, ly + 34
+            body.rect(lx, ly - 18, 20, 20, PALETTE[i % len(PALETTE)])
+            body.text(lx + 28, ly, k, T_SMALL, fill=MUTED)
+            lx += wk
+        y = ly + 30
+    bar_ys = []
+    bar_h = 30
     for (label, v), tot in zip(rows, totals):
-        c.text(x0 - 12, y + bar_h * 0.68, label, 14, anchor="end")
+        body.text(x0, y + 22, label, T_BODY)
+        y += 32
+        bar_ys.append(y)
         if stacked_keys:
             xx = x0
             for i, k in enumerate(stacked_keys):
                 w = plot_w * v.get(k, 0) / vmax
                 if w > 0:
-                    c.rect(xx, y, w, bar_h, PALETTE[i % len(PALETTE)])
+                    body.rect(xx, y, w, bar_h, PALETTE[i % len(PALETTE)])
                 xx += w
         else:
-            c.rect(x0, y, plot_w * v / vmax, bar_h, PALETTE[2])
-        lab = "${:,.0f}".format(tot) if fmt == "money" else (fmt % tot) + " " + unit
-        c.text(x0 + plot_w * tot / vmax + 8, y + bar_h * 0.68, lab, 14, weight="600")
-        y += bar_h + gap
-    c.line(x0, y_first - 6, x0, y - gap + 6, stroke=MUTED)
+            body.rect(x0, y, max(plot_w * v / vmax, 3), bar_h, PALETTE[2])
+        lab = "${:,.0f}".format(tot) if fmt == "money" else (fmt % tot) + (" " + unit if unit else "")
+        lx = x0 + max(plot_w * tot / vmax, 3) + 10
+        if threshold:
+            tx = x0 + plot_w * threshold / vmax
+            if lx - 14 < tx < lx + 0.6 * T_BODY * len(lab):
+                lx = tx + 12
+        body.text(lx, y + 23, lab, T_BODY, weight="600")
+        y += bar_h + 24
     if threshold:
         tx = x0 + plot_w * threshold / vmax
-        c.line(tx, y_first - 10, tx, y - gap + 10, stroke=RED, sw=2, dash="6 4")
-        c.text(tx, y + 16, threshold_label, 13, anchor="middle", fill=RED)
+        for by in bar_ys:
+            body.line(tx, by - 6, tx, by + bar_h + 6, stroke=RED, sw=3, dash="6 4")
+        body.text(tx, y + 6, threshold_label, T_SMALL, anchor="middle", fill=RED)
+        y += 24
+    c = Card(W, y + 16)
+    c.items += items_head + body.items[1:]
     return c.save(name)

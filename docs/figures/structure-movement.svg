@@ -1,31 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 410" width="1100" height="410" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
-<rect x="0" y="0" width="1100" height="410" rx="10" fill="#ffffff"/>
-<text x="24.0" y="36.0" font-size="20.0" text-anchor="start" fill="#1f2328" font-weight="600">Seasonal wood movement against the room the table gives it</text>
-<text x="24.0" y="62.0" font-size="14.0" text-anchor="start" fill="#57606a">mm, for a 5 % swing in moisture content (dry winter to humid summer), flat-sawn walnut.</text>
-<rect x="380.0" y="78.0" width="14.0" height="14.0" rx="0.0" fill="#cf222e"/>
-<text x="400.0" y="90.0" font-size="13.0" text-anchor="start" fill="#57606a">movement to absorb</text>
-<rect x="570.0" y="78.0" width="14.0" height="14.0" rx="0.0" fill="#1a7f37"/>
-<text x="590.0" y="90.0" font-size="13.0" text-anchor="start" fill="#57606a">room the spec gives it</text>
-<text x="368.0" y="136.0" font-size="14.0" text-anchor="end" fill="#1f2328">Three veneered leaves in the opening</text>
-<rect x="380.0" y="110.0" width="120.0" height="16.0" rx="0.0" fill="#cf222e"/>
-<text x="506.0" y="123.0" font-size="13.0" text-anchor="start" fill="#1f2328">1.3</text>
-<rect x="380.0" y="130.0" width="373.3" height="16.0" rx="0.0" fill="#1a7f37"/>
-<text x="759.3" y="143.0" font-size="13.0" text-anchor="start" fill="#1f2328">4.0</text>
-<text x="368.0" y="198.0" font-size="14.0" text-anchor="end" fill="#1f2328">Veneered Turn face in its reveal</text>
-<rect x="380.0" y="172.0" width="65.9" height="16.0" rx="0.0" fill="#cf222e"/>
-<text x="451.9" y="185.0" font-size="13.0" text-anchor="start" fill="#1f2328">0.7</text>
-<rect x="380.0" y="192.0" width="280.0" height="16.0" rx="0.0" fill="#1a7f37"/>
-<text x="666.0" y="205.0" font-size="13.0" text-anchor="start" fill="#1f2328">3.0</text>
-<text x="368.0" y="260.0" font-size="14.0" text-anchor="end" fill="#1f2328">End rail face, either way of its mean</text>
-<rect x="380.0" y="234.0" width="219.9" height="16.0" rx="0.0" fill="#cf222e"/>
-<text x="605.9" y="247.0" font-size="13.0" text-anchor="start" fill="#1f2328">2.4</text>
-<rect x="380.0" y="254.0" width="280.0" height="16.0" rx="0.0" fill="#1a7f37"/>
-<text x="666.0" y="267.0" font-size="13.0" text-anchor="start" fill="#1f2328">3.0</text>
-<text x="368.0" y="322.0" font-size="14.0" text-anchor="end" fill="#1f2328">Glass in the opening (fixed to steel)</text>
-<rect x="380.0" y="296.0" width="1.5" height="16.0" rx="0.0" fill="#cf222e"/>
-<text x="387.5" y="309.0" font-size="13.0" text-anchor="start" fill="#1f2328">0.0</text>
-<rect x="380.0" y="316.0" width="280.0" height="16.0" rx="0.0" fill="#1a7f37"/>
-<text x="666.0" y="329.0" font-size="13.0" text-anchor="start" fill="#1f2328">3.0</text>
-<line x1="380.0" y1="100.0" x2="380.0" y2="358.0" stroke="#57606a" stroke-width="1.0"/>
-<text x="24.0" y="378.0" font-size="13.0" text-anchor="start" fill="#57606a">Every green bar is longer than its red bar: nothing in the top jams, opens or splits with the seasons.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 644" width="600" height="644" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<rect x="0" y="0" width="600" height="644" rx="10" fill="#ffffff"/>
+<text x="24.0" y="46.0" font-size="30.0" text-anchor="start" fill="#1f2328" font-weight="600">Room for the seasons</text>
+<text x="24.0" y="88.0" font-size="21.0" text-anchor="start" fill="#57606a">mm, for a 5 % swing in moisture from dry winter</text>
+<text x="24.0" y="116.0" font-size="21.0" text-anchor="start" fill="#57606a">to humid summer. Red: how far the part moves.</text>
+<text x="24.0" y="144.0" font-size="21.0" text-anchor="start" fill="#57606a">Green: the room it has.</text>
+<text x="24.0" y="208.0" font-size="23.0" text-anchor="start" fill="#1f2328">Three leaves in their opening</text>
+<rect x="24.0" y="220.0" width="138.9" height="24.0" rx="0.0" fill="#cf222e"/>
+<text x="172.9" y="240.0" font-size="21.0" text-anchor="start" fill="#1f2328">1.3</text>
+<rect x="24.0" y="250.0" width="432.0" height="24.0" rx="0.0" fill="#1a7f37"/>
+<text x="466.0" y="270.0" font-size="21.0" text-anchor="start" fill="#1f2328">4.0</text>
+<text x="24.0" y="320.0" font-size="23.0" text-anchor="start" fill="#1f2328">Turn face in its gap</text>
+<rect x="24.0" y="332.0" width="76.2" height="24.0" rx="0.0" fill="#cf222e"/>
+<text x="110.2" y="352.0" font-size="21.0" text-anchor="start" fill="#1f2328">0.7</text>
+<rect x="24.0" y="362.0" width="324.0" height="24.0" rx="0.0" fill="#1a7f37"/>
+<text x="358.0" y="382.0" font-size="21.0" text-anchor="start" fill="#1f2328">3.0</text>
+<text x="24.0" y="432.0" font-size="23.0" text-anchor="start" fill="#1f2328">End rail, either way</text>
+<rect x="24.0" y="444.0" width="254.5" height="24.0" rx="0.0" fill="#cf222e"/>
+<text x="288.5" y="464.0" font-size="21.0" text-anchor="start" fill="#1f2328">2.4</text>
+<rect x="24.0" y="474.0" width="324.0" height="24.0" rx="0.0" fill="#1a7f37"/>
+<text x="358.0" y="494.0" font-size="21.0" text-anchor="start" fill="#1f2328">3.0</text>
+<text x="24.0" y="544.0" font-size="23.0" text-anchor="start" fill="#1f2328">Glass in the opening</text>
+<rect x="24.0" y="556.0" width="3.0" height="24.0" rx="0.0" fill="#cf222e"/>
+<text x="37.0" y="576.0" font-size="21.0" text-anchor="start" fill="#1f2328">0.0</text>
+<rect x="24.0" y="586.0" width="324.0" height="24.0" rx="0.0" fill="#1a7f37"/>
+<text x="358.0" y="606.0" font-size="21.0" text-anchor="start" fill="#1f2328">3.0</text>
 </svg>

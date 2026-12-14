@@ -3,7 +3,7 @@ import math
 
 import anthro as A
 import gt
-import svg as S
+import figs
 
 CH = gt.CHAIR
 SEAT_W, SEAT_D = CH["seat"]
@@ -96,65 +96,8 @@ def run():
     st = gt.status(corner, lambda v: v >= A.EDGE_EDGE_PAST, lambda v: v >= A.EDGE_NO_TRAFFIC)
     st, note = gt.accept(st, "walkway") if st == "MARGINAL" else (st, "")
     R.add("table's north-east corner to the leaf caddy", "leaf", "%.0f mm (NKBA walkway %.0f)" % (corner, A.EDGE_EDGE_PAST), st, note)
-    figure(sides, face)
+    figs.seating(sides, face)
     return R, None
-
-
-def figure(sides, caddy_face):
-    W, H = 1130, 1180
-    g = S.SVG(W, H)
-    g.title("Seating: six chairs, the legs, and the room around them",
-            "Plan of the dining zone, to scale. Solid chairs: seated position. Dashed: tucked in. Bars along the edge: a 610 mm place (NKBA).")
-    room = gt.ROOM
-    sc = 0.24
-    view = S.View(-2150, 2060, sc, 40, 90)
-    g.text(view(0, -1900), "open to the living room", 12.5, anchor="middle", fill=S.MUTED)
-    zx, zy = room["east_wall_x"], room["north_wall_y"]
-    g.line(view(-2150, zy), view(zx, zy), stroke=S.INK, sw=3)
-    g.line(view(zx, zy), view(zx, -zy), stroke=S.INK, sw=3)
-    d = room["door"]
-    g.line(view(d["center_x"] - d["width"] / 2, zy), view(d["center_x"] + d["width"] / 2, zy), stroke="#f0b400", sw=7)
-    g.text(view(0, zy + 60), "north sliding door", 12.5, anchor="middle", fill=S.AMBER)
-    g.poly([view(-2400, -1200), view(-2038, -1200), view(-2038, 1200), view(-2400, 1200)], stroke=S.MUTED, fill="#e8e3dc")
-    g.text(view(-2100, 1260), "kitchen island", 12, fill=S.MUTED)
-    S.plan_outline(g, view)
-    for lr in leg_rects():
-        g.rect(*view(lr[0], lr[3]), view.len(lr[2] - lr[0]), view.len(lr[3] - lr[1]), stroke=S.INK, fill="#5b3a26")
-    for s in gt.ALL_SEATS:
-        for out, dash in ((CH["tucked_center_outside_edge"], "4 3"), (CH["seated_center_outside_edge"], None)):
-            cr = chair_rect(s, out)
-            p = view(cr[0], cr[3])
-            if dash:
-                g.raw('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="none" stroke="%s" stroke-width="1" stroke-dasharray="4 3"/>' % (
-                    p[0], p[1], view.len(cr[2] - cr[0]), view.len(cr[3] - cr[1]), S.MUTED))
-            else:
-                g.rect(p[0], p[1], view.len(cr[2] - cr[0]), view.len(cr[3] - cr[1]), stroke=S.INK, fill="#e6dccb")
-        a = s.w(-A.PLACE_WIDTH / 2, 12, 0)
-        b = s.w(A.PLACE_WIDTH / 2, 12, 0)
-        g.line(view(a[0], a[1]), view(b[0], b[1]), stroke=S.GREEN, sw=4)
-    caddy = gt.LEAF["caddy"]
-    cx, cy = caddy["at"]
-    fd, fw = caddy["footprint"]
-    g.rect(*view(cx - fd / 2, cy + fw / 2), view.len(fd), view.len(fw), stroke=S.INK, fill="#8a6a4a")
-    g.text(view(cx - fd / 2 - 30, cy + fw / 2 + 50), "leaf caddy", 12, anchor="end", halo=True)
-
-    def dim(p, q, label, col=S.INK, off=(0, 0)):
-        g.line(view(*p), view(*q), stroke=col, sw=1.2)
-        for r in (p, q):
-            g.circle(view(*r), 2.5, stroke=col, fill=col)
-        m = view((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
-        g.text((m[0] + off[0], m[1] + off[1]), label, 12.5, anchor="middle", fill=col, weight="600", halo=True)
-    stat = lambda v: S.GREEN if v >= A.EDGE_WALK_PAST else S.AMBER if v >= A.EDGE_EDGE_PAST else S.RED
-    dim((300, gt.W2), (300, zy), "%.0f" % sides["north wall"], stat(sides["north wall"]), (30, 0))
-    dim((gt.L2, -600), (zx, -600), "%.0f" % sides["east wall"], stat(sides["east wall"]), (0, -8))
-    c_end = gt.LEAF["caddy"]["at"][1] - gt.LEAF["caddy"]["footprint"][1] / 2
-    corner = math.hypot(caddy_face - gt.L2, c_end - gt.W2)
-    dim((gt.L2, gt.W2), (caddy_face, c_end), "%.0f" % corner, stat(corner), (0, 22))
-    dim((-gt.L2, -600), (-2038, -600), "%.0f" % sides["west island"], stat(sides["west island"]), (0, -8))
-    dim((-460, -gt.W2 - 60), (460, -gt.W2 - 60), "920 between places", S.INK, (0, 18))
-    g.legend(40, H - 70, [("line", S.GREEN, "610 mm place at the edge (NKBA)"), ("box", "#5b3a26", "leg, 130 mm square at the top")])
-    g.legend(420, H - 70, [("line", S.GREEN, "edge to wall: room to walk behind a seated diner (44 in)"), ("line", S.AMBER, "only room to edge past a seated diner (36 in)"), ("line", S.RED, "less than 36 in")])
-    g.save("seating-plan.svg")
 
 
 if __name__ == "__main__":

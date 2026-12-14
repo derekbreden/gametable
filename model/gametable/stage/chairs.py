@@ -268,12 +268,13 @@ def placements(spec: dict, pose="tucked", jitter: float = 1.0, seats=None):
         ix, iy = p["in"]
         rng = mesh.jitter_rng("chair", sid)
         if this == "seated":
-            d = chairs["seated_center_outside_edge"] + rng.uniform(-25, 35) * jitter
-            turn = rng.uniform(-7, 7) * jitter
-            side = rng.uniform(-30, 30) * jitter
+            # pushed back by someone standing up: further out, swung a little toward the side they left by
+            d = chairs["seated_center_outside_edge"] + rng.uniform(0, 75) * jitter
+            turn = rng.choice((-1, 1)) * rng.uniform(4, 12) * jitter
+            side = rng.uniform(-45, 45) * jitter
         else:
             d = chairs["tucked_center_outside_edge"] + rng.uniform(-6, 14) * jitter
-            turn = rng.uniform(-1.8, 1.8) * jitter
+            turn = rng.uniform(-1.8, 1.8) * jitter + (4.5 * jitter if sid == 3 else 0.0)
             side = rng.uniform(-12, 12) * jitter
         rx, ry = iy, -ix  # the sitter's right
         x = ax - ix * d + rx * side

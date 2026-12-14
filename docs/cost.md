@@ -1,15 +1,15 @@
 # What it costs
 
-One table costs about **$22,000 to $41,000**, depending on the combination and on which real
-parts are chosen. At the middle of every estimate, it is **$28,400 to $33,100**. Commissioned
-joinery is a little over half of that. The screens and computers are about a fifth.
+One table costs about **$22,000 to $41,000**, and $28,000 to $33,000 at the middle of every
+estimate. That is an estimate from retail prices seen on 2026-12-14 and an assumed joinery
+rate, not a quote. Paying a furniture maker is a little over half of it. The screens and
+computers are about a fifth, and the walnut itself is under a tenth.
 
-These are **estimates**, with prices seen on **2026-12-14**. Each line has a low price (the
-cheaper real part that still does the job) and a high one (the recommended part). Where no
-price could be found, the figure is an estimate and is marked *est.* below. Parts and links are
-in [hardware.md](hardware.md). The numbers come from [`sims/cost_bom.py`](../sims/cost_bom.py).
+![Cost by category for the six versions](figures/cost-totals.svg)
 
-![Cost by category for the six combinations](figures/cost-totals.svg)
+Each line below has a low price (the cheaper real part that still does the job) and a high
+one (the recommended part). Where no price could be found, the figure is an estimate and is
+marked *est.* Parts and links are in [hardware.md](hardware.md).
 
 ## Totals
 
@@ -72,7 +72,7 @@ The walnut itself, about 150 board feet, is only $2,100 to $2,900.
 
 | Variant, against Leaf + Fold | Lines added or swapped | Low | High | Joinery hours |
 | --- | --- | --- | --- | --- |
-| Turn center (replaces leaves, core, display tray) | Honeycomb core for the slab face (*est.*); igubal EFOM-25 bearings ×2 ($21.51 each); rotary damper(s) (*est.*); 4 index plungers (GN 617 at $14, or Kipp at $137); machined trunnion shafts (*est.*); aluminium cassette and guard trough (*est.*); two bronze latch levers (*est.*) | +$1,940 | +$3,860 | +20 |
+| Turn center (replaces leaves, core, display tray) | Honeycomb core for the slab face (*est.*); igubal EFOM-25 bearings ×2 ($21.51 each); rotary damper(s) (*est.*); 4 index plungers (GN 617 at $14, or Kipp at $137); machined trunnion shafts (*est.*); aluminum cassette and steel guard pan (*est.*); two bronze latch levers (*est.*) | +$1,940 | +$3,860 | +20 |
 | Rise seats (replace Fold hinges) | 6 × Actuonix L16-140 ($63 to $88) with guides, tilt link and driver (*est.* $60 to $110 each) | −$1,010 | −$1,070 | −12 |
 | Slide seats (replace bars and hinges) | 6 × 13-in slate (Waveshare $173, or a $390 tablet); 6 pairs of 9-in runners ($26 to $55; the over-travel model the spec now asks for is not priced) and cradle (*est.*) | −$140 | +$1,710 | +12 |
 
@@ -93,3 +93,5 @@ The walnut itself, about 150 board feet, is only $2,100 to $2,900.
   steel skeleton, and it has six mechanisms, so the hours are three to four times as many.
 - **Not counted:** the steelwork's welding and the electronics assembly, assumed done in the
   home shop; software; shipping; sales tax.
+
+The numbers come from [`sims/cost_bom.py`](../sims/cost_bom.py): run `python3 sims/cost_bom.py --figs`.

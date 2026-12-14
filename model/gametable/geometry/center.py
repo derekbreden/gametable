@@ -35,11 +35,10 @@ def screen_stack(ctx: Ctx, names, hx, hy, active, z_glass_top, glass_t, xform=No
 
 # ---------------------------------------------------------------- leaf
 
-def leaf_path(d, x0, xt, yt, z_rest, z_stand):
+def leaf_path(d, x0, xt, yt, z_rest, z_stand, z_above):
     """The leaf's center and its turn about Y, as functions of its own time s in 0…1."""
     z_lift = z_rest + 60
-    z_high = d.z_top + 420
-    z_above = z_stand + 300
+    z_high = d.z_top + 520
 
     def at(s):
         if s < 0.12:
@@ -77,10 +76,11 @@ def build_leaf(ctx: Ctx):
     z_leaf0 = d.z_top - leaf_t
     total = sum(sz[0] for sz in sizes) + gap * (count - 1)
 
-    # the caddy, and where each leaf stands in it
+    # the leaf case, and where each leaf stands in it
     caddy = v["caddy"]
-    slots = build_caddy(ctx, caddy, leaf_t, leaf_w)
-    pull_r = lv["pull"]["diameter"] / 2
+    slots = build_case(ctx, caddy, sizes, leaf_t, leaf_w)
+    pull = lv["pull"]
+    pl, pw = pull["plate"]
     x_left = -total / 2
     for k in range(count):
         name = f"leaf_{k + 1}"
@@ -95,25 +95,39 @@ def build_leaf(ctx: Ctx):
         z_rest = d.z_top - leaf_t / 2
         leaf = solid(name, box(xa, xb, -leaf_w / 2 - 20, leaf_w / 2 + 20, z_leaf0, d.z_top), ctx.table)
         kit.boolean(leaf, [solid("_well", leaf_well(ctx, "leaves"), ctx.table)], "INTERSECT")
-        cup_cut = solid("_cup", cyl_z(pull_r + 0.15, d.z_top - 8, d.z_top + 3, 0, 0, 48, x0, 0), ctx.table)
-        kit.boolean(leaf, [cup_cut])
+        # a flush campaign pull, centred across the leaf, near its south end
+        py = -(leaf_w / 2 - pull["from_end"])
+        kit.boolean(leaf, [solid("_pull", rbox(pl / 2 + 0.15, pw / 2 + 0.15, 2.65, [(0, d.z_top - 6.5), (0, d.z_top + 3)],
+                                               4, x0, py), ctx.table)])
         frame = frame_matrix((x0, 0, z_rest), *ROT_Z90)
         kit.bevel(leaf, 0.5, 2, 40)
         finish(leaf, "walnut", frame=frame)
-        # flush ring pull: a bronze cup with a ring lying in it
-        cup = solid(f"leaf_pull_{k + 1}", cyl_z(pull_r, d.z_top - 8, d.z_top, 0.4, 0.4, 48, x0, 0), ctx.table)
-        kit.boolean(cup, [solid("_rec", cyl_z(pull_r - 3, d.z_top - 6, d.z_top + 2, 0.6, 0, 40, x0, 0), ctx.table)])
-        kit.bevel(cup, 0.4, 2, 40)
-        finish(cup, "bronze", part="leaf_pull")
-        rv, rf = torus(pull_r - 6.5, 1.6, 40, 10)
-        ring = solid(f"leaf_ring_{k + 1}", ([(x + x0, y, z + d.z_top - 4.3) for x, y, z in rv], rf), ctx.table)
-        finish(ring, "bronze", part="leaf_ring", uv=False)
-
+        plate = solid(f"leaf_pull_{k + 1}", rbox(pl / 2, pw / 2, 2.5, prof_round(d.z_top - 6, d.z_top, 0, 0.4, 2), 4,
+                                                  x0, py), ctx.table)
+        kit.boolean(plate, [solid("_rec", rbox(pl / 2 - 4, pw / 2 - 4, 1.5, [(0, d.z_top - 3.5), (0, d.z_top + 1)], 4,
+                                               x0, py), ctx.table)])
+        kit.bevel(plate, 0.3, 2, 40)
+        finish(plate, "bronze", part="leaf_pull", uv=False)
+        plate["gt_label"] = "Flush campaign pull"
+        # the bail lies folded in the recess, pivoting at the plate's north side
+        zb = d.z_top - 3.5 + 1.25
+        bx, by0, by1 = pl / 2 - 6.5, py + pw / 2 - 6, py - pw / 2 + 6
+        path2 = kit.fillet([(x0 - bx, by0), (x0 - bx, by1), (x0 + bx, by1), (x0 + bx, by0)], [0, 2.5, 2.5, 0], 4)
+        bail = kit.tube_path(f"leaf_bail_{k + 1}", [(x, y, zb) for x, y in path2], 1.2, ctx.table)
+        finish(bail, "bronze", part="leaf_bail", uv=False, weighted=False)
+        bail["gt_label"] = "Folding bail of the pull"
+        pins = []
+        for sx in (-1, 1):
+            pv, pf = cyl_x(1.8, -2.5, 2.5, 0.3, 16)
+            pin = solid(f"leaf_bail_pivot_{k + 1}_{'ab'[sx > 0]}",
+                        ([(x + x0 + sx * bx, y + by0, z + zb) for x, y, z in pv], pf), ctx.table)
+            finish(pin, "bronze", part="leaf_bail_pivot", uv=False)
+            pins.append(pin)
         mover = kit.empty(f"leaf_motion_{k + 1}", ctx.table, frame_matrix((x0, 0, z_rest)))
-        for ob in (leaf, cup, ring):
+        for ob in [leaf, plate, bail] + pins:
             kit.parent(ob, mover)
-        slot_x = slots[k]   # the east leaf goes first, to the slot nearest the wall
-        path = leaf_path(d, x0, slot_x[0], slot_x[1], z_rest, slot_x[2] + leaf_l / 2 + 0.5)
+        sx_, sy_, z_stand, z_above = slots[k]   # the east leaf goes first, to the slot nearest the wall
+        path = leaf_path(d, x0, sx_, sy_, z_rest, z_stand, z_above)
         # strictly one at a time, east end first, with a short rest between leaves
         windows = [(0.0, 0.30), (0.34, 0.64), (0.68, 1.0)]
         start, end = windows[min(count - 1 - k, len(windows) - 1)]
@@ -125,79 +139,93 @@ def build_leaf(ctx: Ctx):
         motion.animate(mover, "center", fn)
 
 
-def build_caddy(ctx: Ctx, caddy, leaf_t, leaf_w):
-    """A walnut stand by the east wall: two cheeks on bronze shoes, a slotted base, bronze rails.
-    Returns each slot's (x, y, z of the slot floor) from the room side to the wall."""
+def build_case(ctx: Ctx, caddy, sizes, leaf_t, leaf_w):
+    """The leaf case: a low walnut case by the east wall on four bronze feet, its top slotted three times
+    with bronze-lined slots. The leaves slide down through them and stand on felt, their top edges showing.
+    Returns, per leaf, its slot's (x, y), the leaf centre's height standing, and its height just above."""
     cx, cy = caddy["at"]
     dx, dy = caddy["footprint"]
     height = caddy["height"]
     pitch = caddy["slot_pitch"]
     n = caddy["slots"]
-    x0, x1 = cx - dx / 2, cx + dx / 2
-    cheek_t = (dy - leaf_w - 2) / 2
-    shoe_h = 18
-    # cheeks: an arch between two feet, rounded shoulders
-    poly = kit.fillet([(x0 + 40, shoe_h), (x0, shoe_h), (x0, height), (x1, height), (x1, shoe_h), (x1 - 40, shoe_h)],
-                      [0, 0, 30, 30, 0, 0], 8)
-    arch = [(cx + (x1 - x0 - 80) / 2 * math.cos(a), shoe_h + 22 * math.sin(a))
-            for a in [math.pi * i / 12 for i in range(1, 12)]]
-    outline = poly + arch   # counter-clockwise in (x, z)
+    show = caddy.get("leaf_shows", 35)
+    foot_h, side_t, end_t, top_t, bottom_t, over = 16.0, 16.0, 18.0, 22.0, 10.0, 5.0
+    hx, hy = dx / 2 - over, dy / 2 - over          # the carcass, under the top's overhang
+    z_c0, z_c1 = foot_h, height - top_t
+    parts = []
+
+    line_z = height - top_t - 36                   # a bronze line let in round the case, echoing the table's
+    def wood(name, mesh, frame, part, inlay=False):
+        ob = solid(name, mesh, ctx.table)
+        if inlay:
+            kit.boolean(ob, [solid("_groove", frame_prism(hx + 2, hy + 2, hx - 1.5, hy - 1.5, line_z - 1.5, line_z + 1.5,
+                                                          cx, cy), ctx.table)])
+        kit.bevel(ob, 0.6, 2, 40)
+        finish(ob, "walnut", frame=frame, part=part)
+        parts.append(ob)
+        return ob
+    # two long sides (grain along the case), two ends (grain up), a bottom
+    for side, sx in (("room", -1), ("wall", 1)):
+        xo = cx + sx * hx
+        xa, xb = sorted((xo, xo - sx * side_t))
+        wood(f"leaf_case_side_{side}", rbox((xb - xa) / 2, hy, 2.5, prof_round(z_c0, z_c1, 1.0, 0, 2), 3, (xa + xb) / 2, cy),
+             frame_matrix(((xa + xb) / 2, cy, (z_c0 + z_c1) / 2), *ROT_Z90), "leaf_case_side", inlay=True)
+    for end, sy in (("south", -1), ("north", 1)):
+        yo = cy + sy * hy
+        ya, yb = sorted((yo, yo - sy * end_t))
+        wood(f"leaf_case_end_{end}", box(cx - hx + side_t + 0.05, cx + hx - side_t - 0.05, ya, yb, z_c0, z_c1),
+             frame_matrix((cx, (ya + yb) / 2, (z_c0 + z_c1) / 2), *GRAIN_UP), "leaf_case_end", inlay=True)
+    iy = hy - end_t - 0.05
+    ix = hx - side_t - 0.05
+    wood("leaf_case_bottom", box(cx - ix, cx + ix, cy - iy, cy + iy, z_c0, z_c0 + bottom_t),
+         frame_matrix((cx, cy, z_c0 + bottom_t / 2), *ROT_Z90), "leaf_case_bottom")
+    # the top, slotted, with a bronze liner in each slot
     slot_xs = [cx + (i - (n - 1) / 2) * pitch for i in range(n)]
-    base_z0, base_z1 = 42, 80
-    groove_d = 16
-    for side, s in (("south", -1), ("north", 1)):
-        yo = cy + s * dy / 2
-        yi = yo - s * cheek_t
-        ya, yb = sorted((yo, yi))
-        mesh = prism(outline, ya, yb)
-        # prism gives (x, z, y); map so x stays x, local y becomes world z
-        verts = [(x, z, y) for x, y, z in mesh[0]]
-        faces = [tuple(reversed(f)) for f in mesh[1]]
-        cheek = solid(f"caddy_cheek_{side}", (verts, faces), ctx.table)
-        grooves = []
-        for sx in slot_xs:
-            g = box(sx - leaf_t / 2 - 2, sx + leaf_t / 2 + 2, yi - 4 if s > 0 else yi - 1, yi + 1 if s > 0 else yi + 4,
-                    base_z1 - 2, height + 5)
-            grooves.append(solid("_g", g, ctx.table))
-        kit.boolean(cheek, grooves)
-        kit.bevel(cheek, 1.2, 3, 40)
-        finish(cheek, "walnut", frame=frame_matrix((cx, (ya + yb) / 2, height / 2), *GRAIN_UP))
-        for foot, (fa, fb) in (("a", (x0, x0 + 40)), ("b", (x1 - 40, x1))):
-            shoe = solid(f"caddy_shoe_{side}_{foot}",
-                         rbox((fb - fa) / 2 + 1, (yb - ya) / 2 + 1, 1.5, prof_round(0, shoe_h + 0.5, 0.6, 0.6, 2), 3,
-                              (fa + fb) / 2, (ya + yb) / 2), ctx.table)
-            finish(shoe, "bronze", part="caddy_shoe")
-        for k, sx in enumerate(slot_xs):
-            felt = solid(f"caddy_felt_{side}_{k + 1}",
-                         box(sx - leaf_t / 2 - 1.9, sx + leaf_t / 2 + 1.9,
-                             *(sorted((yi + s * 3.0, yi + s * 3.9))), base_z1, height - 1), ctx.table)
-            finish(felt, "felt", part="caddy_felt")
-    # the base between the cheeks, with three felt-lined grooves
-    yi0, yi1 = cy - dy / 2 + cheek_t, cy + dy / 2 - cheek_t
-    base = solid("caddy_base", rbox(dx / 2 - 5, (yi1 - yi0) / 2, 1, prof_round(base_z0, base_z1, 1.5, 1.5, 3), 3, cx, cy),
+    sw, sl = leaf_t + 4 + 2, leaf_w + 4 + 2        # the cut; the liner leaves 2 mm round each leaf
+    top = solid("leaf_case_top", rbox(dx / 2, dy / 2, 5, prof_round(z_c1, height, 1.0, 2.0, 3), 4, cx, cy), ctx.table)
+    kit.boolean(top, [solid("_slot", rbox(sw / 2, sl / 2, 1.0, kit.prof_cut(z_c1 - 5, height, 0.4), 3, x, cy), ctx.table)
+                      for x in slot_xs])
+    finish(top, "walnut", frame=frame_matrix((cx, cy, (z_c1 + height) / 2), *ROT_Z90), part="leaf_case_top")
+    parts.append(top)
+    line = solid("leaf_case_line", frame_prism(hx, hy, hx - 1.5, hy - 1.5, line_z - 1.5, line_z + 1.5, cx, cy, 2.5, 1.0, 3),
                  ctx.table)
-    kit.boolean(base, [solid("_bg", box(sx - leaf_t / 2 - 2, sx + leaf_t / 2 + 2, yi0 - 5, yi1 + 5,
-                                        base_z1 - groove_d, base_z1 + 5), ctx.table) for sx in slot_xs])
-    kit.bevel(base, 0.8, 2, 40)
-    finish(base, "walnut", frame=frame_matrix((cx, cy, (base_z0 + base_z1) / 2), *ROT_Z90))
-    floor_z = base_z1 - groove_d
+    kit.bevel(line, 0.3, 2, 40)
+    finish(line, "bronze", part="leaf_case_line", uv=False)
+    parts.append(line)
+    floor = z_c0 + bottom_t
     slots = []
-    for k, sx in enumerate(slot_xs):
-        lining = solid(f"caddy_felt_base_{k + 1}",
-                       box(sx - leaf_t / 2 - 1.95, sx + leaf_t / 2 + 1.95, yi0 + 0.2, yi1 - 0.2, floor_z, floor_z + 1.0),
-                       ctx.table)
-        finish(lining, "felt", part="caddy_felt")
-        slots.append((sx, cy, floor_z + 1.2))
-    # bronze rails along the top, front and back
-    for side, rx in (("front", x0 + 9), ("back", x1 - 9)):
-        mesh = cyl_x(6, yi0 - 6, yi1 + 6, 0.8, 32)
-        verts = [(rx - z, x, y + height - 14) for x, y, z in mesh[0]]
-        rail = solid(f"caddy_rail_{side}", ([(p[0], p[1], p[2]) for p in verts], mesh[1]), ctx.table)
-        # (x, y, z) -> (−z, x, y) is a proper rotation, so faces keep their winding
-        finish(rail, "bronze", part="caddy_rail", uv=False)
-    for ob in ctx.table.objects:
-        if ob.name.startswith("caddy"):
-            ob["gt_caddy"] = 1
+    for k, x in enumerate(slot_xs):
+        liner = solid(f"leaf_case_slot_{k + 1}", frame_prism(sw / 2, sl / 2, sw / 2 - 1, sl / 2 - 1, z_c1 - 3, height,
+                                                             x, cy, 1.0, 0.3, 3), ctx.table)
+        kit.bevel(liner, 0.3, 2, 40)
+        finish(liner, "bronze", part="leaf_case_slot", uv=False)
+        parts.append(liner)
+    for k, sz in enumerate(sizes):
+        x = slot_xs[k]
+        stand_bottom = height + show - sz[0]       # every leaf's top edge shows the same height
+        felt_top = stand_bottom - 0.5
+        if felt_top - 1 > floor + 0.5:
+            riser = solid(f"leaf_case_riser_{k + 1}", box(x - sw / 2 + 1, x + sw / 2 - 1, cy - sl / 2 + 1, cy + sl / 2 - 1,
+                                                          floor, felt_top - 1), ctx.table)
+            kit.bevel(riser, 0.5, 2, 40)
+            finish(riser, "walnut", frame=frame_matrix((x, cy, (floor + felt_top) / 2), *ROT_Z90), part="leaf_case_riser")
+            parts.append(riser)
+        felt = solid(f"leaf_case_felt_{k + 1}", box(x - sw / 2 + 1, x + sw / 2 - 1, cy - sl / 2 + 1, cy + sl / 2 - 1,
+                                                    felt_top - 1, felt_top), ctx.table)
+        finish(felt, "felt", part="leaf_case_felt")
+        parts.append(felt)
+        slots.append((x, cy, stand_bottom + sz[0] / 2, height + sz[0] / 2 + 25))
+    # four small bronze feet, tapered like the table's sabots
+    for k, (sx, sy) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1))):
+        fx, fy = cx + sx * (hx - 22), cy + sy * (hy - 22)
+        loops = []
+        for half, z in ((15.0, 0.0), (15.5, 1.0), (18.0, foot_h - 1.0), (17.5, foot_h + 0.5)):
+            loops.append([(x, y, z) for x, y in kit.rrect(half, half, 4.0, 4, fx, fy)])
+        foot = solid(f"leaf_case_foot_{k + 1}", kit.loft(loops), ctx.table)
+        finish(foot, "bronze", part="leaf_case_foot", uv=False)
+        parts.append(foot)
+    for ob in parts:
+        ob["gt_caddy"] = 1
     return slots
 
 
@@ -290,10 +318,33 @@ def build_turn(ctx: Ctx):
     # trunnion bosses on the slab's ends; the pins bridging the reveal belong to the frame
     bosses = []
     for side, s in (("east", 1), ("west", -1)):
-        mesh = cyl_x(25, hx - 6, hx + 0.8, 0.4, 48) if s > 0 else cyl_x(25, -hx - 0.8, -hx + 6, 0.4, 48)
-        boss = make(f"turn_boss_{side}", mesh)
+        # a bronze boss let into the slab's end round the axle: a flange, a raised collar, four screws
+        def along(x0, x1):
+            return (x0, x1) if s > 0 else (-x1, -x0)
+        flange = cyl_x(34, *along(hx - 4, hx + 0.4), 0.3, 64)
+        collar = cyl_x(21, *along(hx, hx + 0.85), 0.3, 48)
+        boss = make(f"turn_boss_{side}", kit.joined(flange, collar))
         finish(boss, "bronze", part="turn_boss", uv=False)
+        boss["gt_label"] = "Trunnion boss on the slab's end"
         bosses.append(boss)
+        for k in range(4):
+            a_ = math.pi / 4 + k * math.pi / 2
+            sv_, sf_ = cyl_x(2.4, *along(hx + 0.3, hx + 0.55), 0.15, 12)
+            screw = make(f"turn_boss_screw_{side}_{k + 1}",
+                         ([(x, y + 28 * math.cos(a_), z + 28 * math.sin(a_)) for x, y, z in sv_], sf_))
+            finish(screw, "bronze", part="turn_boss_screw", uv=False)
+            bosses.append(screw)
+        # the bearing block's face, let into the end rail's edge behind the trim
+        face = cyl_x(36, *along(d.open_hx - 0.6, d.open_hx + 0.5), 0.3, 64)
+        face_ob = solid(f"turn_bearing_face_{side}", ([(x, y, z + z_axis) for x, y, z in face[0]], face[1]), ctx.table)
+        finish(face_ob, "bronze", part="turn_bearing_face", uv=False)
+        face_ob["gt_label"] = "Trunnion bearing face"
+        for k in range(2):
+            a_ = math.pi / 2 + k * math.pi
+            sv_, sf_ = cyl_x(2.6, *along(d.open_hx - 0.85, d.open_hx - 0.5), 0.15, 12)
+            screw = solid(f"turn_bearing_screw_{side}_{k + 1}",
+                          ([(x, y + 29 * math.cos(a_), z + z_axis + 29 * math.sin(a_)) for x, y, z in sv_], sf_), ctx.table)
+            finish(screw, "bronze", part="turn_bearing_screw", uv=False)
         # the hollow stub axle: it shows in the reveal, and the display cable runs through the west one
         ax = v.get("axle", {"stub_diameter": 30, "bore": 22})
         a0, a1 = sorted((s * (hx + 0.9), s * (d.wood_hx + 50)))
@@ -305,6 +356,7 @@ def build_turn(ctx: Ctx):
         finish(axle, "steel", part="turn_axle", uv=False)
         axle["gt_label"] = f"Hollow stub axle, {ax['stub_diameter']} mm with a {ax['bore']} mm bore"
 
+    build_guard(ctx, v, z_axis, big_r)
     axis = kit.empty("turn_axis", ctx.table, Matrix.Translation((0, 0, z_axis * MM)))
     slab_parts = pieces + [panel, inlay, core, parts["glass"], parts["frit"], ctx.table.objects["screen_center"]] + bosses
     for ob in slab_parts:
@@ -317,6 +369,35 @@ def build_turn(ctx: Ctx):
         return {"rotation_euler": Euler((math.pi * k, 0, 0))}
     motion.animate(axis, "center", turn)
     build_latches(ctx, v)
+
+
+def build_guard(ctx: Ctx, v, z_axis, slab_r):
+    """A dark steel pan under the slab: half a cylinder about the axle, a few millimetres outside the slab's
+    swing, hung from the ring's sides. Looking down through the open center you see it, not the floor."""
+    d = ctx.d
+    g = v.get("guard", {})
+    r_in = slab_r + g.get("clearance", 3.8)
+    r_out = r_in + g.get("thickness", 2.0)
+    half_len = d.steel["ring_inner"][0] / 2 - 2
+    z_edge = d.z_under - 2                         # its rims stop just under the top
+    a0 = math.asin((z_axis - z_edge) / r_in)
+    arc = [math.pi + a0 + (math.pi - 2 * a0) * i / 96 for i in range(97)]
+    poly = [(r_out * math.cos(a), r_out * math.sin(a)) for a in arc] + \
+           [(r_in * math.cos(a), r_in * math.sin(a)) for a in reversed(arc)]
+    verts, faces = prism(poly, -half_len, half_len)
+    pan = solid("turn_guard", ([(c, a, b + z_axis) for a, b, c in verts], faces), ctx.table)
+    kit.bevel(pan, 0.5, 2, 40)
+    finish(pan, "metal_dark", uv=False)
+    pan["gt_label"] = "Guard pan under the turning slab"
+    ring_in = d.steel["ring_inner"][1] / 2
+    y_rim = math.sqrt(r_out ** 2 - (z_axis - z_edge) ** 2)
+    for k, x in enumerate((-450.0, 0.0, 450.0)):
+        for s in (-1, 1):
+            y0, y1 = sorted((s * (y_rim + 0.2), s * (ring_in - 0.1)))
+            tab = solid(f"turn_guard_hanger_{k + 1}_{'sn'[s > 0]}", box(x - 12, x + 12, y0, y1, z_edge - 8, z_edge), ctx.table)
+            kit.bevel(tab, 0.4, 2, 40)
+            finish(tab, "metal_dark", uv=False, part="turn_guard_hanger")
+            tab["gt_label"] = "Guard pan hanger, bolted to the ring"
 
 
 def build_latches(ctx: Ctx, v):

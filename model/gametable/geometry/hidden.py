@@ -158,9 +158,9 @@ def pi_board(ctx, seat: Seat, centre, ax, ay, n):
     return parts
 
 
-def lane_points(ctx, a, b, z):
-    """The cable lane along the ring's inner face: a rectangle walked from point a to point b, the short way."""
-    hx, hy = ctx.lane
+def lane_points(dims, a, b, z):
+    """A cable's lane under the ring: a rectangle walked from point a to point b, the short way."""
+    hx, hy = dims
     per = 4 * (hx + hy)
 
     def s_of(p):
@@ -199,41 +199,25 @@ def lane_points(ctx, a, b, z):
     return [(x, y, z) for x, y in pts]
 
 
-def onto_lane(ctx, x, y):
-    """The nearest lane point straight inboard from (x, y)."""
-    hx, hy = ctx.lane
+def onto_lane(dims, x, y):
+    """The nearest point of a lane straight inboard from (x, y)."""
+    hx, hy = dims
     if abs(y) / hy >= abs(x) / hx and abs(x) <= hx:
         return (x, math.copysign(hy, y))
     return (math.copysign(hx, x), max(-hy, min(hy, y)))
-
-
-def clips(ctx, z_lo, z_hi, ends=True):
-    """Saddle clips holding the bundle to the ring's inner face, every 300 mm or so."""
-    hx, hy = ctx.lane
-    k = 0
-    for x in (-450.0, 0.0, 450.0):
-        for s in (-1, 1):
-            k += 1
-            y0 = s * (hy - 4.5)
-            block(ctx, f"cable_clip_{k}", x - 6, x + 6, *sorted((y0, y0 - s * 1.5)), z_lo, z_hi, "steel", "Cable clip",
-                  part="cable_clip", r=0.3)
-    for y in ((0.0,) if ends else ()):
-        for s in (-1, 1):
-            k += 1
-            x0 = s * (hx - 4.5)
-            block(ctx, f"cable_clip_{k}", *sorted((x0, x0 - s * 1.5)), y - 6, y + 6, z_lo, z_hi, "steel", "Cable clip",
-                  part="cable_clip", r=0.3)
 
 
 def electronics(ctx: Ctx):
     d = ctx.d
     z1 = d.z_under - 0.5
     ihx, ihy, ox, oy, zr0, zr1 = ctx.ring
-    ctx.lane = (ihx - 4, ihy - 4)
-    z_under_ring = zr0 - 4.5
-    lane_z = [zr0 + 8 + 7 * k for k in range(8)]
+    tw = tw_of(ctx)
+    # the bundle runs under the ring, eight cables side by side across its 40 mm width, held by straps
+    lanes = [(ihx + tw / 2 - 18 + 5.2 * k, ihy + tw / 2 - 18 + 5.2 * k) for k in range(8)]
+    z_lane = zr0 - 4.2
+    z_cross = zr0 - 10.5                           # where a cable crosses under the others to reach its lane
 
-    # the center computer, the network switch and (for Turn) the touch controller, in the south bay
+    # the center computer, the network switch and the inverter, in the south bay
     cy0, cy1 = -(d.hy - d.apron_out - d.apron_t - 6), -(d.hy - d.apron_out - d.apron_t - 6 - 150)
     block(ctx, "center_computer", -75, 75, cy0, cy1, z1 - 50, z1 - 0.5, "housing_black",
           "Center computer (mini PC): runs the game, drives the 55-inch panel")
@@ -243,7 +227,7 @@ def electronics(ctx: Ctx):
           "300 W pure-sine inverter for the center panel", r=2)
     comp_drop = (0.0, cy1 - 10, z1 - 50)
     # the battery and its charger, in the north bay between the two north seats
-    by0, by1 = ihy + tw_of(ctx) + 25, d.hy - d.apron_out - d.apron_t - 6
+    by0 = ihy + tw + 25
     bat = d.spec["power"]["battery"]
     bl, bw_, bh = bat["box"]
     bx0 = -55 - bl / 2
@@ -252,19 +236,18 @@ def electronics(ctx: Ctx):
     block(ctx, "battery_charger", 140, 230, by0 + 30, by0 + 140, z1 - 40, z1 - 0.5, "housing_black",
           "Battery charger (plugs into the east wall after a game)")
 
-    # the trunk: computer and battery up onto the lane at the middle of each long side
-    entry_s = (0.0, -ctx.lane[1])
-    entry_n = (0.0, ctx.lane[1])
-
-    def run_to_computer(name, start, lane_entry, k, text, seat=None):
+    def route(start, k):
+        """From a start point down, under the bundle, up into lane k, along it to the south middle and
+        down to the computer: square corners all the way."""
+        dims = lanes[k]
         x, y, z = start
-        pts = [start, (x, y, z_under_ring)]
-        pts += [(x, lane_entry[1], z_under_ring), (lane_entry[0], lane_entry[1], z_under_ring),
-                (lane_entry[0], lane_entry[1], lane_z[k])]
-        pts += lane_points(ctx, lane_entry, entry_s, lane_z[k])[1:]
-        pts += [(entry_s[0] + (k - 3) * 7, entry_s[1], lane_z[k]), (entry_s[0] + (k - 3) * 7, entry_s[1], z_under_ring),
-                (comp_drop[0] + (k - 3) * 7, comp_drop[1], z_under_ring), (comp_drop[0] + (k - 3) * 7, comp_drop[1], comp_drop[2])]
-        cable(ctx, name, pts, text, seat=seat)
+        ex, ey = onto_lane(dims, x, y)
+        xd = (k - 3.5) * 6
+        pts = [tuple(start), (x, y, z_cross), (x, ey, z_cross), (ex, ey, z_cross), (ex, ey, z_lane)]
+        pts += lane_points(dims, (ex, ey), (xd, -dims[1]), z_lane)[1:]
+        pts += [(xd, -dims[1], z_cross), (xd, comp_drop[1], z_cross), (xd, comp_drop[1], comp_drop[2])]
+        return pts
+    ctx.route = route
 
     for seat in ctx.seats():
         n = seat.id
@@ -272,13 +255,25 @@ def electronics(ctx: Ctx):
         centre = Vector(seat.pt(su * 290, 102, -d.T - 0.5))
         pi_board(ctx, seat, centre, tuple(seat.U), tuple(seat.IN), n)
         start = Vector(seat.pt(su * 290, 102, -d.T - 20))
-        entry = onto_lane(ctx, start.x, start.y)
-        run_to_computer(f"cable_seat_{n}", tuple(start), entry, n,
-                        f"Ethernet and power to seat {n}, bundled along the ring", seat=n)
-    run_to_computer("cable_battery", (-50.0, by0 - 4, z1 - 30), entry_n, 6, "Power from the battery (USB-C PD and AC)")
+        cable(ctx, f"cable_seat_{n}", route(tuple(start), n), f"Ethernet and power to seat {n}, bundled under the ring",
+              radius=2.5, seat=n)
+    cable(ctx, "cable_battery", route((-50.0, by0 - 4, z1 - 30), 6), "Power from the battery (USB-C PD and AC)",
+          radius=2.5)
     cable(ctx, "cable_charger", [(120.0, by0 + 80, z1 - 30), (140.0, by0 + 80, z1 - 30)], "Charger lead", radius=2.5)
-    clips(ctx, zr0 + 3, lane_z[6] + 5, ends=ctx.center != "turn")   # the Turn slab sweeps past the ring's ends
-    return comp_drop, lane_z, z_under_ring
+    # straps under the bundle, bolted to the ring
+    zs1 = z_lane - 2.5 - 0.1
+    k = 0
+    for x in (-350.0, 350.0):
+        for s in (-1, 1):
+            k += 1
+            block(ctx, f"cable_strap_{k}", x - 7, x + 7, *sorted((s * (ihy - 3), s * (ihy + tw + 3))), zs1 - 1.2, zs1,
+                  "steel", "Cable strap", part="cable_strap", r=0.3)
+    for y in (-150.0, 150.0):
+        for s in (-1, 1):
+            k += 1
+            block(ctx, f"cable_strap_{k}", *sorted((s * (ihx - 3), s * (ihx + tw + 3))), y - 7, y + 7, zs1 - 1.2, zs1,
+                  "steel", "Cable strap", part="cable_strap", r=0.3)
+    return comp_drop, lanes, z_cross
 
 
 def tw_of(ctx):
@@ -287,7 +282,7 @@ def tw_of(ctx):
 
 # ---------------------------------------------------------------- the centers
 
-def leaf_hw(ctx: Ctx, comp_drop, lane_z, z_under_ring):
+def leaf_hw(ctx: Ctx, comp_drop, lanes, z_under_ring):
     d = ctx.d
     glass = ctx.spec["center"]["glass"]
     z_gb = d.z_top - ctx.spec["center"]["variants"]["leaf"]["well_depth"] - glass["thickness"]
@@ -325,7 +320,7 @@ def leaf_hw(ctx: Ctx, comp_drop, lane_z, z_under_ring):
           "HDMI 2.1 and touch USB to the panel")
 
 
-def turn_hw(ctx: Ctx, comp_drop, lane_z, z_under_ring):
+def turn_hw(ctx: Ctx, comp_drop, lanes, z_under_ring):
     d = ctx.d
     v = ctx.spec["center"]["variants"]["turn"]
     z_axis = v["axis_z"]
@@ -360,13 +355,8 @@ def turn_hw(ctx: Ctx, comp_drop, lane_z, z_under_ring):
     for i in range(0, 37):
         a = math.radians(10 * i)
         loop.append((x0 - 10 - i * 0.8, 22 * math.sin(a), z_axis - 22 * math.cos(a)))
-    end = loop[-1]
-    lane_x = -ctx.lane[0]
     through = [(-(hx - 10), 0, z_axis), (x0 - 4, 0, z_axis)]    # along the axle's bore, out of the slab
-    pts = through + loop + [(end[0], end[1], z_under_ring), (lane_x, 0, z_under_ring), (lane_x, 0, lane_z[7])]
-    pts += lane_points(ctx, (lane_x, 0), (0.0, -ctx.lane[1]), lane_z[7])[1:]
-    pts += [(-28.0, -ctx.lane[1], lane_z[7]), (-28.0, -ctx.lane[1], z_under_ring), (-28.0, comp_drop[1], z_under_ring),
-            (-28.0, comp_drop[1], comp_drop[2])]
+    pts = through + loop + ctx.route(loop[-1], 7)[1:]
     cable(ctx, "cable_display", [tuple(p) for p in pts], "HDMI, touch and power to the slab, through the hollow trunnion")
     block(ctx, "touch_controller", -230, -150, comp_drop[1] - 40, comp_drop[1] + 20, d.z_under - 12, d.z_under - 0.5,
           "pcb_green", "Touch controller for the slab's foil", r=0.4)
@@ -381,20 +371,20 @@ def fold_hw(ctx: Ctx, seat: Seat):
     n = seat.id
     va = f["near_edge_v"] + f["lid"][1] + f["hinge"]["diameter"] / 2 + 0.5
     su = -1 if seat.side == "north" else 1
-    u0 = su * 150
-    w_top = -f["hinge"]["diameter"] - 1
-    path = [(u0, va, w_top), (u0, va, -d.T - 6), (u0 + su * 140, va, -d.T - 6), (u0 + su * 140, 102, -d.T - 6)]
+    u0 = su * 100
+    w_top = -f["hinge"]["diameter"] / 2 - 1
+    path = [(u0, va, w_top), (u0, va, -d.T - 6), (su * 290, va, -d.T - 6), (su * 290, 102, -d.T - 6)]
     cable(ctx, f"fold_flat_cable_{n}", [seat.pt(*p) for p in path], f"Flat HDMI and USB cable through the hinge, seat {n}",
           radius=1.2, seat=n)
 
 
 def build(ctx: Ctx):
     steel(ctx)
-    comp_drop, lane_z, z_under_ring = electronics(ctx)
+    comp_drop, lanes, z_cross = electronics(ctx)
     if ctx.center == "leaf":
-        leaf_hw(ctx, comp_drop, lane_z, z_under_ring)
+        leaf_hw(ctx, comp_drop, lanes, z_cross)
     else:
-        turn_hw(ctx, comp_drop, lane_z, z_under_ring)
+        turn_hw(ctx, comp_drop, lanes, z_cross)
     if ctx.seat == "fold":
         for seat in ctx.seats():
             fold_hw(ctx, seat)

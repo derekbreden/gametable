@@ -38,7 +38,7 @@ const state = {
   s: num01(params.get('s'), 1),
   xray: params.get('xray') === '1',
   light: params.get('light') === 'day' ? 'day' : 'evening',
-  chairs: params.get('chairs') === '1',
+  chairs: params.get('chairs') !== '0',
   cam: params.get('cam'),
 };
 
@@ -52,7 +52,7 @@ function writeURL() {
     q.set('c', +state.c.toFixed(2)); q.set('s', +state.s.toFixed(2));
     if (state.xray) q.set('xray', '1');
     if (state.light !== 'evening') q.set('light', state.light);
-    if (state.chairs) q.set('chairs', '1');
+    if (!state.chairs) q.set('chairs', '0');
     if (state.view === 'free') q.set('cam', [...camera.position.toArray(), ...controls.target.toArray()].map((v) => v.toFixed(2)).join(','));
     history.replaceState(null, '', '?' + q.toString().replace(/%2C/g, ','));
   }, 250);
@@ -126,10 +126,26 @@ const specReady = fetch('models/table.json').then((r) => (r.ok ? r.json() : null
 // ---------- screens ----------
 let screensModule = null;
 let GAMES = FALLBACK_GAMES;
-const screensReady = import('./screens/index.js').then((m) => {
-  screensModule = m;
-  if (Array.isArray(m.GAMES) && m.GAMES.length) GAMES = m.GAMES;
-}).catch(() => {}).finally(buildGameButtons);
+// A dropped request must not leave the screens blank for the visit: the import is retried with a
+// growing delay (each try under a fresh URL, so the browser does not reuse the failure). The table
+// waits for the first three tries at most; later successes still light the screens.
+const screensReady = new Promise((settle) => {
+  let tries = 0;
+  const attempt = () => {
+    tries += 1;
+    import(tries === 1 ? './screens/index.js' : `./screens/index.js?try=${tries}`).then((m) => {
+      screensModule = m;
+      if (Array.isArray(m.GAMES) && m.GAMES.length) GAMES = m.GAMES;
+      buildGameButtons();
+      settle();
+    }).catch((e) => {
+      if (tries === 3) { buildGameButtons(); settle(); }
+      if (tries < 8) setTimeout(attempt, 400 * tries);
+      else console.warn('screens:', e);
+    });
+  };
+  attempt();
+});
 
 const screens = []; // { mesh, canvas, ctx, texture, kind, seat }
 function placeholder(ctx, w, h, title) {
@@ -141,8 +157,10 @@ function placeholder(ctx, w, h, title) {
   ctx.font = `${Math.round(h * 0.16)}px Georgia, serif`;
   ctx.fillText(title, w / 2, h / 2);
 }
+let redrawLater = 0;
 function drawScreens(time) {
   const game = GAMES.find((g) => g.id === state.game);
+  let failed = false;
   for (const s of screens) {
     s.material.emissiveIntensity = game ? (s.seat == null ? 1.15 : 1.0) * screenGain() : 0;
     if (!game) continue;
@@ -158,12 +176,15 @@ function drawScreens(time) {
       ctx.restore(); ctx.save();
       placeholder(ctx, c.width, c.height, game.title);
       if (!s.warned) { console.warn('screens:', e); s.warned = true; }
+      failed = true;
     }
     ctx.restore();
     s.texture.needsUpdate = true;
     sampleColor(s);
   }
   tintGlow(!!game);
+  // a draw that threw is tried again shortly, even when nothing else is redrawing the screens
+  if (failed && !redrawLater) redrawLater = setTimeout(() => { redrawLater = 0; drawScreens(performance.now() / 1000); }, 1000);
   invalidate();
 }
 
@@ -319,7 +340,10 @@ function measureBounds(p) {
     for (const [name, a] of Object.entries(p.actions)) a.time = (name === 'center' ? c : s) * a.getClip().duration * 0.99999;
     p.mixer.update(0);
   };
-  const isCaddy = (o) => { for (let q = o; q; q = q.parent) if (/caddy/.test(q.name)) return true; return false; };
+  // the table is what stands within its own footprint; anything else (the leaf case) is not
+  const half = { x: (spec?.table?.length ?? 1930) / 2000 + 0.15, z: (spec?.table?.width ?? 1372) / 2000 + 0.15 };
+  const c3 = new THREE.Vector3();
+  const isCaddy = (o) => { new THREE.Box3().setFromObject(o).getCenter(c3); return Math.abs(c3.x) > half.x || Math.abs(c3.z) > half.z; };
   const table = new THREE.Box3(), all = new THREE.Box3();
   for (const c of [0, 0.25, 0.5, 0.75, 1]) for (const s of [0, 1]) {
     sample(c, s);
@@ -590,9 +614,9 @@ function fitBox(box, dir, fov, margin) {
 }
 // On a wide screen the leaf caddy stays in frame whenever the leaves are out; on a phone held
 // upright the camera takes it in only while the leaves are travelling.
+// The camera frames the table; it pulls back to take in the leaf case only while leaves travel.
 function framedKind(c = state.c) {
-  if (state.center !== 'leaf' || c <= 0.02) return 'table';
-  return free.w / free.h < 0.9 && c >= 0.98 ? 'table' : 'all';
+  return state.center === 'leaf' && c > 0.02 && c < 0.98 ? 'all' : 'table';
 }
 function framed(c = state.c) {
   const b = current?.bounds;
@@ -644,10 +668,13 @@ function pose(view) {
     }
     return { pos: eye, look: eye.clone().add(dir), target: eye.clone().add(dir.multiplyScalar(0.05)), fov };
   }
-  const fov = portrait ? 52 : 34;
-  const dir = new THREE.Vector3(-0.78, 0.74, 1.3).normalize();
-  const { target, d } = fitBox(framed(), dir, fov, portrait ? 0.94 : 0.86);
-  return { pos: target.clone().addScaledVector(dir, d), look: target, target, fov };
+  // a standing guest's view from the south-west corner: low, a long lens, the table filling the frame
+  const fov = portrait ? 36 : 28;
+  const dir = new THREE.Vector3(-0.8, portrait ? 0.5 : 0.6, 1.3).normalize();
+  const { target, d } = fitBox(framed(), dir, fov, portrait ? 0.98 : 0.8);
+  const pos = target.clone().addScaledVector(dir, d);
+  if (portrait) target.y += 0.12; // look a little above the table's middle: it sits nearer the dock
+  return { pos, look: target, target, fov };
 }
 
 function setView(view, instant = false) {
@@ -754,7 +781,6 @@ function syncUI() {
   const m = /^(seat|glance)-(\d)$/.exec(state.view);
   for (const b of $$('[data-sit]')) b.setAttribute('aria-pressed', !!m && +b.dataset.sit === +m[2]);
   const glance = $('#glance');
-  glance.disabled = !m;
   glance.setAttribute('aria-pressed', !!m && m[1] === 'glance');
   $('#xray').setAttribute('aria-pressed', state.xray);
   for (const b of $$('[data-light]')) b.setAttribute('aria-pressed', b.dataset.light === state.light);
@@ -791,6 +817,7 @@ for (const b of $$('[data-sit]')) b.addEventListener('click', () => setView(`sea
 $('#glance').addEventListener('click', () => {
   const m = /^(seat|glance)-(\d)$/.exec(state.view);
   if (m) setView(`${m[1] === 'glance' ? 'seat' : 'glance'}-${m[2]}`);
+  else setView('glance-0'); // not seated yet: sit at seat 1 and look at the neighbour's screen
 });
 $('#xray').addEventListener('click', () => { state.xray = !state.xray; applyXray(); syncUI(); writeURL(); });
 for (const b of $$('[data-light]')) b.addEventListener('click', () => { state.light = b.dataset.light; room.set(state.light); syncUI(); writeURL(); });

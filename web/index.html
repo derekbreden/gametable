@@ -56,9 +56,10 @@
     </div>
     <div class="group games" role="radiogroup" aria-label="Game on the screens" id="games"></div>
     <div class="group views" aria-label="View">
-      <button type="button" data-view="three-quarter" aria-label="Three-quarter view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14 12 9l9 5-9 5z"/><path d="M5 15v3M19 15v3M12 19v2"/></svg></button>
-      <button type="button" data-view="top" aria-label="Top view"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="1.5"/><rect x="8" y="9.5" width="8" height="5"/></svg></button>
-      <div class="plan" role="group" aria-label="Sit down">
+      <button type="button" data-view="three-quarter" class="stack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14 12 9l9 5-9 5z"/><path d="M5 15v3M19 15v3M12 19v2"/></svg><span class="cap">Corner</span></button>
+      <button type="button" data-view="top" class="stack"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="1.5"/><rect x="8" y="9.5" width="8" height="5"/></svg><span class="cap">Above</span></button>
+      <div class="plan" role="group" aria-label="Sit down at a seat">
+        <span class="cap plan-cap" aria-hidden="true">Sit</span>
         <span class="plan-table" aria-hidden="true"></span>
         <button type="button" data-sit="0" aria-label="Sit at seat 1, south-west"></button>
         <button type="button" data-sit="1" aria-label="Sit at seat 2, south-east"></button>
@@ -67,7 +68,7 @@
         <button type="button" data-sit="4" aria-label="Sit at seat 5, north-west"></button>
         <button type="button" data-sit="5" aria-label="Sit at seat 6, west"></button>
       </div>
-      <button type="button" id="glance" class="word" aria-pressed="false" disabled>Neighbor</button>
+      <button type="button" id="glance" class="word" aria-pressed="false" title="Look at the next player's screen">Neighbor</button>
       <button type="button" id="xray" class="word" aria-pressed="false">X-ray</button>
     </div>
   </div>

@@ -14,8 +14,8 @@ six seats. Set for dinner it shows no glass at all.
 
 ![The table in daylight](web/renders/03-portrait.jpg)
 
-1930 × 1372 mm (76 × 54 in), 762 mm high, with a top 57 mm (2¼ in) thick. About 230 kg
-(500 lb). Drawn for the dining room in the [shuffler's site brief](https://github.com/derekbreden/shuffler/blob/main/docs/mark1-dining-room.md).
+1930 × 1372 mm (76 × 54 in), 762 mm high, with a top 57 mm (2¼ in) thick. About 240 to
+260 kg (530 to 575 lb). Drawn for the dining room in the [shuffler's site brief](https://github.com/derekbreden/shuffler/blob/main/docs/mark1-dining-room.md).
 [`docs/design.md`](docs/design.md) gives every part and the reason for it.
 
 ## The 3D explorer
@@ -27,8 +27,8 @@ the six chairs and glance at your neighbor's screen, and look inside with the x-
 
 ## The center screen: two ways to cover it
 
-**Leaf.** The screen lies fixed in a shallow well. Three walnut leaves lift out and stand in
-their caddy by the wall.
+**Leaf.** The screen lies fixed in a shallow well. Three walnut leaves lift out by their flush bronze
+pulls and stand in a low walnut case by the wall.
 
 ![Leaf center: covered, one leaf left, uncovered](web/renders/04-leaf-center.jpg)
 
@@ -40,14 +40,15 @@ on the other. Half a turn changes the table.
 | | Leaf | Turn |
 | --- | --- | --- |
 | Moving parts | None | Two trunnions, two latches, a damper |
-| Loose parts | Three leaves and their caddy | None |
+| Loose parts | Three leaves and their case | None |
+| Under the table | Nothing | A guard pan under the slab's swing |
 | During dinner the screen is | Under the leaves, face up | Face down, away from anything spilled |
 | The screen sits | In a well 25 mm deep with sloped sides | Flush with the top |
 
 ## The seat screens: three ways to stow them
 
 **Fold.** A strip of the tabletop is a hinged lid with the screen on its inner face. It folds
-back by hand and rests at a low reading angle.
+back by hand and rests at a low reading angle, and a leather pad rises flush in its place.
 
 ![Fold: stowed, opening, out](web/renders/06-fold-seat.jpg)
 
@@ -97,10 +98,12 @@ every screen and how a turn works.
 | :---: | :---: |
 | ![A leg: the apron's wedged tenons and the bronze foot](web/renders/14-leg-detail.jpg) | ![The bronze foot that hides the leveling screw](web/renders/15-bronze-foot.jpg) |
 
-- **About 230 kg**, four and a half times a good solid walnut dining table.
-- **A firm shove moves the top 0.06 mm.** A good ordinary dining table moves 1.2 mm under the
-  same push.
-- **It cannot rock**, and nobody sitting on its edge can tip it.
+- **About 240 to 260 kg**, roughly five times a good solid walnut dining table.
+- **A firm shove moves the top about 0.06 mm**, against about 1.2 mm for a good ordinary
+  table. That is a hand calculation, good to a factor of two; at twice that it is still ten
+  times stiffer.
+- **It cannot rock**: its weight keeps all four feet down on a floor up to 14 mm out of level.
+  Nobody sitting on an edge or a corner can tip it.
 - Inside the walnut, a welded steel ring under the top is braced to a steel core in each leg.
 
 [`docs/structure.md`](docs/structure.md) has the numbers and the checks behind them.
@@ -111,10 +114,10 @@ every screen and how a turn works.
 
 Every screen sits in a standard-size bay behind a trim piece: the touch sensor is part of the
 table's own glass, and the panel beneath is an ordinary 55-inch OLED that slides out from
-below, so the table outlives its electronics. A battery under the top runs a game night of
-about four hours with no cord across the floor. [`docs/hardware.md`](docs/hardware.md) names
+below, so the table outlives its electronics. A 1.15 kWh battery under the top runs about
+four hours of play, by estimate, with no cord across the floor. [`docs/hardware.md`](docs/hardware.md) names
 real parts for each piece. [`docs/cost.md`](docs/cost.md) puts one table at about $22,000 to
-$41,000, a little over half of it joinery.
+$41,000 (estimates from December 2026 prices, not quotes), a little over half of it joinery.
 
 ## What's where
 

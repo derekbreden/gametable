@@ -10,7 +10,7 @@ from gametable import mat
 from gametable.geometry import kit, motion
 from gametable.geometry.center import screen_stack
 from gametable.geometry.frames import Ctx, Seat
-from gametable.geometry.kit import (MM, cyl_x, finish, frame_matrix, plane, prism, prof_cut, prof_round, rbox,
+from gametable.geometry.kit import (MM, cyl_x, finish, frame_matrix, frame_prism, plane, prism, prof_cut, prof_round, rbox,
                                     solid)
 from gametable.geometry.structure import apron_frames, apron_profile, apron_seed_name
 
@@ -49,64 +49,57 @@ def build_fold(ctx: Ctx, seat: Seat):
     vc = (v0 + v1) / 2
     rh = f["hinge"]["diameter"] / 2
     gap = 0.5
-    va, wa = v1 + rh + gap, -rh                   # hinge axis: knuckle tangent to the top surface
-    reveal = 1.5
+    # the hinge axis lies in the top surface; the knuckles are half barrels whose flat tops are flush,
+    # so shut, the hinge reads as one fine bronze line and the lid needs no relief to open past 90 degrees
+    va, wa = v1 + rh + gap, 0.0
+    reveal = 1.0
     pd = f["pocket_depth"]
     pv0, pv1 = v0 - reveal, va + rh + gap
     board = ctx.boards[seat.board()]
     assert pv1 < _board_width(ctx, seat) - 3, "the fold pocket must sit inside one board"
 
-    pocket = rbox(lu / 2 + reveal, (pv1 - pv0) / 2, 3.0, prof_cut(-pd, 0, 0.8, floor_r=1.0), seg=4, cy=(pv0 + pv1) / 2)
+    pocket = rbox(lu / 2 + reveal, (pv1 - pv0) / 2, 2.5, prof_cut(-pd, 0, 0.3, floor_r=1.0), seg=4, cy=(pv0 + pv1) / 2)
     ctx.cut(board.name, solid("_pocket", seat.map(pocket), ctx.table))
-    pad = rbox(lu / 2 + reveal - 1.0, (pv1 - pv0) / 2 - 1.0, 2.0, prof_round(-pd, -pd + 0.8, 0, 0.3, 2), 3,
-               cy=(pv0 + pv1) / 2)
-    finish(solid(f"fold_pad_{n}", seat.map(pad), ctx.table), "leather", seat=n)
 
     # the lid: cut from the board around it, so it keeps that board's frame and seed
-    lid = solid(f"fold_lid_{n}", seat.map(rbox(lu / 2, lv / 2, 1.5, prof_round(-lt, 0, 0.8, 1.0, 3), 4, cy=vc)),
+    lid = solid(f"fold_lid_{n}", seat.map(rbox(lu / 2, lv / 2, 1.5, prof_round(-lt, 0, 0.6, 0.4, 3), 4, cy=vc)),
                 ctx.table)
     bar = ctx.spec["seats"]["displays"]["bar"]
     gu, gv = bar["glass"]
     recess = rbox(gu / 2 + 1.5, gv / 2 + 1.5, 1.0, [(0, -lt - 1), (0, -lt + 9.5)], 3, cy=vc)
-    # the bronze stop: a face along the lid's inboard top edge, sloped so that at the open angle it lies
-    # flat on the top 0.1 mm up, and the lid rests on it
-    open_a = math.radians(f["open_angle_deg"])
-    slope = math.pi - open_a
-    h_face = rh + gap                             # lid face, in from the axis
-    rest = rh + 0.1                               # the stop's height above the axis when open
-    # P1 = (-h_face, y) relative to the axis must reach w' = rest: w' = h sin(a) + y cos(a)
-    y1 = (rest - h_face * math.sin(open_a)) / math.cos(open_a)
-    b_s = -(y1 + wa)                              # how far below the top surface the stop face meets the lid face
-    a_s = b_s / math.tan(slope)
-    nrm = Vector((math.sin(slope), math.cos(slope)))
-    thick = 2.0
-    b_w = (thick + nrm.x * a_s) / nrm.y
-    a_w = a_s + thick / nrm.x
-    A, B, C, D = (v1 - a_s, 0), (v1, -b_s), (v1, -b_w), (v1 - a_w, 0)
-    dvec = (Vector(C) - Vector(D)).normalized()
-    wedge = _uv_prism([tuple(Vector(D) - dvec * 4), tuple(Vector(C) + dvec * 4), (v1 + 6, 6)], -lu / 2 - 5, lu / 2 + 5)
-    kit.boolean(lid, [solid("_recess", seat.map(recess), ctx.table), solid("_wedge", seat.map(wedge), ctx.table)])
-    kit.bevel(lid, 0.6, 2, 40)
+    # opening, the lid's bottom outboard edge swings out before it rises: a chamfer on that hidden edge keeps
+    # every point of the lid inside the pocket wall's radius about the axis
+    r_wall = va - pv0 - 0.15
+    w_c = -math.sqrt(r_wall ** 2 - (va - v0) ** 2) + 0.1
+    dv, dw = 4.5, (-lt - 0 - w_c)
+    slope = dw / dv
+    tri = [(v0 - 3, w_c - 3 * slope), (v0 + dv + 3, -lt + 3 * slope), (v0 - 3, -lt + 3 * slope)]
+    kit.boolean(lid, [solid("_recess", seat.map(recess), ctx.table),
+                      solid("_chamfer", seat.map(_uv_prism(tri, -lu / 2 - 5, lu / 2 + 5)), ctx.table)])
+    kit.bevel(lid, 0.4, 2, 40)
     finish(lid, "walnut", frame=board.frame, seed=board.seed, seat=n)
 
-    stop = solid(f"fold_stop_{n}", seat.map(_uv_prism([A, B, C, D],
-                                                       -lu / 2 + 1.5, lu / 2 - 1.5)), ctx.table)
-    kit.bevel(stop, 0.25, 2, 40)
-    finish(stop, "bronze", seat=n)
-
     hinge = kit.empty(f"fold_hinge_{n}", ctx.table, seat.matrix(0, va, wa))
-    moving = [lid, stop]
-    span = lu - 12
-    count, kgap = 5, 0.6
+    moving = [lid]
+    span = lu - 8
+    count, kgap = 5, 0.5
     klen = (span - (count - 1) * kgap) / count
+    half = [(va + rh * math.cos(a), wa + rh * math.sin(a)) for a in [math.pi + math.pi * i / 16 for i in range(17)]]
     for k in range(count):
         x0 = -span / 2 + k * (klen + kgap)
-        verts, faces = cyl_x(rh, x0, x0 + klen, 0.5, 24)
-        kn = solid(f"fold_knuckle_{n}_{k + 1}", seat.map(([(x, va + y, wa + z) for x, y, z in verts], faces)),
-                   ctx.table)
+        kn = solid(f"fold_knuckle_{n}_{k + 1}", seat.map(_uv_prism(half, x0, x0 + klen)), ctx.table)
+        kit.bevel(kn, 0.3, 2, 40)
         finish(kn, "bronze", seat=n, part="fold_knuckle", uv=False)
+        kn["gt_label"] = "Bronze barrel hinge knuckle"
         if k % 2 == 0:
             moving.append(kn)
+    # the stop lives in two constant-torque hinges behind the barrel
+    for k, s in enumerate((-1, 1)):
+        unit = rbox(12, (pv1 - 0.3 - v1 - 0.6) / 2, 1, prof_round(-pd + 0.5, -rh - 0.6, 0.5, 0.5, 2), 2,
+                    cx=s * (lu / 2 - 40), cy=(v1 + 0.6 + pv1 - 0.3) / 2)
+        ob = finish(solid(f"fold_torque_hinge_{n}_{k + 1}", seat.map(unit), ctx.hidden), "housing_black", uv=False,
+                    seat=n, part="fold_torque_hinge")
+        ob["gt_label"] = f"Constant-torque hinge with a {f['open_angle_deg']} degree stop"
 
     # the bar screen on the lid's inner face: image right along +u, image up toward the outboard edge
     w0 = -lt + 0.5
@@ -125,9 +118,53 @@ def build_fold(ctx: Ctx, seat: Seat):
 
     angle = math.radians(f["open_angle_deg"])
 
+    def lid_angle(t):
+        return angle * motion.ease(t)
+
     def fn(t):
-        return {"rotation_euler": Euler((-angle * motion.ease(t), 0, seat.yaw))}
+        return {"rotation_euler": Euler((-lid_angle(t), 0, seat.yaw))}
     motion.animate(hinge, "seat", fn)
+
+    # the leather pad: on the pocket floor under the shut lid, it follows the lid up on its springs and
+    # lies flush with the top when the lid is open, so the player's wrists rest on leather, not in a hole
+    pad_t, leather_t = 4.5, 1.2
+    pu, pv_a, pv_b = lu / 2 + reveal - 0.7, pv0 + 0.7, v1 - 1.0
+    top_rest = -lt - 0.4
+    pad_mesh = rbox(pu, (pv_b - pv_a) / 2, 1.8, prof_round(top_rest - leather_t, top_rest, 0, 0.5, 2), 3,
+                    cy=(pv_a + pv_b) / 2)
+    pad = solid(f"fold_pad_{n}", seat.map(pad_mesh), ctx.table)
+    finish(pad, "leather", seat=n)
+    pad["gt_label"] = "Leather wrist pad, on springs"
+    plat_mesh = rbox(pu - 0.3, (pv_b - pv_a) / 2 - 0.3, 1.5, prof_round(top_rest - pad_t, top_rest - leather_t - 0.02,
+                                                                       0.3, 0.3, 2), 3, cy=(pv_a + pv_b) / 2)
+    plat = solid(f"fold_pad_platform_{n}", seat.map(plat_mesh), ctx.table)
+    finish(plat, "metal_dark", seat=n, uv=False)
+    plat["gt_label"] = "Spring-lifted pad platform"
+    lifter = kit.empty(f"fold_pad_lift_{n}", ctx.table, seat.matrix(0, (pv_a + pv_b) / 2, top_rest))
+    kit.parent(pad, lifter)
+    kit.parent(plat, lifter)
+    # the lid's section, sampled every millimetre, rotated about the axis, gives the lowest lid point
+    # over the pad at every frame; the pad stays 0.4 mm under it and never rises past flush
+    outline = []
+    for (a0, b0), (a1, b1) in zip([(v0, -lt), (v1, -lt), (v1, 0), (v0, 0)], [(v1, -lt), (v1, 0), (v0, 0), (v0, -lt)]):
+        steps = max(2, int(math.hypot(a1 - a0, b1 - b0)))
+        outline += [(a0 + (a1 - a0) * i / steps, b0 + (b1 - b0) * i / steps) for i in range(steps)]
+
+    def pad_top(t):
+        th = lid_angle(t)
+        c, sn = math.cos(th), math.sin(th)
+        low = 1e9
+        for pv, pw in outline:
+            x, y = pv - va, pw - wa
+            vv, ww = va + x * c + y * sn, wa - x * sn + y * c
+            if pv_a - 2 <= vv <= pv_b + 2:
+                low = min(low, ww)
+        return max(top_rest, min(0.0, low - 0.4))
+    rest_loc = Vector(seat.pt(0, (pv_a + pv_b) / 2, top_rest)) * MM
+
+    def lift(t):
+        return {"location": rest_loc + Vector((0, 0, (pad_top(t) - top_rest) * MM))}
+    motion.animate(lifter, "seat", lift)
 
 
 # ---------------------------------------------------------------- rise
@@ -146,10 +183,11 @@ def build_rise(ctx: Ctx, seat: Seat):
     board = ctx.boards[seat.board()]
     assert vc + sv / 2 < _board_width(ctx, seat) - 3, "the rise slot must sit inside one board"
 
-    slot = rbox(su / 2, sv / 2, 2.0, prof_cut(-d.T - 5, 0, 0.8), 3, cy=vc)
+    reveal = 0.75                                 # shut, the cap reads as a hairline in the top
+    slot = rbox(su / 2, sv / 2, 2.0, prof_cut(-d.T - 5, 0, 0.3), 3, cy=vc)
     ctx.cut(board.name, solid("_slot", seat.map(slot), ctx.table))
-    cap = solid(f"rise_cap_{n}", seat.map(rbox(su / 2 - 1, sv / 2 - 1, 1.0, prof_round(-cap_t, 0, 0.6, 1.0, 3), 3,
-                                               cy=vc)), ctx.table)
+    cap = solid(f"rise_cap_{n}", seat.map(rbox(su / 2 - reveal, sv / 2 - reveal, 2.0 - reveal,
+                                               prof_round(-cap_t, 0, 0.5, 0.4, 3), 3, cy=vc)), ctx.table)
     finish(cap, "walnut", frame=board.frame, seed=board.seed, seat=n)
 
     v_glass = sv0 + 3                              # the glass's front face, toward the sitter
@@ -158,6 +196,21 @@ def build_rise(ctx: Ctx, seat: Seat):
                                                        prof_round(-depth, -cap_t - 0.2, 1.0, 0.5, 2), 3,
                                                        cy=(hv0 + hv1) / 2)), ctx.table)
     finish(housing, "housing_black", seat=n)
+    # the back the other players see: a walnut panel from the same board as the cap, in a fine bronze edge
+    wb0, wb1 = -depth + 1.0, -cap_t - 0.3
+    bu, edge, bt = su / 2 - 3, 0.8, 3.5
+
+    def back_map(mesh):
+        return [seat.pt(x, hv1 + 0.05 + z, (wb0 + wb1) / 2 + y) for x, y, z in mesh[0]], mesh[1]
+    hb = (wb1 - wb0) / 2
+    rim = solid(f"rise_back_edge_{n}", back_map(frame_prism(bu, hb, bu - edge, hb - edge, 0, bt, orc=1.0, irc=0.3,
+                                                             seg=3)), ctx.table)
+    kit.bevel(rim, 0.3, 2, 40)
+    finish(rim, "bronze", seat=n, uv=False)
+    back = solid(f"rise_back_{n}", back_map(rbox(bu - edge - 0.05, hb - edge - 0.05, 0.3,
+                                                  prof_round(0, bt - 0.1, 0, 0.4, 2), 3)), ctx.table)
+    finish(back, "walnut", frame=frame_matrix(seat.pt(0, hv1 + 2, (wb0 + wb1) / 2), tuple(seat.U), (0, 0, 1),
+                                               tuple(-seat.IN)), seed=board.seed, seat=n)
     bar = ctx.spec["seats"]["displays"]["bar"]
     w_center = -cap_t - 0.3 - bar["glass"][1] / 2
 
@@ -168,7 +221,7 @@ def build_rise(ctx: Ctx, seat: Seat):
     lift = kit.empty(f"rise_lift_{n}", ctx.table, seat.matrix(0, v_glass, -depth))
     tilt = kit.empty(f"rise_tilt_{n}", ctx.table, seat.matrix(0, v_glass, -depth))
     kit.parent(tilt, lift)
-    for ob in (cap, housing, parts["glass"], parts["frit"], parts["screen"]):
+    for ob in (cap, housing, rim, back, parts["glass"], parts["frit"], parts["screen"]):
         kit.parent(ob, tilt)
     rest = Vector(seat.pt(0, v_glass, -depth)) * MM
     travel, recline = r["travel"], math.radians(r["recline_deg"])

@@ -8,7 +8,7 @@ if the two disagree.
 ## What it is
 
 A six-seat dining table in solid black walnut with dark bronze details, 1930 × 1372 mm
-(76 × 54 in), 762 mm (30 in) high, with a top 57 mm (2¼ in) thick. It weighs about 230 kg.
+(76 × 54 in), 762 mm (30 in) high, with a top 57 mm (2¼ in) thick. It weighs about 240 to 260 kg.
 Set for dinner it shows no glass and no electronics. For a game, the center uncovers a
 55-inch screen that everyone shares, and a private screen appears at each seat.
 
@@ -23,7 +23,7 @@ Set for dinner it shows no glass and no electronics. For a game, the center unco
 - **Aprons:** 64 mm deep, 10 mm behind the leg faces, leaving 641 mm of knee room.
 - **Steel inside:** a welded ring of 40 × 64 mm tube under the top around the opening, braced
   to a steel core in each leg. It keeps the glass flat, carries the mechanisms and makes the
-  leg joints rigid: a firm shove moves the top about a twentieth of a millimetre. It never
+  leg joints rigid: a firm shove moves the top about a twentieth of a millimeter. It never
   shows. The wood is screwed tight to it along the opening only and floats everywhere else,
   so the seasons move the top's outer edge by a couple of millimeters and never the opening.
 
@@ -61,13 +61,13 @@ Set for dinner it shows no glass and no electronics. For a game, the center unco
 | --- | --- | --- |
 | In one line | Three hardwood leaves lift out | The whole center is one slab that turns over |
 | Screen | Fixed, in a well 25 mm below the top | Flush with the top when it faces up |
-| To uncover | Lift out three leaves (about 420 × 760 × 22 mm) and stand them in their caddy | Release two bronze latches and turn the slab half a turn on its lengthwise axle |
+| To uncover | Lift out three leaves (about 420 × 760 × 22 mm) by their flush bronze pulls and stand them in their case by the wall | Release two bronze latches and turn the slab half a turn on its lengthwise axle |
 | Dining surface | Three leaves, grain across the table | One uninterrupted panel with a bronze line inlaid |
 | Moving parts | None | Two trunnions, two latches, a damper |
-| Loose parts | Three leaves and a caddy to keep them in | None |
+| Loose parts | Three leaves and a low walnut case to keep them in | None |
 | During dinner the screen is | Under the leaves, face up | Face down, away from anything spilled |
 | Fit | The well's sides slope at 45°, like a picture frame's rebate, so its lip hides none of the picture, and the leaves seat on the slopes | The slab's long edges and the stiles' faces are arcs about the axle, so the gap stays 3 mm through the whole turn |
-| Needs under the table | Nothing | A clear cylinder 359 mm in radius around the axle, which the corner legs and the shallow frame leave free |
+| Needs under the table | Nothing | A dark steel guard pan under the slab's swing, a half cylinder that comes down to 361 mm above the floor between the corner legs, so no hand or knee can meet the turning edge |
 
 ## The seat screens: three ways to stow them
 
@@ -79,8 +79,9 @@ the neighbor on the same side sees nothing. Geometry hides it from everyone else
 | In one line | A strip of the top is a hinged lid with the screen inside it | The screen comes up out of a slot | A drawer in the apron |
 | Screen | 14-inch bar, 342 × 98 mm | 14-inch bar, 342 × 98 mm | 13.3-inch slate, 294 × 166 mm |
 | Motion | By hand: the lid folds back 150° and rests 30° above the table | Motor: up 123 mm, then back 32° | By hand: out 232 mm, the slate tilting up 16° |
-| Stowed | Lid flush with the top, grain matched | A walnut cap closes the slot flush | Drawer front flush in the apron; the top is never cut |
-| Hidden from across the table by | The lid's own back | The screen's back | The table's edge: the slate sits below it |
+| Stowed | Lid flush with the top, grain matched, its hinge a fine bronze line | A walnut cap closes the slot flush | Drawer front flush in the apron; the top is never cut |
+| Out | A leather pad rises flush in the pocket, a wrist rest in front of the screen | The others see its walnut back | The slate lifts out to be held like a hand of cards |
+| Hidden from across the table by | The lid's own back | The screen's walnut back | The table's edge: the slate sits below it |
 | Cost | Its own player loses the nearest strip of the center screen behind the lid | A motor and a lift at every seat | The player sits back 200 mm and looks down into their lap |
 | Strength | No motor, shallow pocket, nothing under the top | Nothing to do by hand | Largest screen; lifts out to be held like a hand of cards |
 

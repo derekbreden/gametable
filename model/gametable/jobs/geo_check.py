@@ -102,6 +102,11 @@ VIEWS = {
     "tenon": ((1300, 950, 720), (951, 640, 665), 50),
     "under": ((1300, -1500, 200), (300, -250, 640), 30),
     "well": ((0, 0, 0), (0, 0, 0), 45),
+    "back": ((0, 0, 0), (0, 0, 0), 45),
+    "pull": ((0, 0, 0), (0, 0, 0), 45),
+    "case": ((0, 0, 0), (0, 0, 0), 45),
+    "edge": ((0, 0, 0), (0, 0, 0), 45),
+    "case_low": ((0, 0, 0), (0, 0, 0), 45),
     "hinge": ((0, 0, 0), (0, 0, 0), 45),
 }
 
@@ -115,6 +120,16 @@ def _view(cam, name, center, seat):
         return
     cam.data.type = "PERSP"
     loc, target, lens = VIEWS[name]
+    if name == "back":
+        loc, target, lens = (520, 350, 1030), (460, -540, 800), 55
+    if name == "pull":
+        loc, target, lens = (540, -430, 900), (425, -290, 762), 60
+    if name == "case":
+        loc, target, lens = (900, 200, 1050), (1900, 1150, 280), 38
+    if name == "case_low":
+        loc, target, lens = (700, 250, 480), (1900, 1150, 220), 40
+    if name == "edge":
+        loc, target, lens = (1500, -1600, 430), (0, 0, 640), 32
     if name == "well":
         loc, target, lens = (760, -470, 860), (590, -330, 745), 45
     if name == "hinge":
@@ -228,10 +243,14 @@ def _bvh(ob, dg):
     m = ob.matrix_world
     verts = [m @ v.co for v in me.vertices]
     polys = [tuple(p.vertices) for p in me.polygons]
+    _POLYS[ob.name] = (verts, polys)
     lo = Vector(map(min, *verts)) if verts else Vector()
     hi = Vector(map(max, *verts)) if verts else Vector()
     ev.to_mesh_clear()
     return BVHTree.FromPolygons(verts, polys, epsilon=0.0), lo, hi
+
+
+_POLYS = {}
 
 
 def collide(center="leaf", seat="fold", steps=20):
@@ -241,7 +260,7 @@ def collide(center="leaf", seat="fold", steps=20):
     movers = {ob.name: _mover(ob) for ob in obs}
     moving = [ob for ob in obs if movers[ob.name] is not None]
     static = [ob for ob in obs if movers[ob.name] is None]
-    hits = {}
+    hits, where = {}, {}
     for i in range(steps + 1):
         t = i / steps
         geometry.pose(t, t)
@@ -257,14 +276,20 @@ def collide(center="leaf", seat="fold", steps=20):
                 tb, blo, bhi = trees[b.name]
                 if any(alo[k] > bhi[k] or blo[k] > ahi[k] for k in range(3)):
                     continue
-                n = len(ta.overlap(tb))
-                if n:
+                pairs = ta.overlap(tb)
+                if pairs:
                     key = f"{a.name} x {b.name}"
                     hits.setdefault(key, []).append(round(t, 2))
+                    verts, polys = _POLYS[a.name]
+                    c = sum((verts[i] for i in polys[pairs[0][0]]), Vector()) / len(polys[pairs[0][0]])
+                    vb, pb = _POLYS[b.name]
+                    cb = sum((vb[i] for i in pb[pairs[0][1]]), Vector()) / len(pb[pairs[0][1]])
+                    where.setdefault(key, [round(t, 3), [round(x / MM, 1) for x in c], [round(x / MM, 1) for x in cb],
+                                           len(pairs)])
     # the test must see a known contact: the leg runs down inside its bronze sabot
     probe = len(trees["leg_ne"][0].overlap(trees["sabot_ne"][0]))
     print("collisions:", hits)
-    return {"moving": len(moving), "static": len(static), "hits": hits, "probe_leg_in_sabot": probe}
+    return {"moving": len(moving), "static": len(static), "hits": hits, "where": where, "probe_leg_in_sabot": probe}
 
 
 # ---------------------------------------------------------------- x-ray

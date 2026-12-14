@@ -11,7 +11,7 @@ import math
 
 import anthro as A
 import gt
-import svg as S
+import figs
 
 # The Rise lift under the top, as the scene builds it (model/gametable/geometry/seats.py): a closed
 # black well 54 mm deep (front to back) around the slot, as deep as the spec's limit, with the
@@ -83,7 +83,7 @@ def slab_radius():
 def turn_clearances(bd, seat_long):
     """Distance from the knee top and the toe to the slab's swept cylinder (finite, along X)."""
     t = gt.TURN
-    r, az = slab_radius(), t["axis_z"]
+    r, az = sweep_radius(), t["axis_z"]
     half_len = t["cassette"][0] / 2
 
     def gap(v, z):
@@ -99,6 +99,16 @@ def turn_clearances(bd, seat_long):
             return dx
         return math.hypot(dx, dr)
     return min(gap(bd["v_knee"], bd["knee_top"]), gap(*bd["toe"]))
+
+
+def sweep_radius():
+    """The largest radius that turns with the slab: its long edges, or the guard pan under it."""
+    pan = gt.TURN.get("guard_pan", {}).get("radius", 0)
+    return max(slab_radius(), pan)
+
+
+def turn_worst():
+    return min(turn_clearances(body(p), long) for p in PEOPLE for long in (True, False))
 
 
 def slab_vs_opening():
@@ -126,6 +136,11 @@ def run():
                 worst = min((c for c in res.values() if c is not None), default=999)
                 st = gt.status(worst, lambda c: c >= OK_MM, lambda c: c >= 0)
                 note = ""
+                tall = body("tall", gt.SLIDE_SIT_BACK if out else 0.0)
+                if res["tall"] is None and v0 - tall["v_knee"] < OK_MM and zb - tall["knee_top"] < OK_MM:
+                    st = "MARGINAL"
+                    vals = "a tall man's knee stops %.0f mm short of its front, %.0f mm below its bottom; %s" % (
+                        v0 - tall["v_knee"], zb - tall["knee_top"], vals)
                 if out and st != "PASS":
                     st, note = "ACCEPTED", "the drawer is a dock: the slate lifts out and is held"
                 R.add("over the thigh: %s (underside z %.0f)" % (name, zb), variant if name != "apron" else "all", vals, st, note)
@@ -143,64 +158,8 @@ def run():
     _, v, w = seat.local(top)
     R.add("Slide slate's far edge vs the table's edge when tilted", "slide",
           "%.0f mm outside the edge" % -v, gt.status(-v, lambda x: x >= 3, lambda x: x >= 0))
-    figure(data)
+    figs.knees(data)
     return R, data
-
-
-def figure(data):
-    W, H = 1500, 700
-    g = S.SVG(W, H)
-    g.title("Knees and thighs: what sits over the legs at a long-side seat",
-            "Section through the seat's centreline, to scale. ANSUR II bodies in the spec's chair; the Rise well drawn as the scene builds it.")
-    sc = 0.5
-    view = S.View(-760, 1120, sc, 30, 80)
-    g.line(view(-760, 0), view(1000, 0), stroke=S.MUTED, sw=1.5)
-    g.poly([view(0, gt.TOP_Z), view(1000, gt.TOP_Z), view(1000, gt.TOP_UNDER), view(0, gt.TOP_UNDER)], stroke=S.WOOD_EDGE, fill=S.WOOD)
-    a0, a1 = gt.APRON_OUT_V, gt.APRON_OUT_V + gt.T["apron"]["thickness"]
-    g.poly([view(a0, gt.TOP_UNDER), view(a1, gt.TOP_UNDER), view(a1, gt.APRON_BOTTOM), view(a0, gt.APRON_BOTTOM)], stroke=S.WOOD_EDGE, fill=S.WOOD)
-    t = gt.TURN
-    g.circle(view(gt.W2, t["axis_z"]), view.len(slab_radius()), stroke=S.PURPLE, sw=1.6, dash="7 4")
-    for name, v0, v1, z0 in elements("rise", False)[1:]:
-        g.poly([view(v0, gt.TOP_UNDER), view(v1, gt.TOP_UNDER), view(v1, z0), view(v0, z0)], stroke=S.AMBER, sw=1.6, dash="5 3")
-    for name, v0, v1, z0 in elements("slide", True)[1:]:
-        g.poly([view(v0, gt.TOP_UNDER - 2), view(v1, gt.TOP_UNDER - 2), view(v1, z0), view(v0, z0)], stroke=S.RED, sw=1.4, fill=S.RED, opacity=0.3)
-    v_back = -(gt.CHAIR["seated_center_outside_edge"] + gt.CHAIR["seat"][1] / 2)
-    v_front = v_back + gt.CHAIR["seat"][1]
-    g.poly([view(v_back, gt.SEAT_H), view(v_front, gt.SEAT_H), view(v_front, gt.SEAT_H - 40), view(v_back, gt.SEAT_H - 40)], stroke=S.INK, fill="#e6dccb")
-    g.line(view(v_back, gt.SEAT_H), view(v_back - 30, gt.CHAIR["back_height"]), stroke=S.INK, sw=3)
-    for person, col in (("tall", S.INK), ("median woman", S.BLUE)):
-        bd = body(person)
-        (va, za), (vb, zb2) = bd["thigh"]
-        vk = bd["v_knee"]
-        pts = [(bd["v_back"], gt.SEAT_H + 120), (va - 150, za), (va, za), (vb, zb2), (vk, bd["knee_top"] - 45),
-               (vk - 25, 160), (bd["toe"][0] - 40, 90), (bd["toe"][0], 40), (bd["toe"][0], 0), (vk - 150, 0),
-               (vk - 120, 120), (vk - 135, 330), (vk - 90, max(bd["popliteal"], gt.SEAT_H - 10)), (v_front, gt.SEAT_H), (bd["v_back"], gt.SEAT_H)]
-        g.poly([view(*p) for p in pts], stroke=col, sw=2, fill=col, opacity=0.12)
-        g.poly([view(*p) for p in pts], stroke=col, sw=2)
-        g.circle(view(vk, bd["knee_top"]), 4, stroke=col, fill=col)
-    x0, y0 = 960, 150
-    g.text((x0, y0), "Clearance over the top of the leg", 15, weight="600")
-    rows = [(("fold", "apron"), "Apron"), (("rise", "Rise well"), "Rise well"),
-            (("slide", "Slide front"), "Slide drawer, stowed"), (("slide", "Slide front (out)"), "Slide drawer out, front"),
-            (("slide", "Slide box (out)"), "Slide drawer out, box")]
-    g.text((x0 + 250, y0 + 26), "tall man", 12.5, fill=S.MUTED)
-    g.text((x0 + 340, y0 + 26), "median woman", 12.5, fill=S.MUTED)
-    for i, (key, label) in enumerate(rows):
-        res, zb = data[key]
-        y = y0 + 50 + 24 * i
-        g.text((x0, y), "%s, %.0f" % (label, zb), 13.5)
-        for j, p in enumerate(("tall", "median woman")):
-            cval = res[p]
-            txt = "clear" if cval is None else "%+.0f mm" % cval
-            col = S.GREEN if cval is None or cval >= OK_MM else S.AMBER if cval >= 0 else S.RED
-            g.text((x0 + 250 + 90 * j, y), txt, 13.5, fill=col, weight="600")
-    worst = min(turn_clearances(body(p), True) for p in PEOPLE)
-    g.text((x0, y0 + 50 + 24 * 5 + 16), "Turn circle to the nearest knee or toe: %.0f mm" % worst, 13.5)
-    g.legend(x0, 500, [("box", S.INK, "95th-percentile man (dot: top of the knee)"), ("box", S.BLUE, "median woman"),
-                       ("box", S.RED, "Slide drawer, out"), ("dash", S.AMBER, "Rise well (the lift's lowest part)"),
-                       ("dash", S.PURPLE, "Turn slab's swept circle, r %.1f" % slab_radius())])
-    S.scale_bar(g, view, 40, H - 30, 200)
-    g.save("knees-section.svg")
 
 
 if __name__ == "__main__":

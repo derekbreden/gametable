@@ -149,20 +149,76 @@ def game(spec: dict, seat_variant: str | None = None) -> list[dict]:
     ko = keepout(spec, seat_variant, "open")
     side = 256.0 if ko is None else max(ko[0], 150.0) + 62.0
     seats = {p["id"]: Seat(p) for p in spec["seats"]["positions"]}
-    drinks = {0: "drink_amber", 1: "water", 2: "drink_amber", 3: "drink_amber", 5: "water"}
-    for sid, liquid in drinks.items():
+    drinks = {0: ("drink_amber", 0.55), 1: ("water", 0.7), 2: ("drink_amber", 0.38), 3: ("drink_amber", 0.62),
+              4: ("water", 0.45), 5: ("drink_amber", 0.3)}
+    for sid, (liquid, level) in drinks.items():
         s = seats[sid]
-        items.append(_item("coaster", s, side, 112.0, turn=7.0 * sid))
-        items.append(_item("water_glass", s, side, 112.0, liquid=liquid,
-                           level=0.55 if liquid == "drink_amber" else 0.7, on="coaster"))
+        u = -side if sid == 5 else side  # the scorekeeper's pad takes their right hand
+        items.append(_item("coaster", s, u, 112.0, turn=7.0 * sid))
+        items.append(_item("water_glass", s, u, 112.0, liquid=liquid, level=level, on="coaster"))
     s4 = seats[4]
     items.append(_item("phone", s4, -side - 4, 124.0, turn=-11.0))
     s5 = seats[5]
-    items.append(_item("score_pad", s5, -side - 10, 116.0, turn=6.0))
-    items.append(_item("pencil", s5, -side - 100, 112.0, turn=-9.0))
+    items.append(_item("score_pad", s5, side + 10, 116.0, turn=6.0))
+    items.append(_item("pencil", s5, side + 100, 112.0, turn=-9.0))
+    # a bowl within reach of each pair of players: the south pair, the north-east, the north-west
     half_w = spec["table"]["width"] / 2
-    for y in (-half_w + 168.0, half_w - 168.0):
-        items.append(dict(kind="snack_bowl", seat=None, x=0.0, y=y, turn=0.0))
+    for k, (x, y) in enumerate(((0.0, -half_w + 168.0), (782.0, 430.0), (-800.0, 412.0))):
+        items.append(dict(kind="snack_bowl", seat=None, x=x, y=y, turn=0.0, bowl=k))
+    return items
+
+
+def _seed(*keys) -> float:
+    value = 2166136261
+    for byte in "/".join(str(k) for k in keys).encode():
+        value = ((value ^ byte) * 16777619) & 0xFFFFFFFF
+    return value / 0xFFFFFFFF
+
+
+# per kind: (offset sigma mm, turn sigma degrees); fixed per item, so every render agrees
+LIFE = {
+    "plate": (3.0, 40.0), "napkin": (4.0, 4.0), "fork": (3.0, 2.5), "knife": (3.0, 2.0), "spoon": (3.0, 3.0),
+    "wine_glass": (6.0, 30.0), "water_glass": (6.0, 30.0), "coaster": (5.0, 25.0), "phone": (12.0, 10.0),
+    "score_pad": (10.0, 9.0), "pencil": (10.0, 16.0), "snack_bowl": (14.0, 40.0), "centerpiece": (10.0, 30.0),
+}
+
+
+def liven(spec, items, seat_variant, state, center_uncovered, center, amount=1.0):
+    """Nudge each prop by a small fixed offset and turn, keeping a nudge only if nothing new conflicts.
+
+    A glass on a coaster sits off the coaster's center by up to 9 mm instead."""
+    import random
+
+    if amount <= 0:
+        return items
+    base = len(check(spec, items, seat_variant, state, center_uncovered, center))
+    for i, it in enumerate(items):
+        life = LIFE.get(it["kind"])
+        if life is None:
+            continue
+        rng = random.Random(_seed("life", it["kind"], it["seat"], i))
+        old = (it["x"], it["y"], it["turn"])
+        if it.get("on") == "coaster":
+            a = rng.uniform(0, 2 * math.pi)
+            r = rng.uniform(3, 9) * amount
+            it["x"] += r * math.cos(a)
+            it["y"] += r * math.sin(a)
+            it["turn"] += rng.gauss(0, life[1]) * amount
+            continue
+        it["x"] += rng.gauss(0, life[0]) * amount
+        it["y"] += rng.gauss(0, life[0]) * amount
+        it["turn"] += rng.gauss(0, life[1]) * amount
+        if it["kind"] == "coaster":
+            # its glass follows, so the pair moves together
+            glass = next(g for g in items if g.get("on") == "coaster" and g["seat"] == it["seat"])
+            glass["x"] += it["x"] - old[0]
+            glass["y"] += it["y"] - old[1]
+        now = len(check(spec, items, seat_variant, state, center_uncovered, center))
+        if now > base:
+            if it["kind"] == "coaster":
+                glass["x"] -= it["x"] - old[0]
+                glass["y"] -= it["y"] - old[1]
+            it["x"], it["y"], it["turn"] = old
     return items
 
 
@@ -182,6 +238,30 @@ def polygon(item, segs=24):
         hu, hv = fp[1] / 2, fp[2] / 2
         pts = [(hu, hv), (-hu, hv), (-hu, -hv), (hu, -hv)]
     return [(item["x"] + x * ca - y * sa, item["y"] + x * sa + y * ca) for x, y in pts]
+
+
+SEAM_SHY = {"wine_glass", "water_glass", "coaster"}  # small feet that should not straddle a joint
+
+
+def seam_lines(spec, center, margin=4.0):
+    """The joints in a covered top, as thin rectangles: the outline of the covered center and, on
+    the Leaf, the two joints between its three leaves."""
+    hl, hw = center_hole(spec, center)
+    m = margin
+    rects = [[(-hl - m, hw - m), (hl + m, hw - m), (hl + m, hw + m), (-hl - m, hw + m)],
+             [(-hl - m, -hw - m), (hl + m, -hw - m), (hl + m, -hw + m), (-hl - m, -hw + m)],
+             [(hl - m, -hw - m), (hl + m, -hw - m), (hl + m, hw + m), (hl - m, hw + m)],
+             [(-hl - m, -hw - m), (-hl + m, -hw - m), (-hl + m, hw + m), (-hl - m, hw + m)]]
+    if center != "turn":
+        leaves = spec["center"]["variants"]["leaf"]["leaves"]
+        jx = leaves["size"][0] / 2 + leaves["gap"] / 2
+        for x in (-jx, jx):
+            rects.append([(x - m, -hw), (x + m, -hw), (x + m, hw), (x - m, hw)])
+    return rects
+
+
+def _crosses(pg, rect):
+    return _overlap(pg, rect)
 
 
 def _overlap(p, q):
@@ -209,7 +289,7 @@ def check(spec: dict, items: list[dict], seat_variant: str | None, state: str,
         for j in range(i + 1, len(polys)):
             a, b = polys[i][0], polys[j][0]
             pair = {a["kind"], b["kind"]}
-            if pair == {"water_glass", "coaster"} and (a["x"], a["y"]) == (b["x"], b["y"]):
+            if pair == {"water_glass", "coaster"} and a["seat"] == b["seat"]:
                 continue
             if _overlap(polys[i][1], polys[j][1]):
                 problems.append(f"{a['kind']}@{a['seat']} overlaps {b['kind']}@{b['seat']}")
@@ -218,7 +298,10 @@ def check(spec: dict, items: list[dict], seat_variant: str | None, state: str,
     hl, hw = spec["table"]["length"] / 2, spec["table"]["width"] / 2
     gl, gw = center_hole(spec, center)
     gl, gw = gl + 4, gw + 4
+    seams = seam_lines(spec, center) if not center_uncovered else []
     for it, pg in polys:
+        if it["kind"] in SEAM_SHY and any(_crosses(pg, line) for line in seams):
+            problems.append(f"{it['kind']}@{it['seat']} stands across a seam")
         if any(abs(x) > hl - 15 or abs(y) > hw - 15 for x, y in pg):
             problems.append(f"{it['kind']}@{it['seat']} is off the table")
         if center_uncovered and _overlap(pg, [(gl, gw), (-gl, gw), (-gl, -gw), (gl, -gw)]):

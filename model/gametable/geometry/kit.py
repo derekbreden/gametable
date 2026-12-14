@@ -431,3 +431,25 @@ def parent(child, par):
     child.parent = par
     child.matrix_parent_inverse = par.matrix_world.inverted()
     child.matrix_basis = world
+
+
+def tube_path(name, points, radius, coll):
+    """A round wire along a polyline (mm), as a mesh object."""
+    cu = bpy.data.curves.new(name, "CURVE")
+    cu.dimensions = "3D"
+    cu.bevel_depth = radius * MM
+    cu.bevel_resolution = 3
+    cu.use_fill_caps = True
+    sp = cu.splines.new("POLY")
+    sp.points.add(len(points) - 1)
+    for pt, c in zip(sp.points, points):
+        pt.co = (c[0] * MM, c[1] * MM, c[2] * MM, 1)
+    tmp = bpy.data.objects.new(name, cu)
+    coll.objects.link(tmp)
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(tmp.evaluated_get(dg), depsgraph=dg)
+    bpy.data.objects.remove(tmp)
+    bpy.data.curves.remove(cu)
+    ob = bpy.data.objects.new(name, me)
+    coll.objects.link(ob)
+    return ob

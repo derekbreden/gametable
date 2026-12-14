@@ -1,98 +1,100 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 456" width="1300" height="456" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
-<rect x="0" y="0" width="1300" height="456" rx="10" fill="#ffffff"/>
-<text x="24.0" y="36.0" font-size="20.0" text-anchor="start" fill="#1f2328" font-weight="600">What one table costs, by what the money buys</text>
-<text x="24.0" y="62.0" font-size="14.0" text-anchor="start" fill="#57606a">US dollars at the midpoint of each line's low and high estimate, December 2026. Estimates, not quotes.</text>
-<rect x="250.0" y="92.0" width="14.0" height="14.0" rx="0.0" fill="#8a6a4a"/>
-<text x="270.0" y="104.0" font-size="13.0" text-anchor="start" fill="#57606a">Labor</text>
-<rect x="332.0" y="92.0" width="14.0" height="14.0" rx="0.0" fill="#57606a"/>
-<text x="352.0" y="104.0" font-size="13.0" text-anchor="start" fill="#57606a">Displays</text>
-<rect x="436.8" y="92.0" width="14.0" height="14.0" rx="0.0" fill="#0969da"/>
-<text x="456.8" y="104.0" font-size="13.0" text-anchor="start" fill="#57606a">Electronics</text>
-<rect x="564.4" y="92.0" width="14.0" height="14.0" rx="0.0" fill="#1a7f37"/>
-<text x="584.4" y="104.0" font-size="13.0" text-anchor="start" fill="#57606a">Wood</text>
-<rect x="638.8" y="92.0" width="14.0" height="14.0" rx="0.0" fill="#b35900"/>
-<text x="658.8" y="104.0" font-size="13.0" text-anchor="start" fill="#57606a">Mechanisms</text>
-<rect x="758.8" y="92.0" width="14.0" height="14.0" rx="0.0" fill="#8250df"/>
-<text x="778.8" y="104.0" font-size="13.0" text-anchor="start" fill="#57606a">Steel</text>
-<rect x="840.8" y="92.0" width="14.0" height="14.0" rx="0.0" fill="#bf3989"/>
-<text x="860.8" y="104.0" font-size="13.0" text-anchor="start" fill="#57606a">Bronze</text>
-<rect x="930.4" y="92.0" width="14.0" height="14.0" rx="0.0" fill="#cf222e"/>
-<text x="950.4" y="104.0" font-size="13.0" text-anchor="start" fill="#57606a">Glass</text>
-<rect x="1012.4" y="92.0" width="14.0" height="14.0" rx="0.0" fill="#1b7c83"/>
-<text x="1032.4" y="104.0" font-size="13.0" text-anchor="start" fill="#57606a">Power</text>
-<rect x="1094.4" y="92.0" width="14.0" height="14.0" rx="0.0" fill="#9a6700"/>
-<text x="1114.4" y="104.0" font-size="13.0" text-anchor="start" fill="#57606a">Finish</text>
-<text x="238.0" y="152.4" font-size="14.0" text-anchor="end" fill="#1f2328">Leaf center, fold seats</text>
-<rect x="250.0" y="132.0" width="385.9" height="30.0" rx="0.0" fill="#8a6a4a"/>
-<rect x="635.9" y="132.0" width="114.3" height="30.0" rx="0.0" fill="#57606a"/>
-<rect x="750.2" y="132.0" width="43.3" height="30.0" rx="0.0" fill="#0969da"/>
-<rect x="793.5" y="132.0" width="62.8" height="30.0" rx="0.0" fill="#1a7f37"/>
-<rect x="856.3" y="132.0" width="22.7" height="30.0" rx="0.0" fill="#b35900"/>
-<rect x="879.0" y="132.0" width="26.4" height="30.0" rx="0.0" fill="#8250df"/>
-<rect x="905.4" y="132.0" width="21.8" height="30.0" rx="0.0" fill="#bf3989"/>
-<rect x="927.3" y="132.0" width="15.8" height="30.0" rx="0.0" fill="#cf222e"/>
-<rect x="943.1" y="132.0" width="15.5" height="30.0" rx="0.0" fill="#1b7c83"/>
-<rect x="958.6" y="132.0" width="5.5" height="30.0" rx="0.0" fill="#9a6700"/>
-<text x="972.1" y="152.4" font-size="14.0" text-anchor="start" fill="#1f2328" font-weight="600">$29,414</text>
-<text x="238.0" y="196.4" font-size="14.0" text-anchor="end" fill="#1f2328">Leaf center, rise seats</text>
-<rect x="250.0" y="176.0" width="361.1" height="30.0" rx="0.0" fill="#8a6a4a"/>
-<rect x="611.1" y="176.0" width="114.3" height="30.0" rx="0.0" fill="#57606a"/>
-<rect x="725.4" y="176.0" width="43.3" height="30.0" rx="0.0" fill="#0969da"/>
-<rect x="768.7" y="176.0" width="61.8" height="30.0" rx="0.0" fill="#1a7f37"/>
-<rect x="830.5" y="176.0" width="23.4" height="30.0" rx="0.0" fill="#b35900"/>
-<rect x="853.9" y="176.0" width="26.4" height="30.0" rx="0.0" fill="#8250df"/>
-<rect x="880.3" y="176.0" width="21.8" height="30.0" rx="0.0" fill="#bf3989"/>
-<rect x="902.2" y="176.0" width="15.8" height="30.0" rx="0.0" fill="#cf222e"/>
-<rect x="917.9" y="176.0" width="15.5" height="30.0" rx="0.0" fill="#1b7c83"/>
-<rect x="933.5" y="176.0" width="5.5" height="30.0" rx="0.0" fill="#9a6700"/>
-<text x="946.9" y="196.4" font-size="14.0" text-anchor="start" fill="#1f2328" font-weight="600">$28,378</text>
-<text x="238.0" y="240.4" font-size="14.0" text-anchor="end" fill="#1f2328">Leaf center, slide seats</text>
-<rect x="250.0" y="220.0" width="410.6" height="30.0" rx="0.0" fill="#8a6a4a"/>
-<rect x="660.6" y="220.0" width="119.9" height="30.0" rx="0.0" fill="#57606a"/>
-<rect x="780.5" y="220.0" width="43.3" height="30.0" rx="0.0" fill="#0969da"/>
-<rect x="823.8" y="220.0" width="63.3" height="30.0" rx="0.0" fill="#1a7f37"/>
-<rect x="887.1" y="220.0" width="11.0" height="30.0" rx="0.0" fill="#b35900"/>
-<rect x="898.1" y="220.0" width="26.4" height="30.0" rx="0.0" fill="#8250df"/>
-<rect x="924.5" y="220.0" width="21.8" height="30.0" rx="0.0" fill="#bf3989"/>
-<rect x="946.4" y="220.0" width="15.8" height="30.0" rx="0.0" fill="#cf222e"/>
-<rect x="962.2" y="220.0" width="15.5" height="30.0" rx="0.0" fill="#1b7c83"/>
-<rect x="977.7" y="220.0" width="5.5" height="30.0" rx="0.0" fill="#9a6700"/>
-<text x="991.2" y="240.4" font-size="14.0" text-anchor="start" fill="#1f2328" font-weight="600">$30,200</text>
-<text x="238.0" y="284.4" font-size="14.0" text-anchor="end" fill="#1f2328">Turn center, fold seats</text>
-<rect x="250.0" y="264.0" width="427.2" height="30.0" rx="0.0" fill="#8a6a4a"/>
-<rect x="677.2" y="264.0" width="114.3" height="30.0" rx="0.0" fill="#57606a"/>
-<rect x="791.5" y="264.0" width="43.3" height="30.0" rx="0.0" fill="#0969da"/>
-<rect x="834.7" y="264.0" width="65.0" height="30.0" rx="0.0" fill="#1a7f37"/>
-<rect x="899.8" y="264.0" width="38.7" height="30.0" rx="0.0" fill="#b35900"/>
-<rect x="938.5" y="264.0" width="31.9" height="30.0" rx="0.0" fill="#8250df"/>
-<rect x="970.4" y="264.0" width="27.3" height="30.0" rx="0.0" fill="#bf3989"/>
-<rect x="997.7" y="264.0" width="15.8" height="30.0" rx="0.0" fill="#cf222e"/>
-<rect x="1013.5" y="264.0" width="15.5" height="30.0" rx="0.0" fill="#1b7c83"/>
-<rect x="1029.0" y="264.0" width="5.5" height="30.0" rx="0.0" fill="#9a6700"/>
-<text x="1042.5" y="284.4" font-size="14.0" text-anchor="start" fill="#1f2328" font-weight="600">$32,314</text>
-<text x="238.0" y="328.4" font-size="14.0" text-anchor="end" fill="#1f2328">Turn center, rise seats</text>
-<rect x="250.0" y="308.0" width="402.4" height="30.0" rx="0.0" fill="#8a6a4a"/>
-<rect x="652.4" y="308.0" width="114.3" height="30.0" rx="0.0" fill="#57606a"/>
-<rect x="766.7" y="308.0" width="43.3" height="30.0" rx="0.0" fill="#0969da"/>
-<rect x="810.0" y="308.0" width="64.0" height="30.0" rx="0.0" fill="#1a7f37"/>
-<rect x="873.9" y="308.0" width="39.4" height="30.0" rx="0.0" fill="#b35900"/>
-<rect x="913.3" y="308.0" width="31.9" height="30.0" rx="0.0" fill="#8250df"/>
-<rect x="945.3" y="308.0" width="27.3" height="30.0" rx="0.0" fill="#bf3989"/>
-<rect x="972.6" y="308.0" width="15.8" height="30.0" rx="0.0" fill="#cf222e"/>
-<rect x="988.3" y="308.0" width="15.5" height="30.0" rx="0.0" fill="#1b7c83"/>
-<rect x="1003.9" y="308.0" width="5.5" height="30.0" rx="0.0" fill="#9a6700"/>
-<text x="1017.3" y="328.4" font-size="14.0" text-anchor="start" fill="#1f2328" font-weight="600">$31,279</text>
-<text x="238.0" y="372.4" font-size="14.0" text-anchor="end" fill="#1f2328">Turn center, slide seats</text>
-<rect x="250.0" y="352.0" width="451.9" height="30.0" rx="0.0" fill="#8a6a4a"/>
-<rect x="701.9" y="352.0" width="119.9" height="30.0" rx="0.0" fill="#57606a"/>
-<rect x="821.8" y="352.0" width="43.3" height="30.0" rx="0.0" fill="#0969da"/>
-<rect x="865.1" y="352.0" width="65.4" height="30.0" rx="0.0" fill="#1a7f37"/>
-<rect x="930.6" y="352.0" width="27.0" height="30.0" rx="0.0" fill="#b35900"/>
-<rect x="957.6" y="352.0" width="31.9" height="30.0" rx="0.0" fill="#8250df"/>
-<rect x="989.5" y="352.0" width="27.3" height="30.0" rx="0.0" fill="#bf3989"/>
-<rect x="1016.8" y="352.0" width="15.8" height="30.0" rx="0.0" fill="#cf222e"/>
-<rect x="1032.6" y="352.0" width="15.5" height="30.0" rx="0.0" fill="#1b7c83"/>
-<rect x="1048.1" y="352.0" width="5.5" height="30.0" rx="0.0" fill="#9a6700"/>
-<text x="1061.6" y="372.4" font-size="14.0" text-anchor="start" fill="#1f2328" font-weight="600">$33,100</text>
-<line x1="250.0" y1="126.0" x2="250.0" y2="388.0" stroke="#57606a" stroke-width="1.0"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 854" width="600" height="854" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<rect x="0" y="0" width="600" height="854" rx="10" fill="#ffffff"/>
+<text x="24.0" y="46.0" font-size="30.0" text-anchor="start" fill="#1f2328" font-weight="600">What one table costs, by what the</text>
+<text x="24.0" y="84.0" font-size="30.0" text-anchor="start" fill="#1f2328" font-weight="600">money buys</text>
+<text x="24.0" y="126.0" font-size="21.0" text-anchor="start" fill="#57606a">US dollars at the midpoint of each line's low</text>
+<text x="24.0" y="154.0" font-size="21.0" text-anchor="start" fill="#57606a">and high estimate, December 2026. Estimates,</text>
+<text x="24.0" y="182.0" font-size="21.0" text-anchor="start" fill="#57606a">not quotes.</text>
+<rect x="24.0" y="206.0" width="20.0" height="20.0" rx="0.0" fill="#8a6a4a"/>
+<text x="52.0" y="224.0" font-size="21.0" text-anchor="start" fill="#57606a">Labor</text>
+<rect x="133.8" y="206.0" width="20.0" height="20.0" rx="0.0" fill="#57606a"/>
+<text x="161.8" y="224.0" font-size="21.0" text-anchor="start" fill="#57606a">Displays</text>
+<rect x="278.1" y="206.0" width="20.0" height="20.0" rx="0.0" fill="#0969da"/>
+<text x="306.1" y="224.0" font-size="21.0" text-anchor="start" fill="#57606a">Electronics</text>
+<rect x="457.2" y="206.0" width="20.0" height="20.0" rx="0.0" fill="#1a7f37"/>
+<text x="485.2" y="224.0" font-size="21.0" text-anchor="start" fill="#57606a">Wood</text>
+<rect x="24.0" y="240.0" width="20.0" height="20.0" rx="0.0" fill="#b35900"/>
+<text x="52.0" y="258.0" font-size="21.0" text-anchor="start" fill="#57606a">Mechanisms</text>
+<rect x="191.5" y="240.0" width="20.0" height="20.0" rx="0.0" fill="#8250df"/>
+<text x="219.5" y="258.0" font-size="21.0" text-anchor="start" fill="#57606a">Steel</text>
+<rect x="301.2" y="240.0" width="20.0" height="20.0" rx="0.0" fill="#bf3989"/>
+<text x="329.2" y="258.0" font-size="21.0" text-anchor="start" fill="#57606a">Bronze</text>
+<rect x="422.6" y="240.0" width="20.0" height="20.0" rx="0.0" fill="#cf222e"/>
+<text x="450.6" y="258.0" font-size="21.0" text-anchor="start" fill="#57606a">Glass</text>
+<rect x="24.0" y="274.0" width="20.0" height="20.0" rx="0.0" fill="#1b7c83"/>
+<text x="52.0" y="292.0" font-size="21.0" text-anchor="start" fill="#57606a">Power</text>
+<rect x="133.8" y="274.0" width="20.0" height="20.0" rx="0.0" fill="#9a6700"/>
+<text x="161.8" y="292.0" font-size="21.0" text-anchor="start" fill="#57606a">Finish</text>
+<text x="24.0" y="344.0" font-size="23.0" text-anchor="start" fill="#1f2328">Leaf center, fold seats</text>
+<rect x="24.0" y="354.0" width="204.6" height="30.0" rx="0.0" fill="#8a6a4a"/>
+<rect x="228.6" y="354.0" width="60.6" height="30.0" rx="0.0" fill="#57606a"/>
+<rect x="289.2" y="354.0" width="22.9" height="30.0" rx="0.0" fill="#0969da"/>
+<rect x="312.1" y="354.0" width="33.3" height="30.0" rx="0.0" fill="#1a7f37"/>
+<rect x="345.4" y="354.0" width="12.0" height="30.0" rx="0.0" fill="#b35900"/>
+<rect x="357.5" y="354.0" width="14.0" height="30.0" rx="0.0" fill="#8250df"/>
+<rect x="371.5" y="354.0" width="11.6" height="30.0" rx="0.0" fill="#bf3989"/>
+<rect x="383.1" y="354.0" width="8.4" height="30.0" rx="0.0" fill="#cf222e"/>
+<rect x="391.4" y="354.0" width="8.2" height="30.0" rx="0.0" fill="#1b7c83"/>
+<rect x="399.7" y="354.0" width="2.9" height="30.0" rx="0.0" fill="#9a6700"/>
+<text x="412.6" y="377.0" font-size="23.0" text-anchor="start" fill="#1f2328" font-weight="600">$29,414</text>
+<text x="24.0" y="430.0" font-size="23.0" text-anchor="start" fill="#1f2328">Leaf center, rise seats</text>
+<rect x="24.0" y="440.0" width="191.4" height="30.0" rx="0.0" fill="#8a6a4a"/>
+<rect x="215.4" y="440.0" width="60.6" height="30.0" rx="0.0" fill="#57606a"/>
+<rect x="276.0" y="440.0" width="22.9" height="30.0" rx="0.0" fill="#0969da"/>
+<rect x="299.0" y="440.0" width="32.7" height="30.0" rx="0.0" fill="#1a7f37"/>
+<rect x="331.7" y="440.0" width="12.4" height="30.0" rx="0.0" fill="#b35900"/>
+<rect x="344.1" y="440.0" width="14.0" height="30.0" rx="0.0" fill="#8250df"/>
+<rect x="358.1" y="440.0" width="11.6" height="30.0" rx="0.0" fill="#bf3989"/>
+<rect x="369.7" y="440.0" width="8.4" height="30.0" rx="0.0" fill="#cf222e"/>
+<rect x="378.1" y="440.0" width="8.2" height="30.0" rx="0.0" fill="#1b7c83"/>
+<rect x="386.3" y="440.0" width="2.9" height="30.0" rx="0.0" fill="#9a6700"/>
+<text x="399.2" y="463.0" font-size="23.0" text-anchor="start" fill="#1f2328" font-weight="600">$28,378</text>
+<text x="24.0" y="516.0" font-size="23.0" text-anchor="start" fill="#1f2328">Leaf center, slide seats</text>
+<rect x="24.0" y="526.0" width="217.7" height="30.0" rx="0.0" fill="#8a6a4a"/>
+<rect x="241.7" y="526.0" width="63.6" height="30.0" rx="0.0" fill="#57606a"/>
+<rect x="305.3" y="526.0" width="22.9" height="30.0" rx="0.0" fill="#0969da"/>
+<rect x="328.2" y="526.0" width="33.5" height="30.0" rx="0.0" fill="#1a7f37"/>
+<rect x="361.7" y="526.0" width="5.8" height="30.0" rx="0.0" fill="#b35900"/>
+<rect x="367.6" y="526.0" width="14.0" height="30.0" rx="0.0" fill="#8250df"/>
+<rect x="381.6" y="526.0" width="11.6" height="30.0" rx="0.0" fill="#bf3989"/>
+<rect x="393.2" y="526.0" width="8.4" height="30.0" rx="0.0" fill="#cf222e"/>
+<rect x="401.5" y="526.0" width="8.2" height="30.0" rx="0.0" fill="#1b7c83"/>
+<rect x="409.8" y="526.0" width="2.9" height="30.0" rx="0.0" fill="#9a6700"/>
+<text x="422.7" y="549.0" font-size="23.0" text-anchor="start" fill="#1f2328" font-weight="600">$30,200</text>
+<text x="24.0" y="602.0" font-size="23.0" text-anchor="start" fill="#1f2328">Turn center, fold seats</text>
+<rect x="24.0" y="612.0" width="226.4" height="30.0" rx="0.0" fill="#8a6a4a"/>
+<rect x="250.4" y="612.0" width="60.6" height="30.0" rx="0.0" fill="#57606a"/>
+<rect x="311.0" y="612.0" width="22.9" height="30.0" rx="0.0" fill="#0969da"/>
+<rect x="334.0" y="612.0" width="34.5" height="30.0" rx="0.0" fill="#1a7f37"/>
+<rect x="368.5" y="612.0" width="20.5" height="30.0" rx="0.0" fill="#b35900"/>
+<rect x="389.0" y="612.0" width="16.9" height="30.0" rx="0.0" fill="#8250df"/>
+<rect x="405.9" y="612.0" width="14.5" height="30.0" rx="0.0" fill="#bf3989"/>
+<rect x="420.4" y="612.0" width="8.4" height="30.0" rx="0.0" fill="#cf222e"/>
+<rect x="428.8" y="612.0" width="8.2" height="30.0" rx="0.0" fill="#1b7c83"/>
+<rect x="437.0" y="612.0" width="2.9" height="30.0" rx="0.0" fill="#9a6700"/>
+<text x="449.9" y="635.0" font-size="23.0" text-anchor="start" fill="#1f2328" font-weight="600">$32,314</text>
+<text x="24.0" y="688.0" font-size="23.0" text-anchor="start" fill="#1f2328">Turn center, rise seats</text>
+<rect x="24.0" y="698.0" width="213.3" height="30.0" rx="0.0" fill="#8a6a4a"/>
+<rect x="237.3" y="698.0" width="60.6" height="30.0" rx="0.0" fill="#57606a"/>
+<rect x="297.9" y="698.0" width="22.9" height="30.0" rx="0.0" fill="#0969da"/>
+<rect x="320.9" y="698.0" width="33.9" height="30.0" rx="0.0" fill="#1a7f37"/>
+<rect x="354.8" y="698.0" width="20.9" height="30.0" rx="0.0" fill="#b35900"/>
+<rect x="375.7" y="698.0" width="16.9" height="30.0" rx="0.0" fill="#8250df"/>
+<rect x="392.6" y="698.0" width="14.5" height="30.0" rx="0.0" fill="#bf3989"/>
+<rect x="407.1" y="698.0" width="8.4" height="30.0" rx="0.0" fill="#cf222e"/>
+<rect x="415.4" y="698.0" width="8.2" height="30.0" rx="0.0" fill="#1b7c83"/>
+<rect x="423.7" y="698.0" width="2.9" height="30.0" rx="0.0" fill="#9a6700"/>
+<text x="436.6" y="721.0" font-size="23.0" text-anchor="start" fill="#1f2328" font-weight="600">$31,279</text>
+<text x="24.0" y="774.0" font-size="23.0" text-anchor="start" fill="#1f2328">Turn center, slide seats</text>
+<rect x="24.0" y="784.0" width="239.6" height="30.0" rx="0.0" fill="#8a6a4a"/>
+<rect x="263.6" y="784.0" width="63.6" height="30.0" rx="0.0" fill="#57606a"/>
+<rect x="327.1" y="784.0" width="22.9" height="30.0" rx="0.0" fill="#0969da"/>
+<rect x="350.1" y="784.0" width="34.7" height="30.0" rx="0.0" fill="#1a7f37"/>
+<rect x="384.8" y="784.0" width="14.3" height="30.0" rx="0.0" fill="#b35900"/>
+<rect x="399.1" y="784.0" width="16.9" height="30.0" rx="0.0" fill="#8250df"/>
+<rect x="416.0" y="784.0" width="14.5" height="30.0" rx="0.0" fill="#bf3989"/>
+<rect x="430.5" y="784.0" width="8.4" height="30.0" rx="0.0" fill="#cf222e"/>
+<rect x="438.9" y="784.0" width="8.2" height="30.0" rx="0.0" fill="#1b7c83"/>
+<rect x="447.1" y="784.0" width="2.9" height="30.0" rx="0.0" fill="#9a6700"/>
+<text x="460.0" y="807.0" font-size="23.0" text-anchor="start" fill="#1f2328" font-weight="600">$33,100</text>
 </svg>

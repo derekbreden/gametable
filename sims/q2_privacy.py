@@ -11,7 +11,7 @@ import math
 
 import anthro
 import gt
-import svg as S
+import figs
 
 FILM_DEG = 30
 GRAZE_DEG = 75
@@ -98,63 +98,8 @@ def run():
             else:
                 R.add("others read a seat screen, %s" % posture, variant,
                       "nobody; most seen by anyone %.0f%% (behind the film's 30 deg)" % (100 * seen_any), "PASS")
-    figure(data)
+    figs.privacy(data)
     return R, data
-
-
-def figure(data):
-    W, H = 1580, 600
-    g = S.SVG(W, H)
-    g.title("Privacy: who can see the south-west seat's screen",
-            "Plan, to scale. Lines run from each other seat's eye to the screen's centre: what that viewer gets, seated and standing.")
-    cw = 505
-    tgt = gt.ALL_SEATS[0]
-    col_of = {"behind": "#8c959f", "blocked": "#8c959f", "dark": S.AMBER, "read": S.RED}
-    for k, variant in enumerate(gt.SEATS_V):
-        ox = 20 + k * (cw + 12)
-        M = 1000
-        sc = (cw - 10) / (2 * gt.L2 + 2 * M)
-        view = S.View(-gt.L2 - M, gt.W2 + 560, sc, ox, 100)
-        g.text((ox + 8, 92), variant.capitalize(), 17, weight="600")
-        S.plan_outline(g, view)
-        boxes = gt.scene_boxes("turn", variant)
-        # seat screens in plan
-        for s in gt.ALL_SEATS:
-            lit = gt.seat_parts(s, variant)[1]
-            a = gt.lin((1, lit.c), (-lit.hr, lit.r))
-            b = gt.lin((1, lit.c), (lit.hr, lit.r))
-            g.line(view(a[0], a[1]), view(b[0], b[1]), stroke=S.BLUE if s.id == 0 else S.INK, sw=4 if s.id == 0 else 2.5)
-        lit = gt.seat_parts(tgt, variant)[1]
-        mat = data[variant]
-        for v in gt.ALL_SEATS:
-            if v.id == 0:
-                continue
-            for label, e in viewers(v, variant):
-                if label not in ("seated", "standing"):
-                    continue
-                seen, read, hc, behind, hmin = mat[(0, v.id, label)]
-                state = "read" if read > 0 else "dark" if seen > 0 else "behind" if behind else "blocked"
-                g.line(view(e[0], e[1]), view(lit.c[0], lit.c[1]), stroke=col_of[state], sw=1.8 if state in ("read", "dark") else 1.1,
-                       dash="5 4" if label == "standing" else None)
-                g.circle(view(e[0], e[1]), 4, stroke=col_of[state], fill=col_of[state] if label == "seated" else "#ffffff")
-                if not behind and seen > 0:
-                    p = view(e[0], e[1])
-                    right = e[0] > 0
-                    g.text((p[0] + (8 if right else -8), p[1] + (16 if label == "seated" else -8)), "%.0f°" % abs(hc), 12.5,
-                           anchor="start" if right else "end", fill=col_of[state], weight="600")
-        g.text((ox + 8, H - 92), "%s" % summary_line(mat), 13, fill=S.INK, weight="600")
-    g.legend(24, H - 52, [("line", S.RED, "can read it: in front, within the film's 30 deg, in clear view")])
-    g.legend(24, H - 30, [("line", S.AMBER, "in clear view but beyond 30 deg: the film shows it dark (angle at the screen's centre)")])
-    g.legend(820, H - 52, [("line", "#8c959f", "behind the screen, or the table blocks the line")])
-    g.legend(820, H - 30, [("dash", S.INK, "standing behind the chair (open dot); solid: seated (filled dot)")])
-    g.save("privacy-plan.svg")
-
-
-def summary_line(mat):
-    reads = sorted(set((t, v) for (t, v, l), r in mat.items() if r[1] > 0))
-    if not reads:
-        return "Nobody else reads any seat's screen."
-    return "A tall neighbour standing reads the near end of the bar (%d pairs)" % len(reads)
 
 
 if __name__ == "__main__":

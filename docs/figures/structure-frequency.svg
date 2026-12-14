@@ -1,14 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 244" width="1100" height="244" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
-<rect x="0" y="0" width="1100" height="244" rx="10" fill="#ffffff"/>
-<text x="24.0" y="36.0" font-size="20.0" text-anchor="start" fill="#1f2328" font-weight="600">First sway frequency</text>
-<text x="24.0" y="62.0" font-size="14.0" text-anchor="start" fill="#57606a">Hz. Below about 9 Hz the steps of someone walking past can set a structure swaying (AISC Design Guide 11).</text>
-<text x="288.0" y="116.4" font-size="14.0" text-anchor="end" fill="#1f2328">This table</text>
-<rect x="300.0" y="96.0" width="580.4" height="30.0" rx="0.0" fill="#0969da"/>
-<text x="888.4" y="116.4" font-size="14.0" text-anchor="start" fill="#1f2328" font-weight="600">15.0 Hz</text>
-<text x="288.0" y="160.4" font-size="14.0" text-anchor="end" fill="#1f2328">Ordinary good walnut table</text>
-<rect x="300.0" y="140.0" width="272.8" height="30.0" rx="0.0" fill="#0969da"/>
-<text x="580.8" y="160.4" font-size="14.0" text-anchor="start" fill="#1f2328" font-weight="600">7.1 Hz</text>
-<line x1="300.0" y1="90.0" x2="300.0" y2="176.0" stroke="#57606a" stroke-width="1.0"/>
-<line x1="647.8" y1="86.0" x2="647.8" y2="180.0" stroke="#cf222e" stroke-width="2.0" stroke-dasharray="6 4"/>
-<text x="647.8" y="200.0" font-size="13.0" text-anchor="middle" fill="#cf222e">9 Hz</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 370" width="600" height="370" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<rect x="0" y="0" width="600" height="370" rx="10" fill="#ffffff"/>
+<text x="24.0" y="46.0" font-size="30.0" text-anchor="start" fill="#1f2328" font-weight="600">How fast it sways back</text>
+<text x="24.0" y="88.0" font-size="21.0" text-anchor="start" fill="#57606a">Hz. Below about 9 Hz, footsteps can set a</text>
+<text x="24.0" y="116.0" font-size="21.0" text-anchor="start" fill="#57606a">structure swaying (AISC Design Guide 11).</text>
+<text x="24.0" y="180.0" font-size="23.0" text-anchor="start" fill="#1f2328">This table</text>
+<rect x="24.0" y="190.0" width="426.0" height="30.0" rx="0.0" fill="#0969da"/>
+<text x="460.0" y="213.0" font-size="23.0" text-anchor="start" fill="#1f2328" font-weight="600">13.7 Hz</text>
+<text x="24.0" y="266.0" font-size="23.0" text-anchor="start" fill="#1f2328">Ordinary good walnut table</text>
+<rect x="24.0" y="276.0" width="219.1" height="30.0" rx="0.0" fill="#0969da"/>
+<text x="315.4" y="299.0" font-size="23.0" text-anchor="start" fill="#1f2328" font-weight="600">7.1 Hz</text>
+<line x1="303.4" y1="184.0" x2="303.4" y2="226.0" stroke="#cf222e" stroke-width="3.0" stroke-dasharray="6 4"/>
+<line x1="303.4" y1="270.0" x2="303.4" y2="312.0" stroke="#cf222e" stroke-width="3.0" stroke-dasharray="6 4"/>
+<text x="303.4" y="336.0" font-size="21.0" text-anchor="middle" fill="#cf222e">9 Hz</text>
 </svg>

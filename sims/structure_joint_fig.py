@@ -1,9 +1,9 @@
-"""Plan of one corner of the table (north-east quarter, seen from below the top) showing the
-steel ring, the leg core, the outrigger as drawn and the braced corner recommended in
-docs/structure.md, and where the wood is fixed to the steel. Writes docs/figures/structure-corner.svg.
+"""Plan of one corner of the table (north-east quarter, seen from above through the top): the
+steel ring, the braced corner, the leg with its core and the aprons' through-tenons, and where the
+wood is fixed to the steel. Writes docs/figures/structure-corner.svg, sized for a phone.
 """
 from structure_check import leg_fit
-from structure_lib import SPEC, Card, INK, MUTED, FAINT, RED, GREEN
+from structure_lib import SPEC, Card, INK, MUTED, FAINT, RED, GREEN, W_PHONE, T_BODY, T_SMALL, head, wrap
 
 T = SPEC["table"]
 L, W = T["length"], T["width"]
@@ -17,7 +17,7 @@ lcx = L / 2 - LEG["inset_from_top_edge"] - LEG["section_top"] / 2
 lcy = W / 2 - LEG["inset_from_top_edge"] - LEG["section_top"] / 2
 s = LEG["section_top"] / 2
 
-X0, Y1, K, OX, OY = 230.0, 730.0, 0.92, 40.0, 70.0
+X0, Y1, K, OX, OY = 380.0, 696.0, 0.94, 24.0, 0.0
 
 
 def P(x, y):
@@ -37,72 +37,62 @@ def seg(c, a, b, stroke, sw, dash=None):
 
 
 def main():
-    c = Card(1180, 640)
-    c.text(24, 34, "One corner, seen from above through the top: how the leg is held", 20, weight="600")
-    c.text(24, 58, "North-east quarter to scale. The other three corners mirror it.", 14, fill=MUTED)
+    global OY
+    c = Card(W_PHONE, 10)
+    OY = head(c, "How each leg is held", "One corner seen from above, through the top, to scale. The other three mirror it.")
     ex, ey = L / 2, W / 2
     ox, oy = OP["length"] / 2, OP["width"] / 2
-    # Top: stile and end rail.
+    yb = 200.0
     poly(c, [(X0, oy), (ex, oy), (ex, ey), (X0, ey)], "#e9dcc9", "#8a6a4a")
-    poly(c, [(ox, 150), (ex, 150), (ex, oy), (ox, oy)], "#efe4d4", "#8a6a4a")
-    # Opening.
-    poly(c, [(X0, 150), (ox, 150), (ox, oy), (X0, oy)], "#f6f8fa", "#8a6a4a")
-    c.text(*P(300, 250), "opening", 14, fill=MUTED)
-    c.text(*P(300, 560), "stile, grain along the table", 13, fill="#6b4f33")
-    c.text(*P(745, 230), "end rail,", 13, fill="#6b4f33")
-    c.text(*P(745, 205), "grain across", 13, fill="#6b4f33")
-    # Ring.
-    poly(c, [(X0, riy), (rix, riy), (rix, 150), (rox, 150), (rox, roy), (X0, roy)], "#8c959f", "#57606a")
-    c.text(*P(250, riy + 17), "steel ring %d x %d under the top" % tuple(SF["tube"]), 12, fill="#ffffff")
-    # Fixed line: the stile and end rail are screwed tight along the opening edge only.
-    seg(c, (X0, riy + 8), (rix + 20, riy + 8), GREEN, 3.0)
-    seg(c, (rix + 8, 150), (rix + 8, riy + 8), GREEN, 3.0)
-    # Slotted screws elsewhere.
-    for x in (330, 480):
-        for y in (500, 620):
+    poly(c, [(ox, yb), (ex, yb), (ex, oy), (ox, oy)], "#efe4d4", "#8a6a4a")
+    poly(c, [(X0, yb), (ox, yb), (ox, oy), (X0, oy)], "#f6f8fa", "#8a6a4a")
+    c.text(*P(395, 240), "opening", T_SMALL, fill=MUTED)
+    c.text(*P(395, 560), "stile", T_SMALL, fill="#6b4f33")
+    c.text(*P(760, 240), "end rail", T_SMALL, fill="#6b4f33")
+    poly(c, [(X0, riy), (rix, riy), (rix, yb), (rox, yb), (rox, roy), (X0, roy)], "#8c959f", "#57606a")
+    seg(c, (X0, riy + 8), (rix + 20, riy + 8), GREEN, 4.0)
+    seg(c, (rix + 8, yb), (rix + 8, riy + 8), GREEN, 4.0)
+    for x in (450, 560):
+        for y in (490, 620):
             xa, ya = P(x, y)
-            c.rect(xa - 3, ya - 9, 6, 18, "#ffffff", stroke=INK, rx=3)
-    # Leg, its two apron through-tenons, and the core set in from the outer faces.
+            c.rect(xa - 4, ya - 12, 8, 24, "#ffffff", stroke=INK, rx=4)
     fit = leg_fit()
-    xo, yo = lcx + s, lcy + s                      # the leg's outer faces
+    xo, yo = lcx + s, lcy + s
     poly(c, [(lcx - s, lcy - s), (xo, lcy - s), (xo, yo), (lcx - s, yo)], "#c8a97e", "#6b4f33")
     t0, t1 = fit["t_far"] - LEG["apron_tenons"]["size"][0], fit["t_far"]
     poly(c, [(lcx - s, yo - t1), (xo, yo - t1), (xo, yo - t0), (lcx - s, yo - t0)], "#6b4f33", "#3d2b1a", 0.8)
     poly(c, [(xo - t1, lcy - s), (xo - t0, lcy - s), (xo - t0, yo), (xo - t1, yo)], "#6b4f33", "#3d2b1a", 0.8)
-    c0, c1 = fit["off"] + 1, fit["off"] + 1 + LEG["steel_core"]["section"][0]
+    core = LEG["steel_core"]["section"][0]
+    c0, c1 = fit["off"] + 1, fit["off"] + 1 + core
     poly(c, [(xo - c1, yo - c1), (xo - c0, yo - c1), (xo - c0, yo - c0), (xo - c1, yo - c0)], "#57606a", "#24292f")
     cc = (xo - (c0 + c1) / 2, yo - (c0 + c1) / 2)
-    # Braced corner: two tubes and a gusset from the ring to the core.
-    poly(c, [(rox, roy), (cc[0] - 20, cc[1] - 20), (rox, roy - 170)], "#1a7f3733", GREEN, 1.5)
-    seg(c, (rox, roy), cc, GREEN, 7)
-    seg(c, (rox, roy - 170), cc, GREEN, 7)
-    # Labels in the side panel.
-    px = 720
-    y = 100
+    poly(c, [(rox, roy), (cc[0] - 20, cc[1] - 20), (rox, roy - 170)], "#b7d8bf", GREEN, 1.5)
+    seg(c, (rox, roy), cc, GREEN, 8)
+    seg(c, (rox, roy - 170), cc, GREEN, 8)
+    y = P(0, yb)[1] + 34
     items = [
-        (GREEN, "bar", "Braced corner: two %d x %d tubes and an 8 mm gusset from the ring to the leg core. Every load is carried in bending." % tuple(SF["tube"])),
-        ("#57606a", "box", "Leg core 60 x 60 x 5, set %d mm in from the leg's outer faces so it clears the tenons, bolted to the bracket through a flange with four M10." % fit["off"]),
-        ("#6b4f33", "box", "The two aprons' through-tenons, stacked, %d to %d mm in from the outer faces: %d mm of wood between them and the core's bore." % (t0, t1, fit["off"] - t1)),
-        (GREEN, "line", "The only line where wood is screwed tight to steel: the opening edge. The opening never changes size."),
-        (INK, "slot", "Everywhere else, screws in slots across the grain, so the outer 300 mm of each stile can move 3 to 4 mm a year."),
+        (GREEN, "bar", "Braced corner: two steel tubes and a steel plate tie the ring to the leg's core."),
+        ("#57606a", "box", "Steel core in the leg, bolted to the brace with four bolts, so the legs come off for moving."),
+        ("#6b4f33", "box", "The aprons' wedged tenons pass through the leg beside the core, 8 mm of wood between."),
+        (GREEN, "line", "The only line where the wood is screwed tight to the steel: the edge of the opening."),
+        (INK, "slot", "Everywhere else the screws sit in slots, so the outer wood can move with the seasons."),
+        ("#8c959f", "box", "The steel ring under the top, around the opening."),
     ]
     for col, kind, txt in items:
         if kind == "bar":
-            c.line(px, y + 2, px + 34, y + 2, stroke=col, sw=6)
+            c.line(24, y - 7, 64, y - 7, stroke=col, sw=8)
         elif kind == "line":
-            c.line(px, y + 2, px + 34, y + 2, stroke=col, sw=3)
+            c.line(24, y - 7, 64, y - 7, stroke=col, sw=4)
         elif kind == "slot":
-            c.rect(px + 14, y - 8, 6, 18, "#ffffff", stroke=INK, rx=3)
+            c.rect(40, y - 20, 8, 24, "#ffffff", stroke=INK, rx=4)
         else:
-            c.rect(px + 8, y - 9, 20, 20, col)
-        words, line, ly = txt.split(), "", y + 7
-        for wd in words:
-            if len(line) + len(wd) > 46:
-                c.text(px + 46, ly, line.strip(), 13)
-                line, ly = "", ly + 18
-            line += wd + " "
-        c.text(px + 46, ly, line.strip(), 13)
-        y = ly + 34
+            c.rect(32, y - 19, 24, 24, col)
+        for ln in wrap(txt, T_SMALL, W_PHONE - 100):
+            c.text(80, y, ln, T_SMALL)
+            y += 28
+        y += 14
+    c.h = y
+    c.items[0] = '<rect x="0" y="0" width="%d" height="%d" rx="10" fill="#ffffff"/>' % (c.w, c.h)
     c.save("structure-corner.svg")
 
 

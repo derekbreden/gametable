@@ -31,7 +31,7 @@ def seat_variant() -> str | None:
 
 def build(spec: dict, stage: str | None, chairs=True, center: str = "leaf", center_t: float = 1.0, *,
           seat: str | None = None, chair_pose="tucked", chair_jitter: float = 1.0, props: str | None = "auto",
-          ceiling: bool = True, exterior_detail: float = 1.0, stools: int = 3,
+          ceiling: bool = True, exterior_detail: float = 1.0, stools: int = 3, prop_jitter: float = 1.0,
           door_cover: str | None = None, door_cover_open: float = 0.0) -> dict:
     """Build the stage into the `stage` collection.
 
@@ -48,6 +48,8 @@ def build(spec: dict, stage: str | None, chairs=True, center: str = "leaf", cent
     ceiling: False leaves the ceiling out (for a plan view from above).
     exterior_detail: 0..1, how much planting beyond the door (1 for pictures, lower for quick checks).
     stools: how many counter stools at the island (0 to 3).
+    prop_jitter: scale of the small fixed offsets and turns that keep the props from looking set by
+        machine (0 for a perfectly square table); a nudge is kept only if the prop stays clear.
     door_cover: None, "sheer" (a gathered sheer on a rod) or "blinds" (vertical vanes) over the door.
     door_cover_open: 0..1; the sheer drawn aside, or the vanes turned edge-on.
     """
@@ -83,7 +85,8 @@ def build(spec: dict, stage: str | None, chairs=True, center: str = "leaf", cent
     if props:
         variant = seat or seat_variant()
         res = props_mod.build(spec, props, variant, center_covered=center_t < 0.5,
-                              surface_z=float(spec["table"]["height"]), center=center)
+                              surface_z=float(spec["table"]["height"]), center=center,
+                              life=prop_jitter)
         out["props"] = res
         out["seat_variant"] = variant
     return out

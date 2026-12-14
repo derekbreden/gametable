@@ -7,7 +7,7 @@ chairs are not counted as blocking the door.
 import math
 
 import gt
-import svg as S
+import figs
 
 ROOM = gt.ROOM
 LAMP = (ROOM["chandelier"]["at"][0], ROOM["chandelier"]["at"][1], ROOM["chandelier"]["bottom_z"])
@@ -125,67 +125,8 @@ def run():
         R.add("north door's daylight mirrored in the picture", center,
               "; ".join("%s %.0f%%" % (gt.ALL_SEATS[k].name, 100 * v) for k, v in shares.items() if v > 0.005),
               *gt.accept(gt.status(worst[1], lambda v: v <= 0.05), "door"))
-    figure(data)
+    figs.glare(data)
     return R, data
-
-
-def figure(data):
-    W, H = 1560, 660
-    g = S.SVG(W, H)
-    g.title("Glare: where the chandelier and the north door mirror in the center glass",
-            "Left: section through the south-west and north-west seats (x = -460), to scale. Right: plan of the lit area.")
-    gz = gt.glass_z("turn")
-    sc = 0.17
-    view = S.View(-1300, 2500, sc, 40, 80)
-    # floor, wall, door, top
-    g.line(view(-1300, 0), view(DOOR_Y, 0), stroke=S.MUTED, sw=1.2)
-    g.line(view(DOOR_Y, 0), view(DOOR_Y, 2440), stroke=S.MUTED, sw=1.2)
-    g.line(view(DOOR_Y, 0), view(DOOR_Y, DOOR_Z[1]), stroke="#f0b400", sw=6)
-    g.text(view(DOOR_Y - 30, DOOR_Z[1] + 80), "north door (glass)", 12, anchor="end", fill=S.AMBER)
-    g.poly([view(-gt.W2, gt.TOP_Z), view(gt.W2, gt.TOP_Z), view(gt.W2, gt.TOP_UNDER), view(-gt.W2, gt.TOP_UNDER)], stroke=S.WOOD_EDGE, fill=S.WOOD)
-    g.line(view(-gt.AW2, gz), view(gt.AW2, gz), stroke=S.LIT_EDGE, sw=4)
-    # lamp and its image
-    g.circle(view(LAMP[1], LAMP[2]), 7, stroke=S.INK, fill="#3d2b1f")
-    g.text(view(LAMP[1] + 70, LAMP[2] + 40), "chandelier, lowest point z %d" % LAMP[2], 12)
-    img = (LAMP[0], LAMP[1], 2 * gz - LAMP[2])
-    g.circle(view(img[1], img[2]), 6, stroke=S.MUTED, fill="#ffffff", dash="3 2")
-    g.text(view(img[1] + 70, img[2]), "its mirror image", 12, fill=S.MUTED)
-    seat = gt.ALL_SEATS[0]
-    e = gt.eye(seat, "adult")
-    e = (-460.0, e[1], e[2])
-    p = reflect_point(e, (-460.0, 0.0, LAMP[2]), gz)
-    g.circle(view(e[1], e[2]), 6, stroke=S.INK, fill=S.INK)
-    g.line(view(e[1], e[2]), view(p[1], p[2]), stroke=S.INK, sw=1.4)
-    g.line(view(p[1], p[2]), view(0, LAMP[2]), stroke=S.INK, sw=1.4)
-    g.line(view(p[1], p[2]), view(img[1], img[2]), stroke=S.MUTED, sw=1, dash="4 3")
-    g.circle(view(p[1], p[2]), 4.5, stroke=S.GREEN, fill=S.GREEN)
-    g.text(view(p[1] - 40, p[2] - 120), "reflection lands on wood", 12, anchor="end", fill=S.GREEN, halo=True)
-    # door rays from the same eye
-    for y in (-200.0, 300.0):
-        d = (0, y - e[1], -(gz - e[2]))
-        t = (DOOR_Y - y) / d[1]
-        g.line(view(e[1], e[2]), view(y, gz), stroke=S.AMBER, sw=1.2)
-        g.line(view(y, gz), view(DOOR_Y, gz + d[2] * t), stroke=S.AMBER, sw=1.2, dash="6 3")
-    crit = data[("turn", 0, "adult")]["crit"]
-    g.line(view(-150, crit), view(150, crit), stroke=S.RED, sw=1.5, dash="5 3")
-    g.text(view(170, crit + 40), "a lamp this low (z %.0f) would mirror into the picture" % crit, 12, fill=S.RED, halo=True)
-    S.scale_bar(g, view, 50, H - 30, 500)
-    # plan of door reflections
-    ox = 830
-    psc = 0.5
-    pv = S.View(-gt.AL2 - 40, gt.AW2 + 40, psc, ox, 120)
-    g.text((ox, 108), "Plan of the lit area, turn: daylight from the door, seen from the south-west seat", 13.5, weight="600")
-    g.poly([pv(-gt.AL2, -gt.AW2), pv(gt.AL2, -gt.AW2), pv(gt.AL2, gt.AW2), pv(-gt.AL2, gt.AW2)], stroke=S.LIT_EDGE, sw=1.2, fill=S.LIT)
-    s, cells, (nx, ny) = data[("turn", "door", 0)]
-    dx, dy = 2 * gt.AL2 / nx, 2 * gt.AW2 / ny
-    for (i, j) in cells:
-        x0, y1 = -gt.AL2 + i * dx, -gt.AW2 + (j + 1) * dy
-        q = pv(x0, y1)
-        g.rect(q[0], q[1], pv.len(dx) + 0.4, pv.len(dy) + 0.4, stroke=None, fill="#f0b400", opacity=0.85)
-    g.text((ox, 120 + 2 * (gt.AW2 + 40) * psc + 22), "Yellow: %.0f%% of the picture shows the open doorway to the south-west seat (to scale)." % (100 * s), 13)
-    g.text((ox, 120 + 2 * (gt.AW2 + 40) * psc + 42), "The chandelier's reflections for all six seats fall outside the lit area (off this plan).", 13)
-    g.legend(ox, H - 50, [("line", S.INK, "eye to the chandelier, via the glass"), ("line", S.AMBER, "eye to the door, via the glass")])
-    g.save("glare.svg")
 
 
 if __name__ == "__main__":
