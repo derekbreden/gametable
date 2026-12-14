@@ -16,11 +16,11 @@ from gametable import mat, runtime
 from gametable.look.nodes import Tree, fresh
 
 # Linear-light colours (sRGB values in the comments).
-WALNUT_LIGHT = (0.165, 0.084, 0.046)   # sRGB 113, 81, 60   the palest streaks
-WALNUT_WARM = (0.105, 0.052, 0.029)    # sRGB 91, 65, 48
-WALNUT_MID = (0.066, 0.033, 0.019)     # sRGB 73, 51, 37    the body of the board
-WALNUT_DARK = (0.019, 0.0095, 0.0062)  # sRGB 38, 25, 19    deep chocolate
-WALNUT_PURPLE = (0.050, 0.032, 0.033)  # sRGB 63, 50, 51    the grey-purple cast
+WALNUT_LIGHT = (0.205, 0.098, 0.048)   # sRGB 125, 88, 62   the palest streaks
+WALNUT_WARM = (0.122, 0.058, 0.030)    # sRGB 98, 68, 48
+WALNUT_MID = (0.072, 0.034, 0.019)     # sRGB 76, 52, 37    the body of the board
+WALNUT_DARK = (0.021, 0.0103, 0.0070)  # sRGB 40, 27, 20    deep chocolate
+WALNUT_PURPLE = (0.052, 0.033, 0.034)  # sRGB 64, 51, 52    the grey-purple cast
 
 
 def _fract(t: Tree, x):
@@ -102,8 +102,8 @@ def walnut_tree(t: Tree, figured: bool = False, palette=None, stain: float = 1.0
     # Tone: each board its own (about +-15 percent), drifting slowly along it.
     drift = t.noise(t.vmath("MULTIPLY", log, (0.3, 3.0, 3.0)), scale=1.0, detail=2.0, roughness=0.5)
     band = t.noise(t.vmath("MULTIPLY", log, (0.6, 16.0, 16.0)), scale=1.0, detail=3.0, roughness=0.55)
-    tone = t.mad(t.sub(drift, 0.5), 1.2, 0.45)
-    tone = t.mad(t.sub(band, 0.5), 0.9, tone)
+    tone = t.mad(t.sub(drift, 0.5), 1.6, 0.45)
+    tone = t.mad(t.sub(band, 0.5), 1.2, tone)
     tone = t.mad(fibres, 0.25, tone)
     tone = t.math("MINIMUM", t.math("MAXIMUM", tone, 0.0), 1.0)
     base = t.ramp(tone, [(0.0, dark), (0.42, mid), (0.75, warm), (1.0, light)])
@@ -113,8 +113,8 @@ def walnut_tree(t: Tree, figured: bool = False, palette=None, stain: float = 1.0
 
     streaky = t.noise(t.vmath("MULTIPLY", log, (0.5, 40.0, 40.0)), scale=1.0, detail=3.0, roughness=0.6)
     streaky = t.smooth(0.6, 0.78, streaky)
-    board = t.mad(t.sub(s5, 0.5), 0.32, 1.0)
-    k = t.mul(board, t.sub(1.0, t.mul(ringline, 0.5)))
+    board = t.mad(t.sub(s5, 0.5), 0.32, 1.45)   # 1.45 restores what lines, pores and streaks take
+    k = t.mul(board, t.sub(1.0, t.mul(ringline, 0.6)))
     k = t.mul(k, t.sub(1.0, t.mul(streaky, 0.4)))
     k = t.mul(k, t.sub(1.0, t.mul(pores, 0.65)))
 
@@ -153,9 +153,9 @@ def walnut_tree(t: Tree, figured: bool = False, palette=None, stain: float = 1.0
 def build_walnut(m: bpy.types.Material, figured: bool = False) -> None:
     t = fresh(m)
     base, rough, normal, coat_normal, endgrain, tangent = walnut_tree(t, figured=figured)
-    bsdf = t.principled(Base_Color=base, Roughness=rough, Normal=normal, Specular_IOR_Level=0.5,
+    bsdf = t.principled(Base_Color=base, Roughness=rough, Normal=normal, Specular_IOR_Level=0.35,
                         Anisotropic=0.25, Tangent=tangent,
-                        Coat_Weight=t.mad(endgrain, -0.2, 0.25), Coat_Roughness=0.22,
+                        Coat_Weight=t.mad(endgrain, -0.15, 0.18), Coat_Roughness=0.25,
                         Coat_IOR=1.48, Coat_Normal=coat_normal, Coat_Tint=(0.97, 0.94, 0.88))
     t.output(bsdf.outputs[0])
 
@@ -265,18 +265,17 @@ def build_chair_wood(m):
 
 
 def build_chair_fabric(m):
+    """Light beige upholstery: a fine slubbed weave, read through its texture rather than a pattern."""
     t = fresh(m)
     p = t.coords("Object")
-    px, py, pz = t.xyz(p)
-    pitch = 2 * math.pi / 0.0016
-    wa = t.math("SINE", t.mul(t.add(px, pz), pitch))
-    wb = t.math("SINE", t.mul(t.add(py, pz), pitch))
-    weave = t.mul(t.add(t.mul(wa, wb), 1.0), 0.5)
-    slub = t.noise(t.vmath("MULTIPLY", p, (400.0, 30.0, 400.0)), scale=1.0, detail=2.0)
-    base = t.ramp(t.mad(weave, 0.5, t.mul(slub, 0.5)),
-                  [(0.2, (0.33, 0.27, 0.20)), (0.8, (0.46, 0.39, 0.30))])
-    bsdf = t.principled(Base_Color=base, Roughness=0.9, Sheen_Weight=0.6, Sheen_Roughness=0.5,
-                        Specular_IOR_Level=0.3, Normal=t.bump(weave, strength=0.5, distance=0.0004))
+    warp = t.noise(t.vmath("MULTIPLY", p, (2200.0, 260.0, 2200.0)), scale=1.0, detail=2.0)
+    weft = t.noise(t.vmath("MULTIPLY", p, (260.0, 2200.0, 2200.0)), scale=1.0, detail=2.0)
+    weave = t.mul(t.add(warp, weft), 0.5)
+    slub = t.noise(t.vmath("MULTIPLY", p, (300.0, 25.0, 300.0)), scale=1.0, detail=2.0)
+    base = t.ramp(t.mad(weave, 0.6, t.mul(slub, 0.4)),
+                  [(0.25, (0.36, 0.30, 0.22)), (0.75, (0.46, 0.39, 0.30))])
+    bsdf = t.principled(Base_Color=base, Roughness=0.92, Sheen_Weight=0.5, Sheen_Roughness=0.5,
+                        Specular_IOR_Level=0.3, Normal=t.bump(weave, strength=0.25, distance=0.0004))
     t.output(bsdf.outputs[0])
 
 

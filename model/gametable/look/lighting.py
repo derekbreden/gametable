@@ -235,14 +235,14 @@ def build(light: str = "evening", stage: str | None = "room") -> dict:
         # North light through the 1830 x 2032 sliding door, a bright overcast sky beyond it.
         world(color=(0.55, 0.62, 0.75), strength=1.2, exr="courtyard.exr", exr_strength=0.15,
               background_visible=(0.85, 0.88, 0.92))
-        area("door_sky", (0.0, 1.95 + 0.25, 1.016), (0.0, -2.0, 0.6), 1.83, 2600.0, k=6800.0,
+        area("door_sky", (0.0, 1.95 + 0.25, 1.016), (0.0, -2.0, 0.6), 1.83, 1300.0, k=6800.0,
              size_y=2.03, spread=120.0)
-        area("door_sky_soft", (0.0, 1.95 + 0.6, 1.4), (0.0, -2.0, 0.2), 3.0, 1200.0, k=7500.0,
+        area("door_sky_soft", (0.0, 1.95 + 0.6, 1.4), (0.0, -2.0, 0.2), 3.0, 600.0, k=7500.0,
              size_y=2.4, spread=160.0)
-        area("living_room", (0.0, -4.5, 1.8), (0.0, 0.0, 0.9), 4.0, 900.0, k=5200.0, size_y=2.2)
+        area("living_room", (0.0, -4.5, 1.8), (0.0, 0.0, 0.9), 4.0, 450.0, k=5200.0, size_y=2.2)
         area("kitchen_bounce", (-3.5, -0.5, 2.0), target, 2.0, 150.0, k=4500.0)
-        vs.exposure = 0.3
-        white_balance(6000.0)
+        vs.exposure = -1.3
+        white_balance(6200.0)
         set_gain("screen_", 2.2)
         set_gain("bulb", 0.0)
         set_gain("sky", 3.0)
@@ -251,7 +251,7 @@ def build(light: str = "evening", stage: str | None = "room") -> dict:
         world(color=(0.004, 0.006, 0.012), strength=1.0, background_visible=(0.004, 0.006, 0.012))
         bulbs = objects_with("bulb")
         if bulbs:
-            each = 9.0 / max(len(bulbs), 1) * 6
+            each = 22.0
             for i, ob in enumerate(bulbs):
                 loc = ob.matrix_world @ Vector(ob.bound_box[0]).lerp(Vector(ob.bound_box[6]), 0.5)
                 point(f"bulb_{i}", loc, each, k=2300.0, radius=0.015)
@@ -264,7 +264,7 @@ def build(light: str = "evening", stage: str | None = "room") -> dict:
             point("floor_lamp", floor_lamp, 40.0, k=2700.0, radius=0.06)
         set_gain("sky", 0.004)
         white_balance(3400.0)
-        vs.exposure = 0.9
+        vs.exposure = 1.4
         set_gain("screen_center", 1.0)
         set_gain("screen_seat", 1.1)
 

@@ -20,7 +20,7 @@ function walnut(source, mesh, figured) {
   const seed = typeof mesh.userData.gt_seed === 'number' ? mesh.userData.gt_seed : hashName(mesh.name);
   const m = new THREE.MeshPhysicalMaterial({
     name: source.name, color: 0xffffff, roughness: 0.5, metalness: 0,
-    clearcoat: 0.35, clearcoatRoughness: 0.28, sheen: 0.0,
+    clearcoat: 0.25, clearcoatRoughness: 0.4, sheen: 0.0,
   });
   const base = figured ? lin(0.12, 0.064, 0.034) : lin(0.095, 0.051, 0.028);
   m.userData.uniforms = { gtSeed: { value: seed }, gtBase: { value: base }, gtFigure: { value: figured ? 1 : 0 } };

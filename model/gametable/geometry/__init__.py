@@ -8,7 +8,7 @@ from __future__ import annotations
 import bpy
 
 from gametable.geometry import center as center_mod
-from gametable.geometry import kit, motion, seats, structure
+from gametable.geometry import hidden, kit, motion, seats, structure
 from gametable.geometry.frames import Ctx, Dims, boards
 
 CENTERS = ("leaf", "turn")
@@ -44,7 +44,6 @@ def build(spec: dict, center: str = "leaf", seat: str = "fold") -> Ctx:
     d = Dims(spec)
     ctx = Ctx(spec=spec, center=center, seat=seat, d=d, table=_collection("table"), hidden=_collection("hidden"),
               boards=boards(d))
-    ctx.cable_ends = []
     bpy.context.scene.frame_set(0)
     for s in ctx.seats():
         seats.BUILDERS[seat](ctx, s)
@@ -55,9 +54,7 @@ def build(spec: dict, center: str = "leaf", seat: str = "fold") -> Ctx:
     structure.build_top(ctx)
     structure.build_legs(ctx)
     structure.build_aprons(ctx)
-    structure.build_hidden(ctx)
-    ctx.cable_ends.append(("display", (0, 0, d.z_under - 40)))
-    structure.build_cables(ctx, ctx.cable_ends)
+    hidden.build(ctx)
     root = kit.empty("hidden", ctx.hidden)
     for ob in list(ctx.hidden.objects):
         if ob is not root and ob.parent is None:

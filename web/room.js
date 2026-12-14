@@ -64,7 +64,7 @@ export function buildRoom(scene, spec, small) {
   const map = planks();
   map.repeat.set(size / 2.6, size / (8 * 0.18));
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshStandardMaterial({
-    map, roughness: 0.55, color: lin(0.62, 0.58, 0.54), transparent: true, depthWrite: false,
+    map, roughness: 0.55, color: lin(0.62, 0.58, 0.54), transparent: true, depthWrite: false, dithering: true,
     alphaMap: radial([[0, '#fff'], [0.3, '#fff'], [0.55, '#666'], [0.8, '#000']]),
   }));
   floor.rotation.x = -Math.PI / 2;
@@ -82,7 +82,7 @@ export function buildRoom(scene, spec, small) {
   contact.renderOrder = -2;
   group.add(contact);
 
-  const paint = new THREE.MeshStandardMaterial({ color: lin(0.30, 0.27, 0.235), roughness: 0.92, envMapIntensity: 0.45 });
+  const paint = new THREE.MeshStandardMaterial({ color: lin(0.30, 0.27, 0.235), roughness: 0.92, envMapIntensity: 0.45, dithering: true });
   const trim = new THREE.MeshStandardMaterial({ color: lin(0.72, 0.71, 0.68), roughness: 0.5 });
   const dark = new THREE.MeshStandardMaterial({ color: lin(0.02, 0.018, 0.016), roughness: 0.4, metalness: 0.6 });
   const walls = [];
@@ -169,7 +169,7 @@ export function buildRoom(scene, spec, small) {
   group.add(lamp);
   walls.push(lamp);
 
-  const bulbLight = new THREE.PointLight(lin(1.0, 0.68, 0.4), 5.5, 0, 2);
+  const bulbLight = new THREE.PointLight(lin(1.0, 0.68, 0.4), 3.2, 0, 2);
   bulbLight.position.set(lamp.position.x, chY + 0.1, lamp.position.z);
   scene.add(bulbLight);
 

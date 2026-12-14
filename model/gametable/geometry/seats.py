@@ -128,7 +128,6 @@ def build_fold(ctx: Ctx, seat: Seat):
     def fn(t):
         return {"rotation_euler": Euler((-angle * motion.ease(t), 0, seat.yaw))}
     motion.animate(hinge, "seat", fn)
-    ctx.cable_ends.append((f"seat_{n}", seat.pt(0, 90, -d.T - 4)))
 
 
 # ---------------------------------------------------------------- rise
@@ -141,7 +140,8 @@ def build_rise(ctx: Ctx, seat: Seat):
     vc = r["slot_center_v"]
     cap_t = r["cap_thickness"]
     bar_glass_h = ctx.spec["seats"]["displays"]["bar"]["glass"][1]
-    depth = max(r["depth_below_top_surface"], cap_t + 0.3 + bar_glass_h + 1.0)
+    limit = r["depth_below_top_surface"]           # nothing of the lift goes deeper than this
+    depth = max(limit - 4, cap_t + 0.3 + bar_glass_h + 1.0)
     sv0 = vc - sv / 2
     board = ctx.boards[seat.board()]
     assert vc + sv / 2 < _board_width(ctx, seat) - 3, "the rise slot must sit inside one board"
@@ -181,15 +181,23 @@ def build_rise(ctx: Ctx, seat: Seat):
     motion.animate(lift, "seat", up)
     motion.animate(tilt, "seat", lean)
 
-    # the lift: guides and drive at the two ends of the slot, beside the screen, no lower than the housing
+    # the lift: guides and drive at the two ends of the slot, beside the screen, no lower than the limit
     for k, s in enumerate((-1, 1)):
-        guide = rbox(6, 16, 1, [(0, -depth), (0, -d.T - 0.5)], 2, cx=s * (su / 2 + 7), cy=vc)
-        finish(solid(f"rise_guide_{n}_{k + 1}", seat.map(guide), ctx.hidden), "steel", uv=False, seat=n,
-               part="rise_guide")
-        drive = kit.cyl_z(9, -depth, -d.T - 4, 1, 1, 24, s * (su / 2 + 24), vc)
-        finish(solid(f"rise_drive_{n}_{k + 1}", seat.map(drive), ctx.hidden), "housing_black", uv=False, seat=n,
-               part="rise_drive")
-    ctx.cable_ends.append((f"seat_{n}", seat.pt(su / 2 + 24, vc, -depth)))
+        guide = rbox(6, 16, 1, [(0, -limit + 2), (0, -d.T - 0.5)], 2, cx=s * (su / 2 + 7), cy=vc)
+        ob = finish(solid(f"rise_guide_{n}_{k + 1}", seat.map(guide), ctx.hidden), "steel", uv=False, seat=n,
+                    part="rise_guide")
+        ob["gt_label"] = f"Lift guide rail, seat {n}"
+    drive = kit.cyl_z(9, -limit + 2, -d.T - 4, 1, 1, 24, su / 2 + 24, vc)
+    ob = finish(solid(f"rise_drive_{n}", seat.map(drive), ctx.hidden), "housing_black", uv=False, seat=n)
+    ob["gt_label"] = f"Lift drive (140 mm linear actuator), seat {n}"
+    # a slim black well under the slot: the stowed screen is enclosed on every side but the slot
+    wu, wv, wall = su / 2 + 36, 27.0, 2.0
+    well = solid(f"rise_well_{n}", seat.map(rbox(wu, wv, 3, prof_round(-limit, -d.T - 0.2, 1, 0, 2), 3, cy=vc)),
+                 ctx.table)
+    kit.boolean(well, [solid("_wcav", seat.map(rbox(wu - wall, wv - wall, 1, [(0, -limit + wall), (0, -d.T + 5)], 3,
+                                                    cy=vc)), ctx.table)])
+    finish(well, "housing_black", seat=n)
+    well["gt_label"] = f"Rise well: encloses the stowed screen, seat {n}"
 
 
 # ---------------------------------------------------------------- slide
@@ -200,7 +208,7 @@ def build_slide(ctx: Ctx, seat: Seat):
     n = seat.id
     fw, fh, ft = sl["front"]
     bw, bd, bh = sl["box"]
-    reveal = 2.0
+    reveal = 1.5
     origin, ax, ay, half = apron_frames(ctx)[seat.side]
     s_c = (Vector(seat.at) - Vector(origin)).dot(Vector(ax))
     ctx.apron_gaps.setdefault(seat.side, []).append((s_c - fw / 2 - reveal, s_c + fw / 2 + reveal))
@@ -259,6 +267,22 @@ def build_slide(ctx: Ctx, seat: Seat):
     body = solid(f"slide_slate_{n}", seat.map(rbox(gu / 2, gv / 2, 4.0, prof_round(w_bed, w_glass - 1.5 - 0.3, 0.8, 0.4, 2),
                                                    4, cy=v_mid)), ctx.table)
     finish(body, "housing_black", seat=n)
+    body["gt_label"] = f"13.3-inch slate, seat {n}"
+    # the tilting cradle: a U round the slate's sides and far edge, hinged at the near edge
+    co = rbox(gu / 2 + 4, (gv + 4) / 2, 2, prof_round(w_bed, w_bed + 6, 0.5, 0.5, 2), 3, cy=v_near + (gv + 4) / 2)
+    ci = rbox(gu / 2 + 0.5, (gv + 5.5) / 2, 1, [(0, w_bed - 1), (0, w_bed + 7)], 3, cy=v_near - 5 + (gv + 5.5) / 2)
+    cradle = solid(f"slide_cradle_{n}", seat.map(co), ctx.table)
+    kit.boolean(cradle, [solid("_ccav", seat.map(ci), ctx.table)])
+    finish(cradle, "housing_black", seat=n)
+    cradle["gt_label"] = f"Tilting cradle, seat {n}"
+    pivots = []
+    for k, s in enumerate((-1, 1)):
+        bv, bf = cyl_x(2.5, -5, 5, 0.3, 16)
+        pv = solid(f"slide_cradle_hinge_{n}_{k + 1}",
+                   seat.map(([(x + s * (gu / 2 + 2), y + v_near, z + w_bed + 2.6) for x, y, z in bv], bf)), ctx.table)
+        finish(pv, "bronze", seat=n, part="slide_cradle_hinge", uv=False)
+        pv["gt_label"] = "Cradle friction hinge"
+        pivots.append(pv)
 
     # full-extension runners on hanging walnut cleats
     rw0, rw1 = wb0 + 6, wb1 - 6
@@ -274,6 +298,7 @@ def build_slide(ctx: Ctx, seat: Seat):
                                                                      prof_round(rw0, rw1, 0.4, 0.4, 2), 2,
                                                                      cx=(u0 + u1) / 2, cy=(c + e) / 2)), ctx.table)
             finish(ob, "steel", seat=n, part=f"slide_runner_{key}", uv=False)
+            ob["gt_label"] = f"Over-travel drawer runner ({key} member)"
             made[key].append(ob)
         for k, s in enumerate((-1, 1)):
             if key != "fixed":
@@ -294,7 +319,7 @@ def build_slide(ctx: Ctx, seat: Seat):
         kit.parent(ob, slide)
     for ob in made["middle"]:
         kit.parent(ob, mid)
-    for ob in (body, parts["glass"], parts["frit"], parts["screen"]):
+    for ob in [body, cradle, parts["glass"], parts["frit"], parts["screen"]] + pivots:
         kit.parent(ob, tilt)
 
     travel = sl["travel"] * MM
@@ -313,7 +338,6 @@ def build_slide(ctx: Ctx, seat: Seat):
     motion.animate(slide, "seat", go)
     motion.animate(mid, "seat", go_half)
     motion.animate(tilt, "seat", lean)
-    ctx.cable_ends.append((f"seat_{n}", seat.pt(bw / 2 + 20, vb1, -d.T - 10)))
 
 
 BUILDERS = {"fold": build_fold, "rise": build_rise, "slide": build_slide}

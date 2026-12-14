@@ -228,3 +228,39 @@ def collide(center="leaf", seat="fold", steps=20):
     probe = len(trees["leg_ne"][0].overlap(trees["sabot_ne"][0]))
     print("collisions:", hits)
     return {"moving": len(moving), "static": len(static), "hits": hits, "probe_leg_in_sabot": probe}
+
+
+# ---------------------------------------------------------------- x-ray
+
+GHOST = ("walnut", "walnut_figured", "ebony", "leather", "felt")
+XRAY = {
+    "xray_hero": ((2300, -2500, 2000), (0, 0, 600), 35),
+    "xray_under": ((1500, -1700, 250), (200, -150, 660), 28),
+    "xray_corner": ((1350, 1100, 950), (760, 470, 670), 40),
+    "xray_end": ((-1500, -700, 1100), (-700, 0, 690), 40),
+}
+
+
+def xray(center="leaf", seat="rise", poses="0", samples=64, width=1600, height=900):
+    """The hidden parts with the wood ghosted, as the explorer's x-ray view shows them."""
+    spec = runtime.spec()
+    geometry.build(spec, center, seat)
+    cam = _stage(samples, (width, height))
+    _materials()
+    bpy.data.collections["hidden"].hide_render = False
+    for name in GHOST:
+        p = mat.get(name).node_tree.nodes["Principled BSDF"]
+        p.inputs["Alpha"].default_value = 0.1
+    out = runtime.OUT / "geo" / "xray"
+    out.mkdir(parents=True, exist_ok=True)
+    labels = sorted({ob.get("gt_label", "") for ob in bpy.data.collections["hidden"].objects})
+    unlabelled = [ob.name for ob in bpy.data.collections["hidden"].objects if not ob.get("gt_label")]
+    for t in [float(x) for x in str(poses).split(",")]:
+        geometry.pose(t, t)
+        for name, (loc, target, lens) in XRAY.items():
+            cam.data.type = "PERSP"
+            _look(cam, loc, target, lens)
+            bpy.context.scene.render.filepath = str(out / f"{center}-{seat}_{name}_t{t:.2f}.png")
+            bpy.ops.render.render(write_still=True)
+    return {"hidden_objects": len(bpy.data.collections["hidden"].objects), "unlabelled": unlabelled,
+            "labels": labels}

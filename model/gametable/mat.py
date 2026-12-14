@@ -23,6 +23,9 @@ NAMES: dict[str, tuple[float, float, float]] = {
     "screen_seat_3": (0.05, 0.10, 0.14),
     "screen_seat_4": (0.05, 0.10, 0.14),
     "screen_seat_5": (0.05, 0.10, 0.14),
+    "pcb_green": (0.03, 0.18, 0.08),        # circuit boards in the hidden view
+    "cable_black": (0.02, 0.02, 0.022),
+    "battery_case": (0.32, 0.33, 0.35),     # the battery pack's grey casing
     # the stage
     "chair_wood": (0.035, 0.022, 0.016),
     "chair_fabric": (0.62, 0.56, 0.47),

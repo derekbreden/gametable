@@ -196,7 +196,8 @@ function tintGlow(on) {
     if (!s || !on || !s.glow) { l.intensity = 0; continue; }
     l.color.copy(s.glow);
     const lum = Math.max(0.15, s.glow.r * 0.3 + s.glow.g * 0.6 + s.glow.b * 0.1);
-    l.intensity = (i === 0 ? 1.6 : 0.22) / Math.sqrt(lum) * (state.xray ? 0 : 1);
+    const open = i === 0 ? smooth(state.c) : smooth(state.s);
+    l.intensity = (i === 0 ? 1.6 : 0.22) / Math.sqrt(lum) * (state.xray ? 0 : 1) * open;
   }
 }
 
@@ -359,6 +360,7 @@ function applyPose() {
   current.mixer.update(0);
   current.root.updateMatrixWorld(true);
   placeGlow();
+  tintGlow(state.game !== 'off');
   invalidate();
 }
 
@@ -481,14 +483,15 @@ function pose(view) {
     } else {
       const toC = new THREE.Vector3(0, topY(), 0).sub(eye).normalize();
       const toS = screenCenter(i).sub(eye).normalize();
-      dir = toC.clone().add(toS.clone().multiplyScalar(portrait ? 1.15 : 0.85)).normalize();
+      const lap = SEATS[state.seat].kind === 'slate' ? 1.6 : 1;
+      dir = toC.clone().add(toS.clone().multiplyScalar((portrait ? 1.15 : 0.85) * lap)).normalize();
       const spread = THREE.MathUtils.radToDeg(toC.angleTo(toS));
       fov = THREE.MathUtils.clamp(spread + 30, 56, portrait ? 86 : 74);
     }
     return { pos: eye, look: eye.clone().add(dir), target: eye.clone().add(dir.multiplyScalar(0.05)), fov };
   }
   const fov = portrait ? 52 : 34;
-  const dir = new THREE.Vector3(0.82, 0.74, 1.3).normalize();
+  const dir = new THREE.Vector3(-0.78, 0.74, 1.3).normalize();
   const { target, d } = fitBox(framed(), dir, fov, portrait ? 0.94 : 0.86);
   return { pos: target.clone().addScaledVector(dir, d), look: target, target, fov };
 }
@@ -772,4 +775,3 @@ function start() {
 }
 start();
 reduced.addEventListener?.('change', () => invalidate());
-if (params.has('debug')) window.__gt = { pose, fitBox, framed, free, probe, state, setView, setT, drawScreens, scene, camera, controls, THREE, get current() { return current; }, screens };
