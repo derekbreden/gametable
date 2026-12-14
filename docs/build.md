@@ -66,7 +66,7 @@ the ones before it have run.
 
 ## Units and placement
 
-- Blender units are metres; the spec is millimetres. Multiply by `runtime.MM`.
+- Blender units are meters; the spec is millimeters. Multiply by `runtime.MM`.
 - Origin on the floor under the table's center, +X along the length, +Y across the width, +Z up.
 - Collections: `table`, `stage`, `rig` (lights and cameras), `hidden` (steel frame, electronics;
   excluded from renders unless a shot asks for them).
@@ -121,7 +121,7 @@ Parts that move together are parented, so a child inherits its parent's motion.
 `tools/blender run export:main --out web` writes, for each of the six combinations,
 `web/models/<center>-<seat>.glb`: the `table` collection and the `hidden` parts under one parent,
 in the stowed pose, Y-up, with the two animations. The models carry material names and flat
-placeholder colours only, no images; the explorer draws its own finishes by material name, and
+placeholder colors only, no images; the explorer draws its own finishes by material name, and
 the export fails if a model contains an image. Each hidden part carries a human label as the
 node extra `gt_label`. `tools/blender run stage_export:main --out web` writes `chair.glb` and
 `stage.json` (where each seat's chair stands, tucked and seated).

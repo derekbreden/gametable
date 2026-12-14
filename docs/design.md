@@ -2,7 +2,7 @@
 
 One table, drawn for the dining room in the [shuffler's site brief](https://github.com/derekbreden/shuffler/blob/main/docs/mark1-dining-room.md):
 dark walnut tones, six espresso ladder-back chairs, a dark bronze chandelier, light plank floor.
-Every number here is in [`spec/table.json`](../spec/table.json), in millimetres; that file wins
+Every number here is in [`spec/table.json`](../spec/table.json), in millimeters; that file wins
 if the two disagree.
 
 ## What it is
@@ -25,7 +25,7 @@ Set for dinner it shows no glass and no electronics. For a game, the center unco
   to a steel core in each leg. It keeps the glass flat, carries the mechanisms and makes the
   leg joints rigid: a firm shove moves the top about a twentieth of a millimetre. It never
   shows. The wood is screwed tight to it along the opening only and floats everywhere else,
-  so the seasons move the top's outer edge by a couple of millimetres and never the opening.
+  so the seasons move the top's outer edge by a couple of millimeters and never the opening.
 
 ## Why this size and shape
 

@@ -123,7 +123,7 @@ def lines(center, seat):
         hours += 6 * 9
     r.append(("Displays", "3M ALCF privacy film, 10-sheet kit", 1006.61, 1006.61))
     hours += 110
-    r.append(("Labour", "Commissioned joinery and finishing, %d h at $%.0f" % (hours, RATE), hours * RATE * 0.8, hours * RATE * 1.2))
+    r.append(("Labor", "Commissioned joinery and finishing, %d h at $%.0f" % (hours, RATE), hours * RATE * 0.8, hours * RATE * 1.2))
     return r, hours
 
 
@@ -147,7 +147,7 @@ def main(figs):
     for (cen, seat), (lo, hi, cats, r, hours) in totals.items():
         print("| %s + %s | %s | %s | %d h |" % (cen, seat, "{:,.0f}".format(lo), "{:,.0f}".format(hi), hours))
     print("\n## By category, mid price, per combination")
-    keys = ["Labour", "Displays", "Electronics", "Wood", "Mechanisms", "Steel", "Bronze", "Glass", "Power", "Finish", "Hardware"]
+    keys = ["Labor", "Displays", "Electronics", "Wood", "Mechanisms", "Steel", "Bronze", "Glass", "Power", "Finish", "Hardware"]
     for k, v in totals.items():
         print(k, {c: round(v[2].get(c, 0)) for c in keys})
     print("\n## Variant-only lines (mid)")
@@ -157,7 +157,7 @@ def main(figs):
         rows = [("%s center, %s seats" % (c.capitalize(), s), totals[(c, s)][2]) for c in CENTERS for s in SEATS]
         hbars("cost-totals.svg", "What one table costs, by what the money buys",
               "US dollars at the midpoint of each line's low and high estimate, December 2026. Estimates, not quotes.",
-              rows, "", fmt="money", stacked_keys=["Labour", "Displays", "Electronics", "Wood", "Mechanisms", "Steel",
+              rows, "", fmt="money", stacked_keys=["Labor", "Displays", "Electronics", "Wood", "Mechanisms", "Steel",
                                                   "Bronze", "Glass", "Power", "Finish"],
               label_w=250, width=1300)
 

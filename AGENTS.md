@@ -14,7 +14,7 @@ as a thumbnail, before you call it done.
 
 | Path | Holds |
 | --- | --- |
-| [`spec/table.json`](spec/table.json) | Every dimension, in millimetres. The single source. |
+| [`spec/table.json`](spec/table.json) | Every dimension, in millimeters. The single source. |
 | [`docs/design.md`](docs/design.md) | The table, its two centers and three seat screens, and the reasons |
 | [`docs/build.md`](docs/build.md) | How the scene is built, who owns which files, names, materials, motion |
 | `model/gametable/` | The Blender scene in Python |

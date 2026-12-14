@@ -10,12 +10,12 @@ publishes no price.
 
 1. **"Etched" glass would blur the picture.** Architectural acid-etched low-iron glass
    ([Bendheim SatinTech](https://bendheim.com/?p=4621), Matelux, Optiwhite satin) is frosted.
-   Six millimetres above the pixels, it turns 4K into a haze. The table needs display-grade
+   Six millimeters above the pixels, it turns 4K into a haze. The table needs display-grade
    anti-glare (AG) glass: a light etch on the top face only, with low haze. That glass is
    sold through display-glass fabricators by quote.
 2. **The OLED must be LG's kind (WOLED), not QD-OLED.** QD-OLED panels such as
    [Samsung's S90F](https://www.samsung.com/us/tvs/oled-tv/55-class-oled-tvs90f-sku-qn55s90fafxza)
-   have no polarizer, so in a lit room their "off" black looks grey-violet. That fails "black
+   have no polarizer, so in a lit room their "off" black looks gray-violet. That fails "black
    when off". LG's WOLED keeps a polarizer.
 3. **One graphics card cannot drive seven screens.** Professional cards top out at four
    displays ([RTX A1000](https://www.cdw.com/product/nvidia-rtx-a1000-graphics-card-rtx-a1000-8-gb/8184482)).
@@ -47,7 +47,7 @@ OLED light setting, and the screen covered and off between games.
 finger lands. Every millimetre of air gap adds 1.7 mm more. That is fine for cards and tokens
 20 to 40 mm across. Keep the gap at 3 mm.
 
-**Is there a better panel?** Not for this table. IPS signage panels glow grey and lose
+**Is there a better panel?** Not for this table. IPS signage panels glow gray and lose
 contrast at 40 to 70° off-axis, and VA panels wash out. A full HD signage OLED would need 4K
 to give sharp text across 1.2 m. WOLED is the right choice. The risk to manage is burn-in, not
 the panel type.

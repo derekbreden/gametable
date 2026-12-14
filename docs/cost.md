@@ -65,7 +65,7 @@ The walnut itself, about 150 board feet, is only $2,100 to $2,900.
 | Power | 300 W pure-sine inverter for the OLED (*est.*) | 1 | $100 | $200 |
 | Power | Battery charger (*est.*) | 1 | $60 | $120 |
 | Finish | Oil and varnish, abrasives (*est.*) | 1 lot | $150 | $300 |
-| Labour | Commissioned joinery and finishing, at $85/h ± 20 % | 187 h | $12,716 | $19,074 |
+| Labor | Commissioned joinery and finishing, at $85/h ± 20 % | 187 h | $12,716 | $19,074 |
 | | **Total** | | **$23,200** | **$35,600** |
 
 ## What changes for the other combinations
@@ -76,7 +76,7 @@ The walnut itself, about 150 board feet, is only $2,100 to $2,900.
 | Rise seats (replace Fold hinges) | 6 × Actuonix L16-140 ($63 to $88) with guides, tilt link and driver (*est.* $60 to $110 each) | −$1,010 | −$1,070 | −12 |
 | Slide seats (replace bars and hinges) | 6 × 13-in slate (Waveshare $173, or a $390 tablet); 6 pairs of 9-in runners ($26 to $55; the over-travel model the spec now asks for is not priced) and cradle (*est.*) | −$140 | +$1,710 | +12 |
 
-## Assumptions behind the labour line
+## Assumptions behind the labor line
 
 - **Rate: $85 an hour.** This sits inside the $40 to $120 range for custom furniture makers
   ([Angi](https://www.angi.com/articles/custom-furniture-cost.htm)), and close to a worked

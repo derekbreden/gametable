@@ -11,7 +11,7 @@ python3 sims/run_all.py      # about 10 s, standard library only; exits 1 while 
 
 ## Summary
 
-**PASS** meets the stated threshold. **MARG** (marginal) is within a few millimetres or degrees of
+**PASS** meets the stated threshold. **MARG** (marginal) is within a few millimeters or degrees of
 it. **FAIL** misses it. **ACCEPTED** misses it by design, for the reason given under
 [What is accepted](#what-is-accepted). A dash means the check does not apply.
 
@@ -20,7 +20,7 @@ it. **FAIL** misses it. **ACCEPTED** misses it by design, for the reason given u
 | [1](#1-own-view) Center screen hidden from your own eye, spec adult (within the 70 mm plate strip) | **PASS** 40 mm | **PASS** 31 mm | **PASS** 0 | **PASS** 8 mm | **PASS** 0 | **PASS** 0 |
 | [1](#1-own-view) Same, child | **ACCEPTED** 115 mm | **ACCEPTED** 134 mm | **PASS** 18 mm | **ACCEPTED** 63 mm | **ACCEPTED** 81 mm | **PASS** 0 |
 | [2](#2-privacy) Anyone else seated reads your screen | **PASS** nobody, 50° | **PASS** 52° | **PASS** 49° | **PASS** 50° | **PASS** 52° | **PASS** 49° |
-| [2](#2-privacy) A neighbour standing behind their chair | **ACCEPTED** 30° | **ACCEPTED** 30° | **ACCEPTED** 33° | **ACCEPTED** 30° | **ACCEPTED** 30° | **ACCEPTED** 33° |
+| [2](#2-privacy) A neighbor standing behind their chair | **ACCEPTED** 30° | **ACCEPTED** 30° | **ACCEPTED** 33° | **ACCEPTED** 30° | **ACCEPTED** 30° | **ACCEPTED** 33° |
 | [3](#3-reading-your-own-screen) Own screen, angle off its normal (≤ 20°) | **MARG** 16° (child 28°) | **MARG** 14° (tall 22°) | **MARG** 16° (child 24°) | **MARG** | **MARG** | **MARG** |
 | [3](#3-reading-your-own-screen) Own screen's lit area in its owner's view | **PASS** 100 % | **PASS** 100 % | **MARG** 97 % | **PASS** | **PASS** | **MARG** |
 | [3](#3-reading-your-own-screen) Own screen, head tilt (ISO 11226, ≤ 25°) | **ACCEPTED** 26° | **ACCEPTED** 28° | **ACCEPTED** 41° | **ACCEPTED** | **ACCEPTED** | **ACCEPTED** |
@@ -74,9 +74,9 @@ Leaf + Rise 31 mm, all of it the player's own plate.
 ![Plan of sightlines from every other seat to the south-west seat's screen, seated and standing](figures/privacy-plan.svg)
 
 Nobody across, on the diagonal or at an end sees any seat's screen: they are behind it (Fold,
-Rise) or the table's edge is in the way (Slide). The neighbour on the same long side sees the face
+Rise) or the table's edge is in the way (Slide). The neighbor on the same long side sees the face
 49° to 62° off its normal when seated, well past the film's 30°. Standing behind their own chair
-that neighbour sees it 38° to 43° off at its centre and 30° to 33° at its near end.
+that neighbor sees it 38° to 43° off at its center and 30° to 33° at its near end.
 
 ## 3. Reading your own screen
 
@@ -127,7 +127,7 @@ ring by 11.8 mm.
 
 The chandelier's lowest point (z 1700) mirrors onto the wood, 122 mm clear of the lit area for the
 worst eye, a tall adult at an end seat. Parts of the fixture at that height stay out of the picture
-within 325 mm of the centre with Leaf and 342 mm with Turn, so the 640 mm limit holds with 5 and
+within 325 mm of the center with Leaf and 342 mm with Turn, so the 640 mm limit holds with 5 and
 22 mm to spare. A lamp lower than 599 mm above the Turn glass, or 601 mm above the Leaf's top
 surface, would show for that same eye.
 
@@ -150,11 +150,11 @@ seat, 512 mm clear of its chair and 832 mm from the table's corner.
 | The Slide drawer out sits 10 mm over a tall man's thigh | The drawer is a dock: the slate lifts out and is held. |
 | The north door's daylight fills 37 % of the picture for the south seats | The room's light, handled with a sheer curtain. |
 | 1073 mm past each end, 832 mm from the corner to the leaf caddy | Room to edge past a seated diner, not to walk behind one. |
-| A neighbour standing behind their chair sees the near end of your screen at 30° | Standing up to look is a choice; seated, nobody can. |
+| A neighbor standing behind their chair sees the near end of your screen at 30° | Standing up to look is a choice; seated, nobody can. |
 
 ## What is marginal
 
-Nothing fails. These are within a few millimetres or degrees of their thresholds:
+Nothing fails. These are within a few millimeters or degrees of their thresholds:
 
 | Check | Result | Value that clears it | Cost |
 | --- | --- | --- | --- |
@@ -167,7 +167,7 @@ Nothing fails. These are within a few millimetres or degrees of their thresholds
 ## Could not be determined
 
 - How fast a given privacy film goes dark between 30° and 45°: the standing results depend on it.
-- Where a tall man's knee sits against the Rise well within a few millimetres: it depends on how
+- Where a tall man's knee sits against the Rise well within a few millimeters: it depends on how
   far in the chair is drawn, modelled at the spec's 330 mm.
 - How bright the door is against the OLED. The door result is geometry only and ignores the north
   players' own heads, which block part of it.

@@ -157,7 +157,7 @@ on the glass, plus 1.7 mm for every millimetre of air gap.
 | | |
 | --- | --- |
 | Mass | 46.2 kg: walnut veneer 3.2, honeycomb 3.5, glass 17.5, OLED 14.1, cassette 8 (assumed) |
-| Balance | Centre of gravity 11 mm off the axle, toward the screen: 5.0 N·m at 90°, or 14 N at the edge. It comes to rest screen-down, ready for dinner. |
+| Balance | Center of gravity 11 mm off the axle, toward the screen: 5.0 N·m at 90°, or 14 N at the edge. It comes to rest screen-down, ready for dinner. |
 | Rotational inertia | 1.95 kg·m² |
 | Gaps | The long edges (radius 355.2 mm) and the stiles' faces (358.2 mm) are arcs about the axle, **3.0 mm apart at every angle**. That is too narrow for a fingertip, and the slab cannot bind. The end gaps are 2 mm. |
 | Someone sits on the latched slab's edge | 346 N·m about the axle. Two latch pins per end, 250 mm from the axle, take 693 N each, well within a 6 mm steel pin (about 5 kN in shear). Each trunnion carries 717 N. |

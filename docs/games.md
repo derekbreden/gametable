@@ -6,12 +6,12 @@ These pictures are the screens at one moment of each game, drawn by the code in
 [`web/screens/`](../web/screens/) and exported to [`screens/png/`](../screens/png/).
 
 **House style.** True black around rich, dark fields (felt, sea, walnut), brass linework, ivory
-cards and tiles. The six players keep one colour in every game:
+cards and tiles. The six players keep one color in every game:
 
 | Seat | 0 south-west | 1 south-east | 2 east | 3 north-east | 4 north-west | 5 west |
 | --- | --- | --- | --- | --- | --- | --- |
 | Player | Ada | Ben | Cal | Dot | Eve | Finn |
-| Colour | Garnet | Lapis | Saffron | Jade | Plum | Pearl |
+| Color | Garnet | Lapis | Saffron | Jade | Plum | Pearl |
 
 **Reading from every side.** Each player's plate (name, score, whose turn) sits on the edge of
 the center screen nearest their seat and faces them; it lies in the strip their own seat screen
@@ -46,7 +46,7 @@ Ben with Eve. The end seats watch. Six can play as three pairs.
 **On the center:** a felt table with the trick in the middle, each card in front of the player
 who played it and facing them. The trump suit sits in a brass ring whose lettering (trump, bid,
 bidder) runs around it to read from any side. Around it, the thirteen points of the hand as
-tokens: filled in a team's two colours once taken, ringed while in the trick. The score track
+tokens: filled in a team's two colors once taken, ringed while in the trick. The score track
 runs around the felt like a cribbage board, one hole per point to 52, with a peg for each team.
 Each team's tricks this hand lie at an end.
 
@@ -54,12 +54,12 @@ Each team's tricks this hand lie at an end.
 and lit; the rest are dimmed; the card under your thumb grows. Tap a lit card (or slide it up)
 to play it, and it eases into your place in the center. The slate also shows the trick as you
 see it from your chair and, beside your hand, the last trick and who took it, the thirteen
-points with the ones taken so far filled in your team's colours, and your partner.
+points with the ones taken so far filled in your team's colors, and your partner.
 
 **Rules (the defaults shown).** 54 cards: a standard deck and two jokers, marked high and low.
 Nine cards each; one round of bids from the dealer's left, 5 to 13, or shoot the moon. The high
 bidder names trump, takes the remaining cards, and everyone discards to six. The bidder leads
-trump. Trump ranks A K Q J, off-jack (the jack of the same colour), high joker, low joker, 10
+trump. Trump ranks A K Q J, off-jack (the jack of the same color), high joker, low joker, 10
 down to 3, off-three, 2. Points: High, Low, Jack, Off-Jack, each Joker and the Ten score 1; the
 Three and the Off-Three score 3; thirteen in all. A bidder who falls short loses the bid.
 First team to 52 wins. Sources:
@@ -101,10 +101,10 @@ armies. Holding a whole land adds its bonus.
 **On the center:** a ring of 36 spaces in an invented harbor town, each side reading from its
 own edge, each with a small engraved scene in brass (a terrace for the lanes, a crane for the
 wharves, an observatory for the heights, a ferry, a tram, an ice house, a windmill, and a scene
-for each corner): eight colour groups of lots, two ferries, two tram stops, the Ice House and the
+for each corner): eight color groups of lots, two ferries, two tram stops, the Ice House and the
 Windmill, Ledger cards, two tolls, and four corners (Harbor Gate, Customs House, Night Market,
-Patrol Boat). Houses stand on the colour bands; each token waits beside its space on a thread of
-its colour. Inside the ring: the dice, the Ledger deck and the bank, and the latest event written
+Patrol Boat). Houses stand on the color bands; each token waits beside its space on a thread of
+its color. Inside the ring: the dice, the Ledger deck and the bank, and the latest event written
 twice, once for each long side, with coins running from payer to payee.
 
 **On your seat:** your cash and worth, your deeds, and whatever needs you: an offer to accept or
@@ -124,7 +124,7 @@ build when you hold a whole group, trade at any time.
 
 **On the center:** a 19 × 13 grid, wider than tall to suit the screen, with its own bonus
 pattern (rings for word bonuses, diamonds for letter bonuses; the count is the multiplier) and
-a star at the middle. The last word is haloed in its player's colour. The tiles turn to face
+a star at the middle. The last word is haloed in its player's color. The tiles turn to face
 whoever's turn it is. At each end, the tile bag and a key to the bonus squares.
 
 **On your seat:** your rack. Drag tiles out to build a word; the slate shows the board close up
@@ -142,7 +142,7 @@ the word being placed), and checks each against `/usr/share/dict/words`.
 ![The center screen with no game](../screens/png/idle/center.png)
 
 With no game, the center shows the table's mark (the table, its screen and its six seats in
-their colours) and the four games, each line facing one side. An empty seat shows the mark and
+their colors) and the four games, each line facing one side. An empty seat shows the mark and
 a button to join.
 
 ## Exporting

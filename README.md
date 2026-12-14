@@ -122,7 +122,7 @@ $41,000, a little over half of it joinery.
 | --- | --- |
 | [`BRIEF.md`](BRIEF.md) | Derek's words |
 | [`docs/design.md`](docs/design.md) | The table, its two centers and three seat screens, and the reasons |
-| [`spec/table.json`](spec/table.json) | Every dimension, in millimetres |
+| [`spec/table.json`](spec/table.json) | Every dimension, in millimeters |
 | [`web/`](web/) | The explorer and the finished pictures in [`web/renders/`](web/renders/) |
 | [`docs/`](docs/) | Studies: [ergonomics](docs/ergonomics.md), [structure](docs/structure.md), [hardware](docs/hardware.md), [cost](docs/cost.md), [games](docs/games.md) |
 | [`model/gametable/`](model/gametable/) | The table, room, materials and lighting as a Blender scene in Python ([how it is built](docs/build.md)) |
