@@ -1,0 +1,3 @@
+#!/bin/sh
+# Run a Blender job on a Modal GPU: tools/blender run <job>:<function> [--arg k=v] [--out DIR]
+exec modal-python "$(dirname "$0")/render/modal_app.py" "$@"
