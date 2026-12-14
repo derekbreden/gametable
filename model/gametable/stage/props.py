@@ -348,7 +348,7 @@ def build(spec: dict, kind: str, seat_variant: str | None, center_covered: bool,
           center: str | None = None) -> dict:
     """Make the props and return what was placed. kind is "dinner" or "game"."""
     if kind == "dinner":
-        items = places.dinner(spec, seat_variant, center_covered=center_covered)
+        items = places.dinner(spec, seat_variant, center_covered=center_covered, center=center)
         state = "stowed"
     else:
         items = places.game(spec, seat_variant)
@@ -369,11 +369,15 @@ def build(spec: dict, kind: str, seat_variant: str | None, center_covered: bool,
         seat = it["seat"]
         reach = fp[1] if fp[0] == "circle" else min(fp[1], fp[2]) / 2
         z = surface.z(it["x"], it["y"], reach)
-        if it.get("on") is None:
+        if it.get("on") is None and k in places.FOOTPRINT and k not in ("fork", "knife", "spoon", "pencil"):
             hs = surface.heights(it["x"], it["y"], reach)
-            if None in hs or max(hs) - min(hs) > 1.0:
-                problems.append(f"{k}@{seat} rests on uneven support "
-                                f"({'an opening' if None in hs else f'{max(hs) - min(hs):.1f} mm step'})")
+            top = max(h for h in hs if h is not None) if any(h is not None for h in hs) else None
+            low = [h for h in hs if h is None or top - h > 1.0]
+            # one or two samples down a seam is a narrow joint the foot bridges; more is a step or slope
+            if len(low) > 2:
+                problems.append(f"{k}@{seat} rests on uneven support ({len(low)} of {len(hs)} samples low)")
+            elif low and k in ("wine_glass", "water_glass", "coaster"):
+                problems.append(f"{k}@{seat} stands across a seam")
         if k == "plate":
             make(f"plate_{seat}", Shape().add(plate(), matrix=_m(it, z)), "ceramic_white", parent=root,
                  bevel=0, seat=seat)

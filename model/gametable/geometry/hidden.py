@@ -102,7 +102,8 @@ def steel(ctx: Ctx):
         cx = sx * (d.hx - d.leg_inset - sc["offset_from_outer_faces"] - cw / 2)
         cy = sy * (d.hy - d.leg_inset - sc["offset_from_outer_faces"] - cw / 2)
         core = solid(f"steel_core_{name}", frame_prism(cw / 2, cw / 2, cw / 2 - sc["section"][2],
-                                                       cw / 2 - sc["section"][2], z1 - sc["length"], z1 - 18, cx, cy),
+                                                       cw / 2 - sc["section"][2], d.z_under - sc["length"], z1 - 8.05,
+                                                       cx, cy),
                      ctx.hidden)
         finish(core, "steel", uv=False, weighted=False, part="steel_core")
         label(core, f"Leg core, {cw} x {cw} x {sc['section'][2]} steel tube, floating in its bore")
@@ -121,8 +122,11 @@ def steel(ctx: Ctx):
                   part="steel_gusset")
         # the core's flange under the gusset, four M10 bolts
         f0, f1 = z1 - 18, z1 - 8
-        block(ctx, f"steel_flange_{name}", cx - 60, cx + 60, cy - 60, cy + 60, f0, f1 - 0.05, "steel",
-              "Core flange, bolted to the corner", part="steel_flange")
+        flange = solid(f"steel_flange_{name}", frame_prism(60, 60, cw / 2 + 0.05, cw / 2 + 0.05, f0, f1 - 0.05, cx, cy),
+                       ctx.hidden)
+        kit.bevel(flange, 0.8, 2)
+        finish(flange, "steel", uv=False, weighted=False, part="steel_flange")
+        label(flange, "Core flange: four M10 bolts up into the corner")
         for k, (bx, by) in enumerate(((-42, -42), (42, -42), (42, 42), (-42, 42))):
             mesh_part(ctx, f"bolt_{name}_{k + 1}", hex_head(cx + bx, cy + by, f0 - 6.4, f0 - 0.05), "steel",
                       "M10 bolt, class 8.8", part="bolt")
@@ -207,13 +211,13 @@ def clips(ctx, z_lo, z_hi, ends=True):
     """Saddle clips holding the bundle to the ring's inner face, every 300 mm or so."""
     hx, hy = ctx.lane
     k = 0
-    for x in [i * 300.0 for i in range(-2, 3)]:
+    for x in (-450.0, 0.0, 450.0):
         for s in (-1, 1):
             k += 1
             y0 = s * (hy - 4.5)
             block(ctx, f"cable_clip_{k}", x - 6, x + 6, *sorted((y0, y0 - s * 1.5)), z_lo, z_hi, "steel", "Cable clip",
                   part="cable_clip", r=0.3)
-    for y in ((-200.0, 0.0, 200.0) if ends else ()):
+    for y in ((0.0,) if ends else ()):
         for s in (-1, 1):
             k += 1
             x0 = s * (hx - 4.5)
@@ -233,13 +237,18 @@ def electronics(ctx: Ctx):
     cy0, cy1 = -(d.hy - d.apron_out - d.apron_t - 6), -(d.hy - d.apron_out - d.apron_t - 6 - 150)
     block(ctx, "center_computer", -75, 75, cy0, cy1, z1 - 50, z1 - 0.5, "housing_black",
           "Center computer (mini PC): runs the game, drives the 55-inch panel")
-    block(ctx, "network_switch", 95, 225, cy0 + 10, cy0 + 100, z1 - 28, z1 - 0.5, "housing_black",
+    block(ctx, "network_switch", 95, 225, cy0 + 10, cy0 + 70, z1 - 28, z1 - 0.5, "housing_black",
           "8-port Ethernet switch")
+    block(ctx, "inverter", 95, 225, cy0 + 80, cy0 + 194, z1 - 55, z1 - 0.5, "battery_case",
+          "300 W pure-sine inverter for the center panel", r=2)
     comp_drop = (0.0, cy1 - 10, z1 - 50)
     # the battery and its charger, in the north bay between the two north seats
     by0, by1 = ihy + tw_of(ctx) + 25, d.hy - d.apron_out - d.apron_t - 6
-    block(ctx, "battery", -230, 120, by0, by1, z1 - 58, z1 - 0.5, "battery_case",
-          "1 kWh battery (LiFePO4 pack, about 11 kg)", r=3)
+    bat = d.spec["power"]["battery"]
+    bl, bw_, bh = bat["box"]
+    bx0 = -55 - bl / 2
+    block(ctx, "battery", bx0, bx0 + bl, by0, by0 + bw_, z1 - bh, z1 - 0.5, "battery_case",
+          f"{bat['capacity_kwh']:g} kWh battery, about {bat['play_hours']:g} hours of play", r=3)
     block(ctx, "battery_charger", 140, 230, by0 + 30, by0 + 140, z1 - 40, z1 - 0.5, "housing_black",
           "Battery charger (plugs into the east wall after a game)")
 
@@ -250,7 +259,8 @@ def electronics(ctx: Ctx):
     def run_to_computer(name, start, lane_entry, k, text, seat=None):
         x, y, z = start
         pts = [start, (x, y, z_under_ring)]
-        pts += [(lane_entry[0], lane_entry[1], z_under_ring), (lane_entry[0], lane_entry[1], lane_z[k])]
+        pts += [(x, lane_entry[1], z_under_ring), (lane_entry[0], lane_entry[1], z_under_ring),
+                (lane_entry[0], lane_entry[1], lane_z[k])]
         pts += lane_points(ctx, lane_entry, entry_s, lane_z[k])[1:]
         pts += [(entry_s[0] + (k - 3) * 7, entry_s[1], lane_z[k]), (entry_s[0] + (k - 3) * 7, entry_s[1], z_under_ring),
                 (comp_drop[0] + (k - 3) * 7, comp_drop[1], z_under_ring), (comp_drop[0] + (k - 3) * 7, comp_drop[1], comp_drop[2])]
@@ -265,7 +275,7 @@ def electronics(ctx: Ctx):
         entry = onto_lane(ctx, start.x, start.y)
         run_to_computer(f"cable_seat_{n}", tuple(start), entry, n,
                         f"Ethernet and power to seat {n}, bundled along the ring", seat=n)
-    run_to_computer("cable_battery", (-50.0, by0 + 20, z1 - 58), entry_n, 6, "Power from the battery (USB-C PD and AC)")
+    run_to_computer("cable_battery", (-50.0, by0 - 4, z1 - 30), entry_n, 6, "Power from the battery (USB-C PD and AC)")
     cable(ctx, "cable_charger", [(120.0, by0 + 80, z1 - 30), (140.0, by0 + 80, z1 - 30)], "Charger lead", radius=2.5)
     clips(ctx, zr0 + 3, lane_z[6] + 5, ends=ctx.center != "turn")   # the Turn slab sweeps past the ring's ends
     return comp_drop, lane_z, z_under_ring
@@ -327,11 +337,7 @@ def turn_hw(ctx: Ctx, comp_drop, lane_z, z_under_ring):
         bx0, bx1 = sorted((s * (d.wood_hx + 1), s * (d.wood_hx + 6)))
         mesh_part(ctx, f"trunnion_bearing_{side}", ([(x, y, z + z_axis) for x, y, z in cyl_x(30, bx0, bx1, 0.5, 40)[0]],
                                                     cyl_x(30, bx0, bx1, 0.5, 40)[1]), "bronze",
-                  "Flange bearing, 25 mm (igus igubal)", part="trunnion_bearing")
-        ax0, ax1 = sorted((s * (hx - 5), s * (d.wood_hx + 50)))
-        axle = cyl_x(12.5, ax0, ax1, 0.5, 32)
-        mesh_part(ctx, f"trunnion_axle_{side}", ([(x, y, z + z_axis) for x, y, z in axle[0]], axle[1]), "steel",
-                  "Hollow stub axle, 25 mm", part="trunnion_axle")
+                  "Flange bearing (igus igubal)", part="trunnion_bearing")
         for k, py in enumerate((-250.0, 250.0)):
             body = cyl_x(8, *sorted((s * (d.open_hx + 6), s * (d.open_hx + 46))), 0.5, 20)
             mesh_part(ctx, f"latch_plunger_{side}_{k + 1}", ([(x, y + py, z + z_axis) for x, y, z in body[0]], body[1]),
@@ -356,7 +362,8 @@ def turn_hw(ctx: Ctx, comp_drop, lane_z, z_under_ring):
         loop.append((x0 - 10 - i * 0.8, 22 * math.sin(a), z_axis - 22 * math.cos(a)))
     end = loop[-1]
     lane_x = -ctx.lane[0]
-    pts = loop + [(end[0], end[1], z_under_ring), (lane_x, 0, z_under_ring), (lane_x, 0, lane_z[7])]
+    through = [(-(hx - 10), 0, z_axis), (x0 - 4, 0, z_axis)]    # along the axle's bore, out of the slab
+    pts = through + loop + [(end[0], end[1], z_under_ring), (lane_x, 0, z_under_ring), (lane_x, 0, lane_z[7])]
     pts += lane_points(ctx, (lane_x, 0), (0.0, -ctx.lane[1]), lane_z[7])[1:]
     pts += [(-28.0, -ctx.lane[1], lane_z[7]), (-28.0, -ctx.lane[1], z_under_ring), (-28.0, comp_drop[1], z_under_ring),
             (-28.0, comp_drop[1], comp_drop[2])]

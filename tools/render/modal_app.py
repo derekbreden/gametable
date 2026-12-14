@@ -189,7 +189,8 @@ def _pack(files: dict[str, Path]) -> tuple[dict[str, bytes], dict[str, str]]:
             present = set()
         missing = {d: p for d, p in by_digest.items() if d not in present}
         if missing:
-            with blobs.batch_upload() as batch:
+            # force: two jobs started together may both find a blob missing; the second upload wins harmlessly
+            with blobs.batch_upload(force=True) as batch:
                 for digest, path in missing.items():
                     batch.put_file(str(path), f"/{digest}")
             print(f"[blender] uploaded {len(missing)} large file(s)", file=sys.stderr)

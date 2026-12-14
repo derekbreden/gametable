@@ -287,3 +287,28 @@ def clearance(centers="leaf,turn", seats="fold,rise,slide", poses="tucked,seated
         json.dump(report, f, indent=1)
     return {"cases": len(report), "tables": sorted({r["table"] for r in report}),
             "with_problems": [r for r in report if r["hits"] or r["prop_problems"]]}
+
+
+def profile(step=4.0):
+    """Table-top heights (mm) along lines from the south edge to the center, for each center, stowed."""
+    from gametable.stage.props import Surface
+
+    spec = runtime.spec()
+    out = {}
+    for center in ("leaf", "turn"):
+        _clear()
+        for name in scene.COLLECTIONS:
+            scene.collection(name)
+        table(spec, center, "slide", 0.0, 0.0)
+        s = Surface(762.0)
+        for x in (0.0, -460.0):
+            row = []
+            y = -686.0 + 2
+            while y < 10:
+                hs = s.heights(x, y, 0.0)
+                row.append((round(y), None if hs[0] is None else round(hs[0], 2)))
+                y += step
+            # keep only the places where the height changes
+            changes = [row[0]] + [b for a, b in zip(row, row[1:]) if a[1] != b[1]]
+            out[f"{center} x={x:.0f}"] = changes
+    return out

@@ -292,9 +292,16 @@ def build_turn(ctx: Ctx):
         boss = make(f"turn_boss_{side}", mesh)
         finish(boss, "bronze", part="turn_boss", uv=False)
         bosses.append(boss)
-        pin = cyl_x(7, hx + 0.9, d.open_hx + 3, 0.3, 32) if s > 0 else cyl_x(7, -d.open_hx - 3, -hx - 0.9, 0.3, 32)
-        pin_ob = solid(f"turn_pin_{side}", ([(x, y, z + z_axis) for x, y, z in pin[0]], pin[1]), ctx.table)
-        finish(pin_ob, "bronze", part="turn_pin", uv=False)
+        # the hollow stub axle: it shows in the reveal, and the display cable runs through the west one
+        ax = v.get("axle", {"stub_diameter": 30, "bore": 22})
+        a0, a1 = sorted((s * (hx + 0.9), s * (d.wood_hx + 50)))
+        outer = cyl_x(ax["stub_diameter"] / 2, a0, a1, 0.6, 48)
+        bore = cyl_x(ax["bore"] / 2, a0 - 5, a1 + 5, 0, 40)
+        axle = solid(f"turn_axle_{side}", ([(x, y, z + z_axis) for x, y, z in outer[0]], outer[1]), ctx.table)
+        kit.boolean(axle, [solid("_bore", ([(x, y, z + z_axis) for x, y, z in bore[0]], bore[1]), ctx.table)])
+        kit.bevel(axle, 0.5, 2, 40)
+        finish(axle, "steel", part="turn_axle", uv=False)
+        axle["gt_label"] = f"Hollow stub axle, {ax['stub_diameter']} mm with a {ax['bore']} mm bore"
 
     axis = kit.empty("turn_axis", ctx.table, Matrix.Translation((0, 0, z_axis * MM)))
     slab_parts = pieces + [panel, inlay, core, parts["glass"], parts["frit"], ctx.table.objects["screen_center"]] + bosses

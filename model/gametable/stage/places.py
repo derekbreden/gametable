@@ -98,9 +98,13 @@ def _item(kind, seat, u, v, turn=0.0, **extra):
     return dict(kind=kind, seat=seat.id, x=x, y=y, turn=seat.heading + turn, **extra)
 
 
-def dinner(spec: dict, seat_variant: str | None = None, center_covered: bool = True) -> list[dict]:
-    """Six places and a low centerpiece. Plates sit past any stowed lid or slot."""
+def dinner(spec: dict, seat_variant: str | None = None, center_covered: bool = True,
+           center: str | None = None) -> list[dict]:
+    """Six places and a low centerpiece. Plates sit past any stowed lid or slot; glasses keep
+    their feet off the seam round the covered center."""
     items = []
+    hl, hw = center_hole(spec, center)
+    seam = {True: spec["table"]["width"] / 2 - hw, False: spec["table"]["length"] / 2 - hl}
     ko = keepout(spec, seat_variant, "stowed")
     pr = FOOTPRINT["plate"][1]
     vp = PLATE_EDGE + pr if ko is None else ko[2] + pr + 4.0
@@ -111,11 +115,19 @@ def dinner(spec: dict, seat_variant: str | None = None, center_covered: bool = T
         items.append(_item("fork", s, -158.0, vp - 6, turn=-1.0 + 0.4 * s.id))
         items.append(_item("knife", s, 150.0, vp - 14, turn=0.6))
         items.append(_item("spoon", s, 192.0, vp - 18, turn=-0.8 + 0.3 * s.id))
-        items.append(_item("wine_glass", s, 176.0, vp + 152, liquid="wine_red", level=0.38))
-        items.append(_item("water_glass", s, 62.0, vp + 206, liquid="water", level=0.72))
+        vb = seam[s.iy != 0]
+        items.append(_item("wine_glass", s, 176.0, _off_seam(vp + 152, 45.0, vb), liquid="wine_red", level=0.38))
+        items.append(_item("water_glass", s, 62.0, _off_seam(vp + 206, 41.0, vb), liquid="water", level=0.72))
     if center_covered:
         items.append(dict(kind="centerpiece", seat=None, x=0.0, y=0.0, turn=12.0))
     return items
+
+
+def _off_seam(v, r, vb, gap=6.0):
+    """Move a round foot at v inboard, off the seam line vb, if it would stand across it."""
+    if abs(v - vb) >= r + gap:
+        return v
+    return vb + r + gap
 
 
 def game(spec: dict, seat_variant: str | None = None) -> list[dict]:
@@ -217,7 +229,7 @@ if __name__ == "__main__":
     print(keep(spec))
     for variant in (None, "fold", "rise", "slide"):
         for center in ("leaf", "turn"):
-            d = check(spec, dinner(spec, variant), variant, "stowed", False, center)
+            d = check(spec, dinner(spec, variant, center=center), variant, "stowed", False, center)
             g = check(spec, game(spec, variant), variant, "open", True, center)
-            vp = next(i for i in dinner(spec, variant) if i["kind"] == "plate" and i["seat"] == 0)["y"] + 686
+            vp = next(i for i in dinner(spec, variant, center=center) if i["kind"] == "plate" and i["seat"] == 0)["y"] + 686
             print(variant, center, f"plate center v={vp:.0f}", "dinner:", d or "clear", "| game:", g or "clear")
